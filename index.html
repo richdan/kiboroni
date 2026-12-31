@@ -32,11 +32,36 @@
   #hearts svg { display: block; }
   #battleInfo { font-size: 13px; font-weight: 600; color: #7a3d5c; font-variant-numeric: tabular-nums; }
   #battleInfo:empty { display: none; }
-  #hudRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+  #hudRow { display: flex; flex-wrap: nowrap; width: max-content; align-items: center; gap: 8px; margin-top: 6px; }
   #puzzleBtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px 4px 10px; border-radius: 999px; border: 3px solid #fff; background: linear-gradient(#d8f0ff, #8fd3ff); color: #1f5f8f; font: 700 20px 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; box-shadow: 0 4px 14px rgba(40,100,160,.3); text-shadow: none; }
   #puzzleBtn:hover { transform: translateY(-1px); }
   #puzzleBtn:focus-visible { outline: 3px solid #1f5f8f; outline-offset: 2px; }
   #puzzleTimer { margin-top: 6px; width: fit-content; padding: 4px 12px; border-radius: 999px; background: rgba(255,90,138,.92); color: #fff; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: none; border: 2px solid #fff; }
+  /* puzzle info card (shows when near an unsolved puzzle) */
+  #puzzleCard { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(84px + env(safe-area-inset-top, 0px)); z-index: 12; width: min(400px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 16px 12px; border-radius: 20px; background: rgba(255,255,255,.96); border: 3px solid #fff; box-shadow: 0 8px 26px rgba(40,90,150,.28); color: #3d2a4a; font-size: 15px; line-height: 1.35; animation: pcIn .25s ease-out; pointer-events: auto; }
+  @keyframes pcIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { #puzzleCard { animation: none; } }
+  @media (max-width: 600px) { #puzzleCard { right: auto; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(124px + env(safe-area-inset-top, 0px)); } }
+  #puzzleCard p, #puzzleCard ol, #puzzleCard h2 { margin: 0; }
+  .pc-head { display: flex; align-items: center; gap: 8px; padding-right: 30px; }
+  .pc-ic { color: #1f8fd6; flex: none; }
+  .pc-title { display: flex; flex-direction: column; min-width: 0; }
+  .pc-kicker { font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #6f8fb0; }
+  #pcName { font: 700 19px 'Fredoka', sans-serif; color: #ff4f9a; text-wrap: balance; }
+  #pcStars { font-size: 15px; letter-spacing: 1px; margin-left: auto; white-space: nowrap; }
+  .pc-reward { display: inline-flex; align-items: center; padding: 2px 10px 2px 3px; border-radius: 999px; background: linear-gradient(#fff6c4, #ffd75a); color: #8a4f06; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pc-reward img { width: 20px; height: 20px; display: block; }
+  .pc-goal { margin-top: 8px !important; }
+  .pc-goal b { color: #1f8fd6; }
+  .pc-how { margin-top: 6px !important; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #6f8fb0; }
+  #pcSteps { padding-left: 22px; display: flex; flex-direction: column; gap: 2px; }
+  #pcSteps li::marker { color: #ff4f9a; font-weight: 700; }
+  #pcTip { margin-top: 6px !important; font-size: 14px; color: #7a5a8a; }
+  #pcTip::before { content: '💡 '; }
+  #pcStatus { margin-top: 8px !important; padding: 5px 10px; border-radius: 12px; background: #e6f6ff; color: #1f5f8f; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #pcClose { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border: none; border-radius: 50%; background: #ffe1ef; color: #b04a7d; font: 700 15px sans-serif; cursor: pointer; }
+  #pcClose:focus-visible { outline: 3px solid #4cb7ff; outline-offset: 2px; }
+  @media (max-width: 520px) { #puzzleCard { font-size: 14px; padding: 10px 12px; } #pcName { font-size: 17px; } }
   #coinBar { display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px 4px 5px; border-radius: 999px; background: linear-gradient(#fff6c4, #ffd75a); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(170,110,0,.3); color: #8a4f06; text-shadow: none; font: 700 22px 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; line-height: 1; }
   #coinBar img { width: 34px; height: 34px; display: block; filter: drop-shadow(0 1px 1px rgba(120,70,0,.35)); }
   #coinBar.bump { animation: coinBump .35s ease-out; }
@@ -131,6 +156,12 @@
   .holo-grid .puzzle { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; border-radius: 16px; border: 1.5px solid rgba(170,230,255,.55); background: rgba(255,255,255,.1); color: #e8f8ff; grid-column: span 2; }
   .holo-grid .puzzle.on { background: rgba(170,235,255,.3); border-color: #fff; }
   .holo-grid .puzzle .ic { height: 48px; justify-content: start; }
+  .holo-grid .puzzle .ab { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+  .holo-grid .puzzle .room { font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #9fe0ff; }
+  .holo-grid .puzzle .goal { font-weight: 700; color: #fff; }
+  .holo-grid .puzzle ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+  .holo-grid .puzzle .tip { color: #ffe9a8; }
+  .holo-grid .puzzle.on .ab ol, .holo-grid .puzzle.on .tip { display: none; }
   .holo-grid .puzzle .stars { color: #ffd75a; font-size: 15px; letter-spacing: 2px; }
   .holo-grid .puzzle.on .st { background: #fff; color: #0b6fd6; }
   @media (max-width: 520px) { .holo-grid .puzzle { grid-column: auto; } }
@@ -224,6 +255,20 @@
     <span id="battleInfo"></span>
   </div>
 </div>
+<section id="puzzleCard" hidden aria-live="polite" aria-labelledby="pcName">
+  <button id="pcClose" aria-label="Hide puzzle info" title="Hide">✕</button>
+  <div class="pc-head">
+    <svg class="pc-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h3a2 2 0 1 1 4 0h3v3a2 2 0 1 1 0 4v3h-3a2 2 0 1 0-4 0H5v-3a2 2 0 1 0 0-4z"/></svg>
+    <div class="pc-title"><span class="pc-kicker">Puzzle</span><h2 id="pcName"></h2></div>
+    <span id="pcStars"></span>
+    <span class="pc-reward"><img id="pcCoin" alt="">&nbsp;<span id="pcReward"></span></span>
+  </div>
+  <p class="pc-goal"><b>Goal:</b> <span id="pcGoal"></span></p>
+  <p class="pc-how">How to do it</p>
+  <ol id="pcSteps"></ol>
+  <p id="pcTip" hidden></p>
+  <p id="pcStatus" hidden></p>
+</section>
 <div id="banner" hidden></div>
 <div id="placeBar" hidden>
   <div class="pb-row">
@@ -2339,7 +2384,12 @@ function renderHolo() {
       b.querySelector('.nm').textContent = pz.name;
       const stars = b.querySelector('.stars'); stars.textContent = '★'.repeat(pz.stars) + '☆'.repeat(3 - pz.stars);
       stars.setAttribute('aria-label', ['', 'Easy', 'Medium', 'Hard'][pz.stars]);
-      b.querySelector('.ab').textContent = pz.clue;
+      const ab = b.querySelector('.ab');
+      const where = document.createElement('span'); where.className = 'room'; where.textContent = pz.room;
+      const goal = document.createElement('span'); goal.className = 'goal'; goal.textContent = pz.goal;
+      const ol = document.createElement('ol'); pz.steps.forEach(t => { const li = document.createElement('li'); li.textContent = t; ol.append(li); });
+      ab.append(where, goal, ol);
+      if (pz.tip) { const tp = document.createElement('span'); tp.className = 'tip'; tp.textContent = '💡 ' + pz.tip; ab.append(tp); }
       const st = b.querySelector('.st');
       if (done) st.textContent = 'SOLVED';
       else { st.classList.add('tag'); st.innerHTML = `<img alt="" src="${coinIconURL}">`; st.append(`+${pz.reward}`); }
@@ -3305,6 +3355,7 @@ COIN_SPOTS.forEach(([x, z], i) => {
 const coinCountEl = document.getElementById('coinCount'), coinBarEl = document.getElementById('coinBar');
 const coinIconURL = coinFaceCanvas(64).toDataURL();
 document.getElementById('coinIcon').src = coinIconURL;
+document.getElementById('pcCoin').src = coinIconURL;
 function renderCoins(bump) {
   coinCountEl.textContent = coinCount;
   coinBarEl.setAttribute('aria-label', `${coinCount} coin${coinCount === 1 ? '' : 's'} collected`);
@@ -3575,6 +3626,110 @@ const LEVELS = [{ name: 'The House', puzzles: [
       pz.hatch.userData.lid.rotation.z = 1.9 * pz.open;
     } },
 ] }];
+// What each puzzle is about, shown on the info card when Kirboroni gets close and in the gem screen's Puzzles tab.
+// where(pz, v) puts the floating marker; status(pz) is a live progress line.
+const heldDuck = () => props.find(p => p.held && p.obj.userData.duck);
+const PUZZLE_INFO = {
+  duck: { room: 'Kitchen → Playroom',
+    goal: 'Get the rubber duck back to its bath mat.',
+    steps: ['Hop up onto the kitchen counter by the sink and grab the duck.', 'Carry it to the pink bath mat in the playroom.', 'Put it down on the mat.'],
+    tip: 'No luck? The Rubber Duck in the shop is free and counts too.',
+    where(pz, v) { const d = heldDuck(); d ? v.set((BATH_MAT.x1 + BATH_MAT.x2) / 2, 1.3, (BATH_MAT.z1 + BATH_MAT.z2) / 2) : v.copy(houseDuck.position).add(new V3(0, 1.0, 0)); },
+    active: () => !!heldDuck(),
+    status: () => heldDuck() ? 'Got the duck! Now take it to the glowing bath mat.' : '' },
+  teddy: { room: 'Playroom',
+    goal: 'Feed Teddy the snack in the thought bubble.',
+    steps: ['Look at the picture in Teddy\'s thought bubble: a Strawberry Cupcake.', 'Collect 12 coins, open the shop and buy it from the Food tab.', 'Place it right next to Teddy. Don\'t grab it, or you\'ll eat it yourself!'],
+    where(pz, v) { v.copy(houseTeddy.position).add(new V3(0, 1.85, 0)); },
+    status: () => { const i = SHOP_PRICES[TEDDY_WANTS]; return coinCount >= i ? `You have enough coins for the cupcake (${i}).` : `Cupcake costs ${i} coins. You need ${i - coinCount} more.`; } },
+  wardrobe: { room: 'Bedroom',
+    goal: 'Reach the treasure chest on top of the tall wardrobe.',
+    steps: ['A jump from the floor won\'t reach, so find something higher to jump from.', 'Try the desk next to the wardrobe, or stack furniture from the shop.', 'Land on top of the wardrobe to open the chest.'],
+    tip: 'Mega Jump, Flying or the bouncy Bean Bag form make it much easier.',
+    where(pz, v) { v.copy(pz.chest.position).add(new V3(0, 0.95, 0)); } },
+  balloons: { room: 'Living room',
+    goal: 'Pop all six balloons within 30 seconds.',
+    steps: ['The clock starts when you pop the first balloon.', 'Bump into them, jump through them, or blow bubbles at them.', 'Miss the time and they all come back, so plan a route!'],
+    tip: 'Gumballs, the boomerang and Super Speed all help.',
+    where(pz, v) { v.set(-4.6, 2.45, -3.1); }, range: 3.4,
+    active: pz => pz.running,
+    status: pz => pz.running ? `${pz.items.filter(b => b.up).length} left · ${Math.max(0, Math.ceil(pz.timer))}s` : '' },
+  bookshelf: { room: 'Living room',
+    goal: 'Find what\'s hidden under the big bookshelf.',
+    steps: ['Switch on Super Strength in the gem screen (it\'s free).', 'Walk up to the bookshelf and grab it to lift it.', 'Put it down somewhere else, then stand on the spot where it was.'],
+    where(pz, v) { v.copy(houseBookshelf.position).add(new V3(0.5, 2.55, 0)); },
+    status: () => powers.has('strength') ? 'Super Strength is on. Grab the bookshelf!' : 'Super Strength is off. Turn it on in the gem screen.' },
+};
+LEVELS.forEach(l => l.puzzles.forEach(pz => Object.assign(pz, PUZZLE_INFO[pz.id] || {})));
+
+// Floating jigsaw markers: they show through walls so puzzles can be found from anywhere
+const STAR_COLORS = ['', '#5fcf7a', '#ffb020', '#ff5a8a'];
+function markerTexture(stars) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const x = cv.getContext('2d'), col = STAR_COLORS[stars];
+  x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(64, 58, 50, 0, Math.PI * 2); x.fill();
+  x.lineWidth = 8; x.strokeStyle = col; x.stroke();
+  x.save(); x.translate(64, 58); x.scale(2.6, 2.6); x.translate(-12, -13);
+  x.fillStyle = col; x.fill(new Path2D('M5 8h3a2 2 0 1 1 4 0h3v3a2 2 0 1 1 0 4v3h-3a2 2 0 1 0-4 0H5v-3a2 2 0 1 0 0-4z')); x.restore();
+  x.beginPath(); x.moveTo(52, 104); x.lineTo(76, 104); x.lineTo(64, 122); x.closePath(); x.fillStyle = col; x.fill(); // little pointer
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+const markerTex = [null, 1, 2, 3].map(s => s && markerTexture(s));
+const matRing = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 40), new THREE.MeshBasicMaterial({ color: 0x5fcf7a, transparent: true, opacity: 0.8, depthWrite: false }));
+matRing.rotation.x = -Math.PI / 2; matRing.position.set((BATH_MAT.x1 + BATH_MAT.x2) / 2, 0.03, (BATH_MAT.z1 + BATH_MAT.z2) / 2); matRing.visible = false; scene.add(matRing);
+LEVELS.forEach(l => l.puzzles.forEach(pz => {
+  pz.marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex[pz.stars], depthTest: false, transparent: true, sizeAttenuation: false }));
+  pz.marker.renderOrder = 20; pz.marker.scale.set(0.075, 0.075, 1); pz.marker.ph = Math.random() * 6; scene.add(pz.marker);
+}));
+const mTmp = new V3();
+function updateMarkers(t) {
+  for (const pz of LEVELS[level].puzzles) {
+    const done = solvedPuzzles.has(pz.id);
+    pz.marker.visible = !done && !(pz.id === 'teddy' && propOf(houseTeddy)?.held);
+    if (!pz.marker.visible) continue;
+    pz.where(pz, mTmp);
+    pz.marker.position.set(mTmp.x, mTmp.y + Math.sin(t * 2.4 + pz.marker.ph) * 0.07, mTmp.z);
+    const s = 0.075 * (1 + Math.sin(t * 4 + pz.marker.ph) * 0.06);
+    pz.marker.scale.set(s, s, 1);
+  }
+  matRing.visible = !solvedPuzzles.has('duck') && !!heldDuck();
+  if (matRing.visible) { matRing.material.opacity = 0.55 + Math.sin(t * 5) * 0.3; matRing.scale.setScalar(1 + Math.sin(t * 5) * 0.06); }
+}
+
+// Info card: pops up when Kirboroni is near an unsolved puzzle
+const pcardEl = document.getElementById('puzzleCard');
+const pcard = { pz: null, dismissed: null, status: null };
+document.getElementById('pcClose').addEventListener('click', () => { pcard.dismissed = pcard.pz; showPuzzleCard(null); sfx.blipUI(); });
+document.getElementById('pcClose').addEventListener('pointerdown', e => e.stopPropagation());
+function showPuzzleCard(pz) {
+  if (pcard.pz === pz) return;
+  pcard.pz = pz; pcard.status = null;
+  pcardEl.hidden = !pz;
+  if (!pz) return;
+  document.getElementById('pcName').textContent = pz.name;
+  const st = document.getElementById('pcStars'); st.textContent = '★'.repeat(pz.stars) + '☆'.repeat(3 - pz.stars);
+  st.style.color = STAR_COLORS[pz.stars]; st.setAttribute('aria-label', ['', 'Easy', 'Medium', 'Hard'][pz.stars]);
+  document.getElementById('pcReward').textContent = `+${pz.reward}`;
+  document.getElementById('pcGoal').textContent = pz.goal;
+  document.getElementById('pcSteps').replaceChildren(...pz.steps.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
+  const tip = document.getElementById('pcTip'); tip.textContent = pz.tip || ''; tip.hidden = !pz.tip;
+  sfx.blipUI();
+}
+function updatePuzzleCard() {
+  let best = null, bestD = Infinity;
+  if (!holo.open && !placing) for (const pz of LEVELS[level].puzzles) {
+    if (solvedPuzzles.has(pz.id)) continue;
+    pz.where(pz, mTmp);
+    const d = pz.active && pz.active(pz) ? 0 : Math.hypot(mTmp.x - player.pos.x, mTmp.z - player.pos.z);
+    if (d < (pz.range || 2.6) && d < bestD) { bestD = d; best = pz; }
+  }
+  if (pcard.dismissed && pcard.dismissed !== best) pcard.dismissed = null; // walked away: it can show again
+  showPuzzleCard(best && best !== pcard.dismissed ? best : null);
+  if (pcard.pz) {
+    const s = pcard.pz.status ? pcard.pz.status(pcard.pz) : '';
+    if (s !== pcard.status) { pcard.status = s; const el = document.getElementById('pcStatus'); el.textContent = s; el.hidden = !s; }
+  }
+}
 let level = 0;
 const puzzleTimerEl = document.getElementById('puzzleTimer'), puzzleBtnEl = document.getElementById('puzzleBtn');
 function renderPuzzleBtn() {
@@ -3588,6 +3743,8 @@ renderPuzzleBtn();
 function updatePuzzles(dt, t) {
   for (const pz of LEVELS[level].puzzles) pz.update(pz, dt, t);
   updateFlyCoins(dt);
+  updateMarkers(t);
+  updatePuzzleCard();
 }
 
 // ---------------------------------------------------------------------------
