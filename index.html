@@ -37,7 +37,7 @@
   #puzzleBtn:hover { transform: translateY(-1px); }
   #puzzleBtn:focus-visible { outline: 3px solid #1f5f8f; outline-offset: 2px; }
   #puzzleTimer { margin-top: 6px; width: fit-content; padding: 4px 12px; border-radius: 999px; background: rgba(255,90,138,.92); color: #fff; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: none; border: 2px solid #fff; }
-  /* puzzle info card (shows when near an unsolved puzzle) */
+  /* puzzle info card (opens from a puzzle marker) */
   #puzzleCard { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(84px + env(safe-area-inset-top, 0px)); z-index: 12; width: min(400px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 16px 12px; border-radius: 20px; background: rgba(255,255,255,.96); border: 3px solid #fff; box-shadow: 0 8px 26px rgba(40,90,150,.28); color: #3d2a4a; font-size: 15px; line-height: 1.35; animation: pcIn .25s ease-out; pointer-events: auto; }
   @keyframes pcIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { #puzzleCard { animation: none; } }
@@ -1532,6 +1532,8 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 // Click (mouse) or tap (touch) at a screen point: Kirboroni = put down, object = go get it, floor = walk there.
 // Returns true if it set a floor target (used for mouse hold-to-walk).
 function selectAt(e) {
+  const mk = markerAt(e);
+  if (mk) { toggleCardFor(mk); return false; }
   setNdc(e); mouse.stuckT = 0; mouse.lastDist = 1e9; mouse.grabProp = null;
   const hit = pickAtMouse();
   if (hit === 'self') { mouse.target = null; if (held) dropHeld(); return false; }
@@ -1567,7 +1569,7 @@ cv.addEventListener('pointerdown', e => {
   }
 });
 cv.addEventListener('pointermove', e => {
-  if (e.pointerType === 'mouse') hoverNdc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (e.pointerType === 'mouse') { hoverNdc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); cv.style.cursor = !placing && !e.buttons && markerAt(e) ? 'pointer' : ''; }
   if (placing) { if (e.pointerType === 'mouse' || e.buttons) { placing.usePointer = true; setPlaceNdc(e); } return; }
   if (mouse.held && e.pointerId === mouse.id) setNdc(e);
   if (touches.has(e.pointerId)) {
@@ -4029,7 +4031,7 @@ const LEVELS = [{ name: 'The House', puzzles: [
       }
     } },
 ] }, { name: 'The Basement', puzzles: BASEMENT_PUZZLES }];
-// What each puzzle is about, shown on the info card when Kirboroni gets close and in the gem screen's Puzzles tab.
+// What each puzzle is about, shown on the info card (click a puzzle's marker) and in the gem screen's Puzzles tab.
 // where(pz, v) puts the floating marker; status(pz) is a live progress line.
 const heldDuck = () => props.find(p => p.held && p.obj.userData.duck);
 const PUZZLE_INFO = {
@@ -4148,10 +4150,26 @@ function updateMarkers(t) {
   if (matRing.visible) { matRing.material.opacity = 0.55 + Math.sin(t * 5) * 0.3; matRing.scale.setScalar(1 + Math.sin(t * 5) * 0.06); }
 }
 
-// Info card: pops up when Kirboroni is near an unsolved puzzle
+// Info card: opens when you click or tap a puzzle's floating marker, and stays until you close it
 const pcardEl = document.getElementById('puzzleCard');
-const pcard = { pz: null, dismissed: null, status: null };
-document.getElementById('pcClose').addEventListener('click', () => { pcard.dismissed = pcard.pz; showPuzzleCard(null); sfx.blipUI(); });
+const pcard = { pz: null, status: null };
+document.getElementById('pcClose').addEventListener('click', () => { showPuzzleCard(null); sfx.blipUI(); });
+// Which puzzle (or place) marker is under a screen point, if any. Markers are fixed-size sprites,
+// so the hit area is worked out on screen, a little bigger than the icon so it's easy to tap.
+const mkV = new V3();
+function markerAt(e) {
+  const half = 0.5 * camera.projectionMatrix.elements[5] * innerHeight / 2;
+  let best = null, bestD = Infinity;
+  for (const it of [...LEVELS[level].puzzles, ...PLACE_CARDS]) {
+    const m = it.marker; if (!m || !m.visible) continue;
+    mkV.copy(m.position).project(camera); if (mkV.z > 1) continue;
+    const x = (mkV.x + 1) / 2 * innerWidth, y = (1 - mkV.y) / 2 * innerHeight;
+    const d = Math.hypot(e.clientX - x, e.clientY - y), r = Math.max(26, half * m.scale.y * 1.25);
+    if (d < r && d < bestD) { bestD = d; best = it; }
+  }
+  return best;
+}
+function toggleCardFor(it) { if (pcard.pz === it) { showPuzzleCard(null); sfx.blipUI(); } else showPuzzleCard(it); }
 document.getElementById('pcClose').addEventListener('pointerdown', e => e.stopPropagation());
 pcardEl.addEventListener('pointerdown', e => e.stopPropagation());
 function showPuzzleCard(pz) {
@@ -4176,21 +4194,8 @@ function showPuzzleCard(pz) {
   sfx.blipUI();
 }
 function updatePuzzleCard() {
-  let best = null, bestD = Infinity;
-  if (!holo.open && !placing) for (const pz of LEVELS[level].puzzles) {
-    if (solvedPuzzles.has(pz.id)) continue;
-    pz.where(pz, mTmp);
-    const d = pz.active && pz.active(pz) ? 0 : Math.hypot(mTmp.x - player.pos.x, mTmp.z - player.pos.z);
-    if (d < (pz.range || 2.6) && d < bestD) { bestD = d; best = pz; }
-  }
-  if (!holo.open && !placing && !travel.busy) for (const pc of PLACE_CARDS) {
-    if (pc.level !== level || !pc.show()) continue;
-    pc.where(pc, mTmp);
-    const d = Math.hypot(mTmp.x - player.pos.x, mTmp.z - player.pos.z);
-    if (d < pc.range && d < bestD) { bestD = d; best = pc; }
-  }
-  if (pcard.dismissed && pcard.dismissed !== best) pcard.dismissed = null; // walked away: it can show again
-  showPuzzleCard(best && best !== pcard.dismissed ? best : null);
+  const pz = pcard.pz;
+  if (pz && (holo.open || placing || travel.busy || pz.level !== level || (pz.kind === 'place' ? !pz.show() : solvedPuzzles.has(pz.id)))) showPuzzleCard(null);
   if (pcard.pz && pcard.pz.kind === 'place' && JSON.stringify(pcard.pz.info()) !== pcard.sig) { const p = pcard.pz; pcard.pz = null; showPuzzleCard(p); }
   if (pcard.pz) {
     const s = pcard.pz.kind === 'place' ? (pcard.pz.info().status || '') : pcard.pz.status ? pcard.pz.status(pcard.pz) : '';
@@ -4416,6 +4421,9 @@ function safeKeypad(pz) {
   const tryB = document.createElement('button'); tryB.className = 'try'; tryB.textContent = 'Open the safe';
   const msg = document.createElement('p'); msg.className = 'kmsg'; msg.setAttribute('role', 'status');
   tryB.addEventListener('click', () => {
+    if (level !== 1 || Math.hypot(player.pos.x - basement.safePos.x, player.pos.z - basement.safePos.z) > 2.2) {
+      msg.textContent = 'Walk up to the safe to try the code.'; sfx.drop(); return;
+    }
     if (pz.entry.every((v, i) => v === pz.code[i])) {
       msg.textContent = 'Click… clunk! It opens!';
       sfx.keycard(); solvePuzzle(pz, basement.safe.position.clone().add(new V3(-0.8, 1.0, 0)));
