@@ -32,6 +32,10 @@
   #hearts svg { display: block; }
   #battleInfo { font-size: 13px; font-weight: 600; color: #7a3d5c; font-variant-numeric: tabular-nums; }
   #battleInfo:empty { display: none; }
+  #coinBar { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 4px 16px 4px 5px; border-radius: 999px; background: linear-gradient(#fff6c4, #ffd75a); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(170,110,0,.3); color: #8a4f06; text-shadow: none; font: 700 22px 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; line-height: 1; }
+  #coinBar img { width: 34px; height: 34px; display: block; filter: drop-shadow(0 1px 1px rgba(120,70,0,.35)); }
+  #coinBar.bump { animation: coinBump .35s ease-out; }
+  @keyframes coinBump { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
   #helpHide { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; border: none; background: #ffe1ef; color: #c2407e; font: 700 12px 'Fredoka', sans-serif; cursor: pointer; pointer-events: auto; }
   #helpShow { margin-top: 6px; width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; background: #ff86bf; color: #fff; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; pointer-events: auto; box-shadow: 0 3px 10px rgba(120,40,90,.2); }
   #modeBtn { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(204px + env(safe-area-inset-right, 0px)); width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; background: #5fcf7a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; box-shadow: 0 4px 14px rgba(40,120,70,.3); transition: transform .15s, background .2s; padding: 0; }
@@ -134,6 +138,7 @@
 <div id="loading"><div>Loading Kirboroni…<div class="byline">by Kibi Otfin Studios</div></div></div>
 <div id="hud">
   <h1>Kirboroni <span class="byline">by Kibi Otfin Studios</span></h1>
+  <div id="coinBar" role="status" aria-live="polite"><img id="coinIcon" alt=""><span id="coinCount">0</span></div>
   <button id="helpShow" hidden aria-label="Show tips">?</button>
   <div id="help">
     <button id="helpHide" aria-label="Hide tips" title="Hide tips">✕</button>
@@ -3087,6 +3092,128 @@ function updateCamera(dt) {
 }
 
 // ---------------------------------------------------------------------------
+// Gold coins (stamped with a chocolate cupcake). Walk into one to collect it; it comes back a little later.
+// ---------------------------------------------------------------------------
+function coinFaceCanvas(size = 256) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const x = cv.getContext('2d'), c = size / 2, u = size / 256;
+  // gold face with a raised rim
+  let g = x.createRadialGradient(c * 0.75, c * 0.7, size * 0.05, c, c, c);
+  g.addColorStop(0, '#fff3a6'); g.addColorStop(0.55, '#ffcf3a'); g.addColorStop(1, '#e09a12');
+  x.fillStyle = g; x.beginPath(); x.arc(c, c, c, 0, Math.PI * 2); x.fill();
+  x.lineWidth = 10 * u; x.strokeStyle = '#c98410'; x.beginPath(); x.arc(c, c, c - 22 * u, 0, Math.PI * 2); x.stroke();
+  x.lineWidth = 4 * u; x.strokeStyle = '#fff0a0'; x.beginPath(); x.arc(c, c, c - 14 * u, 0, Math.PI * 2); x.stroke();
+  // little dots around the rim
+  x.fillStyle = '#d9900f';
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; x.beginPath(); x.arc(c + Math.cos(a) * (c - 7 * u), c + Math.sin(a) * (c - 7 * u), 3 * u, 0, Math.PI * 2); x.fill(); }
+  // chocolate cupcake: striped wrapper
+  const wy = c + 6 * u, wh = 62 * u, wt = 92 * u, wb = 66 * u;
+  x.fillStyle = '#c96a3a';
+  x.beginPath(); x.moveTo(c - wt / 2, wy); x.lineTo(c + wt / 2, wy); x.lineTo(c + wb / 2, wy + wh); x.lineTo(c - wb / 2, wy + wh); x.closePath(); x.fill();
+  x.strokeStyle = '#8f4322'; x.lineWidth = 5 * u;
+  for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(c + i * wt / 5.2, wy + 3 * u); x.lineTo(c + i * wb / 5.2, wy + wh - 3 * u); x.stroke(); }
+  x.lineWidth = 5 * u; x.strokeStyle = '#7a3518';
+  x.beginPath(); x.moveTo(c - wt / 2, wy); x.lineTo(c + wt / 2, wy); x.lineTo(c + wb / 2, wy + wh); x.lineTo(c - wb / 2, wy + wh); x.closePath(); x.stroke();
+  // chocolate frosting swirl
+  const blob = (bx, by, r) => { x.beginPath(); x.arc(bx, by, r, 0, Math.PI * 2); x.fill(); };
+  x.fillStyle = '#5a2e17';
+  blob(c - 34 * u, wy - 4 * u, 22 * u); blob(c + 34 * u, wy - 4 * u, 22 * u); blob(c, wy - 8 * u, 28 * u);
+  blob(c - 16 * u, wy - 30 * u, 22 * u); blob(c + 16 * u, wy - 30 * u, 22 * u); blob(c, wy - 50 * u, 17 * u);
+  x.fillStyle = '#7d4422'; // highlights
+  blob(c - 22 * u, wy - 36 * u, 8 * u); blob(c - 40 * u, wy - 10 * u, 7 * u); blob(c - 5 * u, wy - 56 * u, 6 * u);
+  // sprinkles
+  [['#ffffff', -26, -18, 0.6], ['#ff8fc0', 14, -12, -0.5], ['#7fd0ff', 30, -26, 0.9], ['#ffe66b', -8, -38, -1.1], ['#ffffff', 22, -44, 0.2], ['#ff8fc0', -38, -4, 1.3]].forEach(([col, dx, dy, a]) => {
+    x.save(); x.translate(c + dx * u, wy + dy * u); x.rotate(a); x.fillStyle = col; x.fillRect(-6 * u, -2 * u, 12 * u, 4 * u); x.restore();
+  });
+  // cherry on top
+  x.strokeStyle = '#3f7a2a'; x.lineWidth = 4 * u; x.beginPath(); x.moveTo(c + 2 * u, wy - 72 * u); x.quadraticCurveTo(c + 10 * u, wy - 88 * u, c + 20 * u, wy - 90 * u); x.stroke();
+  x.fillStyle = '#ff2f55'; blob(c, wy - 66 * u, 13 * u);
+  x.fillStyle = '#ffd0da'; blob(c - 4 * u, wy - 70 * u, 4 * u);
+  // shine
+  x.globalCompositeOperation = 'lighter'; x.fillStyle = 'rgba(255,255,220,0.35)';
+  x.beginPath(); x.ellipse(c - 52 * u, c - 58 * u, 28 * u, 12 * u, -0.7, 0, Math.PI * 2); x.fill();
+  x.globalCompositeOperation = 'source-over';
+  return cv;
+}
+const coinFace = coinFaceCanvas();
+const coinTex = new THREE.CanvasTexture(coinFace); coinTex.colorSpace = THREE.SRGBColorSpace; coinTex.anisotropy = 4;
+const coinGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.045, 40); coinGeo.rotateX(Math.PI / 2); // faces look along z
+const coinEdge = new THREE.MeshStandardMaterial({ color: 0xffbf2e, metalness: 0.55, roughness: 0.3, emissive: 0x7a5200, emissiveIntensity: 0.35 });
+const coinFaceMat = new THREE.MeshStandardMaterial({ map: coinTex, metalness: 0.25, roughness: 0.35, emissive: 0xffffff, emissiveMap: coinTex, emissiveIntensity: 0.25 });
+// [x, z]: where coins sit around the house; they float just above whatever is underneath (floor, table, bed, block…)
+const COIN_SPOTS = [
+  // living room
+  [-6.2, -4.6], [-3.0, -4.9], [-2.2, -1.6], [-6.8, -1.4], [-1.0, -3.6], [-4.5, -2.9],
+  // kitchen
+  [2.4, -4.6], [5.0, -5.0], [8.0, -4.4], [8.5, -1.5], [3.4, -1.6], [6.2, -2.6], [4.6, -0.4],
+  // bedroom
+  [-6.0, 3.6], [-3.2, 3.0], [-3.0, 5.6], [-7.4, 5.2], [-1.2, 3.6], [-8.0, 2.0],
+  // playroom
+  [4.0, 4.0], [2.2, 5.6], [7.92, 6.25], [9.4, 5.3], [6.0, 3.0], [8.4, 2.6], [1.8, 1.8],
+];
+const COIN_RESPAWN = [20, 35]; // seconds before a collected coin comes back
+const coins = [];
+let coinCount = 0;
+try { coinCount = Math.max(0, parseInt(localStorage.getItem('kiboroni-coins'), 10) || 0); } catch (_) {}
+function coinGroundAt(x, z) {
+  let top = 0;
+  for (const c of colliders) if (x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ && c.top > top) top = c.top;
+  return top;
+}
+COIN_SPOTS.forEach(([x, z], i) => {
+  const m = new THREE.Mesh(coinGeo, [coinEdge, coinFaceMat, coinFaceMat]);
+  m.castShadow = true; m.userData.coin = true;
+  const coin = { m, x, z, y: 0, phase: i * 0.7, active: true, timer: 0, grow: 1 };
+  coin.y = coinGroundAt(x, z) + 0.45;
+  if (coin.y > 2.6) return; // spot is inside a wall or tall cupboard: skip it
+  m.position.set(x, coin.y, z); scene.add(m); coins.push(coin);
+});
+const coinCountEl = document.getElementById('coinCount'), coinBarEl = document.getElementById('coinBar');
+document.getElementById('coinIcon').src = coinFaceCanvas(64).toDataURL();
+function renderCoins(bump) {
+  coinCountEl.textContent = coinCount;
+  coinBarEl.setAttribute('aria-label', `${coinCount} coin${coinCount === 1 ? '' : 's'} collected`);
+  if (bump) { coinBarEl.classList.remove('bump'); void coinBarEl.offsetWidth; coinBarEl.classList.add('bump'); }
+}
+renderCoins(false);
+sfx.coin = () => { blip(988, 990, 0.07, 0.16, 'square'); blip(1319, 1321, 0.22, 0.14, 'square', 0.07); };
+function collectCoin(coin) {
+  coin.active = false; coin.m.visible = false;
+  coin.timer = rnd(COIN_RESPAWN[0], COIN_RESPAWN[1]);
+  coinCount++;
+  try { localStorage.setItem('kiboroni-coins', String(coinCount)); } catch (_) {}
+  renderCoins(true);
+  sfx.coin();
+  const p = coin.m.position;
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    spark(p, i % 3 ? 0xffd23a : 0xffffff, new V3(Math.cos(a) * 1.6, rnd(1, 2.4), Math.sin(a) * 1.6), rnd(0.35, 0.6), rnd(0.035, 0.055), true);
+  }
+}
+function updateCoins(dt, t) {
+  const reachR = player.r + 0.22;
+  for (const c of coins) {
+    if (!c.active) {
+      c.timer -= dt;
+      if (c.timer <= 0) { // pop back in, floating above whatever is there now
+        c.active = true; c.grow = 0; c.m.visible = true;
+        c.y = coinGroundAt(c.x, c.z) + 0.45;
+        for (let i = 0; i < 6; i++) spark(new V3(c.x, c.y, c.z), 0xfff2a0, new V3(rnd(-1, 1), rnd(0.5, 1.5), rnd(-1, 1)), 0.4, 0.04, true);
+      }
+      continue;
+    }
+    c.grow = Math.min(1, c.grow + dt * 3);
+    const s = c.grow < 1 ? Math.sin(c.grow * Math.PI * 0.5) * (1 + Math.sin(c.grow * Math.PI) * 0.3) : 1;
+    c.m.scale.setScalar(s);
+    c.m.rotation.y = t * 2.4 + c.phase;
+    c.m.position.y = c.y + Math.sin(t * 2.6 + c.phase) * 0.06;
+    if (c.grow < 0.6 || player.ko > 0) continue;
+    const dx = player.pos.x - c.x, dz = player.pos.z - c.z, dy = c.m.position.y - player.pos.y;
+    if (dx * dx + dz * dz < reachR * reachR && dy > -0.35 && dy < HEAD + 0.35) collectCoin(c);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Loop
 // ---------------------------------------------------------------------------
 const clock = new THREE.Clock();
@@ -3107,6 +3234,7 @@ function frame() {
   updateEating(dt);
   updateBattle(dt, t);
   updateWeapons(dt);
+  updateCoins(dt, t);
   clouds.forEach((c, i) => { c.position.x += dt * 0.3; if (c.position.x > 55) c.position.x = -55; c.position.y += Math.sin(t * 0.3 + i) * 0.002; });
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -3121,7 +3249,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy };
+window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount };
 </script>
 </body>
 </html>
