@@ -3180,7 +3180,32 @@ function renderCoins(bump) {
   if (bump) { coinBarEl.classList.remove('bump'); void coinBarEl.offsetWidth; coinBarEl.classList.add('bump'); }
 }
 renderCoins(false);
-sfx.coin = () => { blip(988, 990, 0.07, 0.16, 'square'); blip(1319, 1321, 0.22, 0.14, 'square', 0.07); };
+// metallic "ch-ing": a bright scrape of noise, then two quick strikes of a little bell.
+// Bell partials are inharmonic (not whole-number multiples), which is what makes it sound like metal rather than a beep.
+function coinChing(c, out, t0, pitch) {
+  // "ch": a very short, very high hiss
+  const n = c.createBufferSource(), hp = c.createBiquadFilter(), ng = c.createGain();
+  n.buffer = audio.noise; n.loop = true; hp.type = 'highpass'; hp.frequency.value = 7000;
+  ng.gain.setValueAtTime(0.0001, t0); ng.gain.exponentialRampToValueAtTime(0.22, t0 + 0.003); ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+  n.connect(hp).connect(ng).connect(out); n.start(t0); n.stop(t0 + 0.06);
+  // "ing": two strikes, the second a little higher and longer
+  const PARTIALS = [[1, 1, 0.55], [2.76, 0.5, 0.32], [5.4, 0.28, 0.2], [8.93, 0.14, 0.12]]; // [ratio, loudness, ring time]
+  [[0.012, 1, 0.55], [0.075, 1.335, 1]].forEach(([d, step, len]) => {
+    const t = t0 + d, f0 = 1760 * pitch * step;
+    PARTIALS.forEach(([r, a, ring], i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f0 * r * (1 + (i % 2 ? 0.003 : -0.002)); // slight detune shimmers
+      const peak = 0.13 * a * (d ? 1 : 0.6);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + ring * len);
+      o.connect(g).connect(out); o.start(t); o.stop(t + ring * len + 0.02);
+    });
+  });
+}
+sfx.coin = () => {
+  const c = audio.ctx; if (!c || audio.muted) return;
+  coinChing(c, audio.master, c.currentTime, rnd(0.97, 1.03)); // tiny pitch wobble so repeats don't sound identical
+};
 function collectCoin(coin) {
   coin.active = false; coin.m.visible = false;
   coin.timer = rnd(COIN_RESPAWN[0], COIN_RESPAWN[1]);
@@ -3253,7 +3278,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount };
+window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing };
 </script>
 </body>
 </html>
