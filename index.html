@@ -2001,16 +2001,21 @@ function initAudio() {
   audio.noise = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
   const d = audio.noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   audio.calm = new Audio('audio/bubble-skip.mp3');
+  audio.basement = new Audio('audio/basement-music.mp3');
   audio.fight = new Audio('audio/fight-music.mp3');
-  for (const t of [audio.calm, audio.fight]) { t.loop = true; t.volume = 0.4; t.muted = audio.muted; }
-  audio.music = audio.wantFight ? audio.fight : audio.calm;
-  applyMusicMood();
+  for (const t of [audio.calm, audio.basement, audio.fight]) { t.loop = true; t.volume = 0.4; t.muted = audio.muted; }
+  audio.music = pickTrack();
   startMusic();
 }
-// Play mode uses the calm track; Game mode switches to the fight track (restarting it each time).
+// Play mode uses each level's own track (the house tune, or the creepy basement one);
+// Game mode switches to the fight track (restarting it each time).
+function pickTrack() { return audio.wantFight ? audio.fight : audio.level === 1 ? audio.basement : audio.calm; }
 function setMusicTrack(fight) {
   audio.wantFight = fight;
-  const next = fight ? audio.fight : audio.calm;
+  switchMusic();
+}
+function switchMusic() {
+  const next = pickTrack(), fight = next === audio.fight;
   if (!next || next === audio.music) return;
   const prev = audio.music;
   audio.music = next;
@@ -2020,7 +2025,7 @@ function setMusicTrack(fight) {
 ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, initAudio, { capture: true }));
 function setMuted(m) {
   audio.muted = m;
-  for (const t of [audio.calm, audio.fight]) if (t) t.muted = m;
+  for (const t of [audio.calm, audio.basement, audio.fight]) if (t) t.muted = m;
   document.getElementById('mute').textContent = m ? '🔇' : '🔊';
   try { localStorage.setItem('kiboroni-muted', m ? '1' : '0'); } catch (_) {}
 }
@@ -4265,11 +4270,7 @@ function updateTorch(dt, t) {
 
 // darkness, music and which lights are switched on, per level
 const basementFX = { flicker: 0, ambT: 4 };
-function applyMusicMood() {
-  if (!audio.calm) return;
-  audio.calm.preservesPitch = false; audio.calm.mozPreservesPitch = false; audio.calm.webkitPreservesPitch = false;
-  audio.calm.playbackRate = level === 1 ? 0.78 : 1;
-}
+function applyMusicMood() { audio.level = level; switchMusic(); }
 function applyLevelEnv() {
   const b = level === 1, lit = b && solvedPuzzles.has('fuses');
   Object.assign(HOUSE, b ? BASE : HOUSE_BOUNDS);
