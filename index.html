@@ -62,6 +62,31 @@
   #pcClose { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; border: none; border-radius: 50%; background: #ffe1ef; color: #b04a7d; font: 700 15px sans-serif; cursor: pointer; }
   #pcClose:focus-visible { outline: 3px solid #4cb7ff; outline-offset: 2px; }
   @media (max-width: 520px) { #puzzleCard { font-size: 14px; padding: 10px 12px; } #pcName { font-size: 17px; } }
+  #keyChip, #torchBtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; padding: 4px 14px 4px 10px; border-radius: 999px; border: 3px solid #fff; font: 700 16px 'Fredoka', sans-serif; box-shadow: 0 4px 14px rgba(40,40,80,.3); text-shadow: none; }
+  #keyChip { background: linear-gradient(#e9fff0, #8be3a6); color: #1c6b3a; }
+  #torchBtn { background: linear-gradient(#5a5470, #3a3450); color: #e8e0ff; cursor: pointer; pointer-events: auto; }
+  #torchBtn.on { background: linear-gradient(#fff6c4, #ffd75a); color: #6b4200; box-shadow: 0 0 18px rgba(255,215,90,.7); }
+  #torchBtn:focus-visible { outline: 3px solid #4cb7ff; outline-offset: 2px; }
+  #keyChip[hidden], #torchBtn[hidden] { display: none; }
+  @media (max-width: 600px) { #keyChip span, #torchBtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } #keyChip, #torchBtn { padding: 4px 10px; } }
+  #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .38s ease; z-index: 40; }
+  #fade.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { #fade { transition-duration: .01s; } }
+  #puzzleCard.place .pc-reward, #puzzleCard.place #pcStars { display: none; }
+  #puzzleCard.place .pc-ic { color: #4cb7ff; }
+  .keypad { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: #f1ecf8; }
+  .keypad .dials { display: flex; gap: 14px; }
+  .keypad .dial { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .keypad .dial small { font-weight: 700; color: #8a6a20; font-family: Georgia, serif; }
+  .keypad .dial span { font: 700 28px 'Fredoka', sans-serif; width: 46px; text-align: center; padding: 2px 0; border-radius: 10px; background: #2c3a32; color: #c8ffd2; font-variant-numeric: tabular-nums; }
+  .keypad .dial button { width: 46px; height: 32px; border: none; border-radius: 10px; background: #fff; color: #5a4a7a; font-size: 14px; cursor: pointer; }
+  .keypad button:focus-visible { outline: 3px solid #4cb7ff; outline-offset: 2px; }
+  .keypad .try { border: none; border-radius: 999px; padding: 9px 18px; min-height: 40px; background: #5fcf7a; color: #fff; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; }
+  .keypad .kmsg { margin: 0; min-height: 1.2em; font-weight: 600; color: #6a4a8a; text-align: center; }
+  #pcExtra:empty { display: none; }
+  .holo-grid .puzzle-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 2px 4px 4px; color: #e8f8ff; }
+  .holo-grid .puzzle-head b { font: 700 18px 'Fredoka', sans-serif; color: #fff; }
+  .holo-grid .puzzle-head span { font-size: 13px; color: #bfeaff; }
   #coinBar { display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px 4px 5px; border-radius: 999px; background: linear-gradient(#fff6c4, #ffd75a); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(170,110,0,.3); color: #8a4f06; text-shadow: none; font: 700 22px 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; line-height: 1; }
   #coinBar img { width: 34px; height: 34px; display: block; filter: drop-shadow(0 1px 1px rgba(120,70,0,.35)); }
   #coinBar.bump { animation: coinBump .35s ease-out; }
@@ -198,12 +223,14 @@
   <div id="hudRow">
     <div id="coinBar" role="status" aria-live="polite"><img id="coinIcon" alt=""><span id="coinCount">0</span></div>
     <button id="puzzleBtn" title="Puzzles"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h3a2 2 0 1 1 4 0h3v3a2 2 0 1 1 0 4v3h-3a2 2 0 1 0-4 0H5v-3a2 2 0 1 0 0-4z"/></svg><span id="puzzleCount">0/0</span></button>
+    <div id="keyChip" hidden role="status" title="You have the key card"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h4"/></svg><span>Key card</span></div>
+    <button id="torchBtn" hidden aria-pressed="false" title="Torch (T)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 6H9zM9 9h6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M12 13v2"/></svg><span>Torch off</span></button>
   </div>
   <div id="puzzleTimer" hidden></div>
   <button id="helpShow" hidden aria-label="Show tips">?</button>
   <div id="help">
     <button id="helpHide" aria-label="Hide tips" title="Hide tips">✕</button>
-    <span class="desk"><b>Click / hold left mouse</b> to walk there (hops onto furniture) · <b>Right-click</b> jump<br><b>Right-drag</b> orbit camera · <b>Scroll</b> zoom · <b>Hold left</b> while falling to float<br><b>Click an object</b> to pick it up · <b>Click Kirboroni</b> to put it down (toss it while running)<br><b>WASD / Space</b> also work · <b>F</b> grab / drop · <b>X</b> fire weapon · <b>M</b> mute · <b>Shop</b> button to add things · <b>G</b> gem powers · <b>P</b> Play / Game mode</span>
+    <span class="desk"><b>Click / hold left mouse</b> to walk there (hops onto furniture) · <b>Right-click</b> jump<br><b>Right-drag</b> orbit camera · <b>Scroll</b> zoom · <b>Hold left</b> while falling to float<br><b>Click an object</b> to pick it up · <b>Click Kirboroni</b> to put it down (toss it while running)<br><b>WASD / Space</b> also work · <b>F</b> grab / drop · <b>X</b> fire weapon · <b>M</b> mute · <b>Shop</b> button to add things · <b>G</b> gem powers · <b>P</b> Play / Game mode · <b>T</b> torch (in the basement)</span>
     <span class="touch"><b>Tap</b> the floor to walk · <b>Tap</b> an object to pick it up · <b>Tap Kirboroni</b> to put it down<br><b>Drag</b> to turn camera · <b>Pinch</b> to zoom · or use the <b>stick</b>, <b>Jump</b> &amp; <b>Grab</b> buttons · <b>Shop</b> to add things · <b>Gem</b> for powers · <b>Play/Game</b> button for monsters</span>
   </div>
 </div>
@@ -268,7 +295,9 @@
   <ol id="pcSteps"></ol>
   <p id="pcTip" hidden></p>
   <p id="pcStatus" hidden></p>
+  <div id="pcExtra"></div>
 </section>
+<div id="fade" aria-hidden="true"></div>
 <div id="banner" hidden></div>
 <div id="placeBar" hidden>
   <div class="pb-row">
@@ -304,7 +333,7 @@ scene.fog = new THREE.Fog(SKY, 35, 90);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
 
-scene.add(new THREE.HemisphereLight(0xd8eeff, 0xffd2b0, 1.5));
+const hemi = new THREE.HemisphereLight(0xd8eeff, 0xffd2b0, 1.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d8, 2.4);
 sun.position.set(10, 22, 12);
 sun.castShadow = true;
@@ -875,7 +904,11 @@ place(tvUnit(), -4.5, -6.55);
 place(coffeeTable(), -4.5, -2.9);
 place(sofa(0xff9fbe), -4.5, -0.35, Math.PI);
 place(sofa(0x8fd3ff, 1.25), -8.3, -3.1, Math.PI / 2);
-const houseBookshelf = place(bookshelf(), -9.6, -5.8, Math.PI / 2);
+// the cellar door hides under the bookshelf; once it has been unlocked the bookshelf stays pushed aside
+const CELLAR = { x: -9.55, z: -5.8 };
+let cellarOpen = false;
+try { cellarOpen = localStorage.getItem('kiboroni-cellar') === '1'; } catch (_) {}
+const houseBookshelf = cellarOpen ? place(bookshelf(), -8.85, -6.6, 0) : place(bookshelf(), -9.6, -5.8, Math.PI / 2);
 place(floorLamp(), -9.2, -0.2);
 place(plant(1.1), -1.8, -6.4);
 place(plant(0.9), 1.2, -6.4);
@@ -969,6 +1002,215 @@ picture('mid', 3.0, 2.0, 1, 1.1, 0.8, paintingTex('#8fd6ff', '#ffd34d', '#ff6f91
 picture('bedroom', 5.2, 2.0, 1, 0.8, 0.8, paintingTex('#ffe0ee', '#8be38b', '#6fc3ff'), 0xffffff);
 
 // ---------------------------------------------------------------------------
+// Level 2: the basement. It is built far away from the house (out of sight in the dark)
+// and Kirboroni travels there through the cellar door under the bookshelf.
+// ---------------------------------------------------------------------------
+const BZ = -200;
+const BASE = { x1: -8, x2: 8, z1: BZ - 6, z2: BZ + 6 };
+const HOUSE_BOUNDS = { ...HOUSE };
+const boundsAt = p => p.z < BZ / 2 ? BASE : HOUSE_BOUNDS;
+const fixedGroups = []; // basement fittings Super Strength can't lift
+const basement = {};
+{
+  const stone = C(0x8d8597), dark = C(0x4a4452), wood = C(0x7a5a44), woodD = C(0x5a4030), rust = C(0xa0583a), iron = C(0x55505e, { metalness: 0.5, roughness: 0.5 });
+  scene.add(RB(16.8, 0.32, 12.8, 0.08, C(0x3a3540), 0, -0.16, BZ, NS));
+  floor(-8, 2, BZ - 6, BZ + 6, tileTex('#8a8494', '#7b7585', 5, 6));
+  floor(2, 8, BZ - 6, BZ + 6, woodTex('#7d6654', '#5c4a3c', 2, 3));
+  const BW = { color: 0x8a8296, trim: 0x5e5768, curtain: 0x6a5f7a };
+  makeWall('bBack', { axis: 'x', c: BZ - 6, from: -8.15, to: 8.15, normal: new V3(0, 0, -1), ...BW });
+  makeWall('bFront', { axis: 'x', c: BZ + 6, from: -8.15, to: 8.15, normal: new V3(0, 0, 1), ...BW });
+  makeWall('bLeft', { axis: 'z', c: -8, from: BZ - 5.85, to: BZ + 5.85, normal: new V3(-1, 0, 0), ...BW });
+  makeWall('bRight', { axis: 'z', c: 8, from: BZ - 5.85, to: BZ + 5.85, normal: new V3(1, 0, 0), ...BW });
+  makeWall('bMid', { axis: 'z', c: 2, from: BZ - 5.85, to: BZ + 5.85, ...BW, openings: [DOOR(BZ - 1.6, BZ + 0.4)] });
+
+  // stairs up to the house (back left corner): 12 steps of 0.2, each a solid block you can hop up
+  const stairs = new THREE.Group(); scene.add(stairs); fixedGroups.push(stairs);
+  const zs = BZ - 1.45, sd = 0.33;
+  for (let i = 0; i < 12; i++) {
+    const h = (i + 1) * 0.2;
+    stairs.add(RB(1.4, h, sd, 0.02, i % 2 ? wood : woodD, -6.9, h / 2, zs - (i + 0.5) * sd));
+  }
+  const landD = (BZ - 5.85) - (zs - 12 * sd);
+  stairs.add(RB(1.4, 2.4, Math.abs(landD), 0.02, woodD, -6.9, 1.2, zs - 12 * sd + landD / 2));
+  for (let i = 0; i <= 12; i += 3) { const h = (i + 1) * 0.2; stairs.add(CYL(0.03, 0.03, 0.8, woodD, -6.22, h + 0.4, zs - (i + 0.5) * sd, NS, 8)); }
+  // warm light spilling down from the house
+  const spill = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.55), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+  spill.position.set(-6.9, 2.72, BZ - 5.83); scene.add(spill);
+  basement.stairsTop = new V3(-6.9, 2.4, BZ - 5.55);
+  basement.arrive = new V3(-6.6, 0, BZ + 0.1);
+
+  // crate (and the torch waiting on top of it)
+  const crate = (x, z, s = 0.6, ry = 0, y = 0) => {
+    const g = new THREE.Group();
+    g.add(RB(s, s, s, 0.03, C(0x9a7350), 0, s / 2, 0));
+    [-1, 1].forEach(k => { g.add(RB(s + 0.01, 0.07, 0.04, 0.01, C(0x7a5a3c), 0, s / 2 + k * s * 0.3, s / 2, NS)); g.add(RB(0.04, 0.07, s + 0.01, 0.01, C(0x7a5a3c), s / 2, s / 2 + k * s * 0.3, 0, NS)); });
+    return place(g, x, z, ry, y);
+  };
+  crate(-5.3, BZ - 1.1, 0.6, 0.2);
+  const torchObj = new THREE.Group();
+  { const tb = CYL(0.05, 0.05, 0.26, C(0xffd23a), 0, 0, 0, NS, 14); tb.rotation.z = Math.PI / 2; torchObj.add(tb); }
+  const lens = CYL(0.075, 0.06, 0.08, C(0xfff4c0, { emissive: 0xfff0a0, emissiveIntensity: 1.2 }), 0.16, 0, 0, NS, 16); lens.rotation.z = Math.PI / 2; torchObj.add(lens);
+  torchObj.position.set(-5.3, 0.66, BZ - 1.1); torchObj.rotation.y = 0.6; scene.add(torchObj);
+  basement.torch = torchObj;
+  crate(-7.3, BZ + 4.9, 0.7, 0.3); crate(-6.5, BZ + 5.2, 0.55, -0.2); crate(-7.2, BZ + 4.9, 0.5, 0.8, 0.7);
+  crate(3.0, BZ + 5.2, 0.7, 0.1); crate(3.8, BZ + 5.3, 0.6, -0.3);
+  const barrel = (x, z) => {
+    const g = new THREE.Group();
+    g.add(CYL(0.32, 0.28, 0.85, C(0x8a5a38), 0, 0.425, 0));
+    [0.15, 0.7].forEach(y => g.add(CYL(0.335, 0.335, 0.05, iron, 0, y, 0, NS)));
+    return place(g, x, z);
+  };
+  barrel(-0.6, BZ + 5.2); barrel(0.2, BZ + 5.35); barrel(7.3, BZ - 5.3);
+
+  // old boiler with a flickering fire window
+  const boiler = new THREE.Group(); fixedGroups.push(boiler);
+  boiler.add(CYL(0.75, 0.8, 2.2, rust, 0, 1.1, 0));
+  boiler.add(CYL(0.78, 0.78, 0.08, iron, 0, 2.2, 0, NS));
+  [0.4, 1.6].forEach(y => boiler.add(CYL(0.81, 0.81, 0.06, iron, 0, y, 0, NS)));
+  const fireWin = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), new THREE.MeshBasicMaterial({ color: 0xff7a2a }));
+  fireWin.position.set(0, 0.75, 0.805); boiler.add(fireWin);
+  const pipe = CYL(0.1, 0.1, 1.2, iron, 0, 2.8, -0.2, NS, 10); boiler.add(pipe);
+  place(boiler, -0.6, BZ - 4.9);
+  basement.fire = fireWin;
+  basement.boilerLight = new THREE.PointLight(0xff7a2a, 0, 4.5, 2); basement.boilerLight.position.set(-0.6, 0.9, BZ - 3.9); scene.add(basement.boilerLight);
+
+  // dust sheets over forgotten furniture (they look a bit like ghosts...)
+  const sheet = (x, z, w, h, d, ry) => {
+    const g = new THREE.Group(), m = C(0xd9d4e4, { roughness: 1 });
+    g.add(RB(w, h, d, Math.min(w, d) * 0.3, m, 0, h / 2, 0));
+    g.add(SPH(m, w * 0.35, 0.12, d * 0.4, w * 0.15, h, 0, NS));
+    return place(g, x, z, ry);
+  };
+  sheet(-2.8, BZ + 4.6, 1.6, 0.9, 0.8, 0.1); sheet(5.4, BZ + 1.8, 1.1, 1.3, 0.8, -0.3);
+
+  // rocking chair that rocks all by itself
+  const rocker = new THREE.Group(), rock = new THREE.Group(); rocker.add(rock);
+  rock.add(RB(0.6, 0.06, 0.55, 0.02, woodD, 0, 0.45, 0)); rock.add(RB(0.6, 0.75, 0.06, 0.02, woodD, 0, 0.85, -0.25, NS));
+  [-0.27, 0.27].forEach(x => {
+    [-0.22, 0.22].forEach(z => rock.add(CYL(0.025, 0.025, 0.42, woodD, x, 0.24, z, NS, 6)));
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.025, 6, 20, 0.6), woodD); r.rotation.set(0, Math.PI / 2, Math.PI + 1.27); r.position.set(x, 0.92, 0); rock.add(r);
+  });
+  place(rocker, -4.4, BZ - 3.6, 0.6);
+  basement.rock = rock;
+
+  // tall shelf of dusty jars in the storage room (some faintly glowing)
+  const shelfG = new THREE.Group(); fixedGroups.push(shelfG);
+  [-0.9, 0.9].forEach(x => shelfG.add(RB(0.06, 2.0, 0.4, 0.02, woodD, x, 1.0, 0)));
+  [0.1, 0.7, 1.3, 1.9].forEach(y => shelfG.add(RB(1.86, 0.05, 0.42, 0.01, wood, 0, y, 0, NS)));
+  [0.7, 1.3, 1.9].forEach((y, r) => { for (let i = 0; i < 4; i++) {
+    const glow = (i + r) % 3 === 0, col = [0x8be38b, 0xd9a7ff, 0xffd08a][(i + r) % 3];
+    shelfG.add(CYL(0.09, 0.09, 0.24, new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.75, emissive: glow ? col : 0, emissiveIntensity: glow ? 0.6 : 0 }), -0.6 + i * 0.4, y + 0.15, 0, NS, 12));
+  } });
+  place(shelfG, 4.0, BZ - 5.6);
+
+  // cobwebs in the corners
+  const webTex = canvasTex(256, 256, (g, w, h) => {
+    g.strokeStyle = 'rgba(235,235,255,.85)'; g.lineWidth = 2; const cx = w / 2, cy = h / 2;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * w * 0.5, cy + Math.sin(a) * h * 0.5); g.stroke(); }
+    for (let r = 14; r < w * 0.48; r += 16) { g.beginPath(); for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, rr = r * (0.9 + (i % 2) * 0.1); i ? g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : g.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.stroke(); }
+  });
+  const webMat = new THREE.MeshBasicMaterial({ map: webTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0.7 });
+  [[-7.85, BZ - 5.85, 1, 1], [7.85, BZ - 5.85, -1, 1], [-7.85, BZ + 5.85, 1, -1], [7.85, BZ + 5.85, -1, -1], [1.85, BZ - 5.85, -1, 1], [2.15, BZ + 5.85, 1, -1]].forEach(([x, z, dx, dz]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), webMat);
+    m.position.set(x, 2.5, z); m.rotation.set(0, Math.atan2(dx, dz), 0); m.translateZ(0.35); scene.add(m);
+  });
+
+  // a little spider dangling from the ceiling
+  const spider = new THREE.Group(), blk = C(0x2a2230);
+  spider.add(SPH(blk, 0.1, 0.09, 0.11, 0, 0, 0, NS));
+  [-1, 1].forEach(s => { spider.add(SPH(C(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.6 }), 0.025, 0.025, 0.02, s * 0.04, 0.02, 0.09, NS)); for (let k = 0; k < 3; k++) { const l = CYL(0.008, 0.008, 0.16, blk, s * 0.1, -0.03, -0.04 + k * 0.05, NS, 4); l.rotation.z = s * 1.0; spider.add(l); } });
+  const thread = CYL(0.004, 0.004, 1, C(0xdddddd), 0, 0.5, 0, NS, 4); spider.add(thread);
+  spider.position.set(-1.6, 2.2, BZ + 1.2); scene.add(spider);
+  basement.spider = spider; basement.thread = thread;
+
+  // bare bulbs: dark until the fuses are fixed
+  basement.bulbs = [];
+  [[-3.6, BZ + 0.2], [5.0, BZ - 0.8]].forEach(([x, z]) => {
+    scene.add(CYL(0.01, 0.01, 0.7, blk, x, 2.65, z, NS, 4));
+    const b = SPH(new THREE.MeshStandardMaterial({ color: 0x555060, emissive: 0xffd88a, emissiveIntensity: 0 }), 0.09, 0.11, 0.09, x, 2.22, z, NS);
+    scene.add(b); basement.bulbs.push(b);
+  });
+  basement.bulbLight = new THREE.PointLight(0xffd88a, 0, 16, 1.2); basement.bulbLight.position.set(0.5, 2.5, BZ); scene.add(basement.bulbLight);
+
+  // fuse box on the wall opposite the stairs
+  const fb = new THREE.Group(); fixedGroups.push(fb);
+  fb.add(RB(0.7, 0.85, 0.16, 0.03, C(0x6f7a72, { metalness: 0.4, roughness: 0.5 }), 0, 0, 0, NS));
+  basement.fuseSlots = [-0.2, 0, 0.2].map(x => {
+    const h = CYL(0.06, 0.06, 0.04, C(0x1a1a1a), x, 0.05, 0.08, NS, 12); h.rotation.x = Math.PI / 2; fb.add(h);
+    const f = CYL(0.05, 0.05, 0.2, C(0x8be38b, { emissive: 0x5fdc6a, emissiveIntensity: 1 }), x, 0.05, 0.12, NS, 12); f.visible = false; fb.add(f); return f;
+  });
+  const led = SPH(new THREE.MeshBasicMaterial({ color: 0xff3a3a }), 0.03, 0.03, 0.03, 0.26, 0.34, 0.09, NS); fb.add(led); basement.fuseLed = led;
+  place(fb, -3.0, BZ + 5.75, Math.PI, 1.35);
+  basement.fuseBox = new V3(-3.0, 0, BZ + 5.3);
+
+  // mouse hole in the storage room wall, with a shy mouse peeking out
+  const holeG = new THREE.Group(); fixedGroups.push(holeG);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.2, 20, 0, Math.PI), new THREE.MeshBasicMaterial({ color: 0x0a080c }));
+  holeG.add(hole); holeG.add(Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.02), new THREE.MeshBasicMaterial({ color: 0x0a080c })), {}));
+  place(holeG, 7.84, BZ + 2.6, -Math.PI / 2, 0.001);
+  const mouseG = new THREE.Group(), grey = C(0xa49aae);
+  mouseG.add(SPH(grey, 0.11, 0.08, 0.15, 0, 0.08, 0, NS));
+  mouseG.add(SPH(grey, 0.07, 0.065, 0.08, 0, 0.11, 0.13, NS));
+  [-1, 1].forEach(s => { mouseG.add(SPH(C(0xffb3cf), 0.045, 0.045, 0.015, s * 0.06, 0.18, 0.1, NS)); mouseG.add(SPH(C(0xffffff, { emissive: 0xfff0a0, emissiveIntensity: 0.9 }), 0.018, 0.018, 0.012, s * 0.03, 0.13, 0.2, NS)); });
+  mouseG.add(SPH(C(0xff7fa0), 0.015, 0.015, 0.015, 0, 0.1, 0.215, NS));
+  const tail = CYL(0.008, 0.004, 0.25, C(0xffb3cf), 0, 0.05, -0.25, NS, 4); tail.rotation.x = Math.PI / 2 - 0.3; mouseG.add(tail);
+  mouseG.position.set(7.82, 0, BZ + 2.6); mouseG.rotation.y = -Math.PI / 2; mouseG.scale.setScalar(0.85); scene.add(mouseG);
+  basement.mouse = mouseG; basement.mouseHome = new V3(7.82, 0, BZ + 2.6);
+
+  // three creepy portraits, each hiding a number that only glows in torchlight
+  basement.portraits = [];
+  const faces = [
+    (g, w, h) => { g.fillStyle = '#3b2f4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#8a7a9a'; g.beginPath(); g.ellipse(w / 2, h * 0.58, w * 0.3, h * 0.32, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(w * 0.24, h * 0.36); g.lineTo(w * 0.32, h * 0.12); g.lineTo(w * 0.42, h * 0.32); g.moveTo(w * 0.76, h * 0.36); g.lineTo(w * 0.68, h * 0.12); g.lineTo(w * 0.58, h * 0.32); g.fill(); },
+    (g, w, h) => { g.fillStyle = '#2f3b3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#9a8f6a'; g.beginPath(); g.ellipse(w / 2, h * 0.55, w * 0.32, h * 0.36, 0, 0, 7); g.fill(); g.fillStyle = '#7a6f4a'; g.beginPath(); g.moveTo(w * 0.44, h * 0.66); g.lineTo(w * 0.5, h * 0.76); g.lineTo(w * 0.56, h * 0.66); g.fill(); },
+    (g, w, h) => { g.fillStyle = '#41303a'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9a0b0'; g.beginPath(); g.ellipse(w / 2, h * 0.6, w * 0.28, h * 0.3, 0, 0, 7); g.fill(); g.fillStyle = '#e8e0f0'; g.beginPath(); g.ellipse(w / 2, h * 0.3, w * 0.3, h * 0.12, 0, 0, 7); g.fill(); g.fillStyle = '#6a3a4a'; g.fillRect(w * 0.4, h * 0.78, w * 0.2, h * 0.03); },
+  ];
+  [[-3.4, 1.7, BZ - 5.84, 0], [-7.84, 1.7, BZ + 2.4, Math.PI / 2], [6.4, 1.7, BZ + 5.84, Math.PI]].forEach(([x, y, z, ry], i) => {
+    const g = new THREE.Group(); fixedGroups.push(g);
+    g.add(RB(0.95, 1.15, 0.06, 0.02, C(0xb8902a, { metalness: 0.6, roughness: 0.4 }), 0, 0, 0, NS));
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshStandardMaterial({ map: canvasTex(160, 200, faces[i]), roughness: 0.9 }));
+    art.position.z = 0.035; g.add(art);
+    const pupils = [];
+    [-0.11, 0.11].forEach(ex => {
+      g.add(Object.assign(SPH(C(0xf4f0e0), 0.06, 0.045, 0.01, ex, 0.12, 0.04, NS), {}));
+      const p = SPH(C(0x111111), 0.025, 0.025, 0.01, ex, 0.12, 0.05, NS); g.add(p); pupils.push({ m: p, x: ex });
+    });
+    const digitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const digit = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36), digitMat); digit.position.set(0, -0.2, 0.045); g.add(digit);
+    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.17), new THREE.MeshStandardMaterial({ map: canvasTex(120, 48, (c, w, h) => { c.fillStyle = '#d9b44a'; c.fillRect(0, 0, w, h); c.fillStyle = '#3a2a10'; c.font = 'bold 34px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(['I', 'II', 'III'][i], w / 2, h / 2 + 2); }), metalness: 0.4, roughness: 0.4 }));
+    plaque.position.set(0, -0.72, 0.01); g.add(plaque);
+    place(g, x, z, ry, y);
+    basement.portraits.push({ g, digit, pupils, lit: 0 });
+  });
+
+  // the old safe in the storage room
+  const safe = new THREE.Group(); fixedGroups.push(safe);
+  const green = C(0x3f5a4a, { metalness: 0.5, roughness: 0.45 });
+  safe.add(RB(0.95, 1.05, 0.85, 0.05, green, 0, 0.525, 0));
+  const glowIn = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.75), new THREE.MeshBasicMaterial({ color: 0xffd23a })); glowIn.position.set(0, 0.55, 0.42); safe.add(glowIn);
+  const door = new THREE.Group(); door.position.set(-0.44, 0, 0.43); safe.add(door);
+  door.add(RB(0.86, 0.95, 0.06, 0.03, C(0x4f6e5c, { metalness: 0.5, roughness: 0.4 }), 0.44, 0.55, 0, NS));
+  const dial = CYL(0.12, 0.12, 0.05, C(0xd8d0b0, { metalness: 0.7, roughness: 0.3 }), 0.44, 0.62, 0.05, NS, 20); dial.rotation.x = Math.PI / 2; door.add(dial);
+  door.add(RB(0.06, 0.25, 0.05, 0.02, C(0xd8d0b0, { metalness: 0.7, roughness: 0.3 }), 0.72, 0.5, 0.05, NS));
+  place(safe, 7.25, BZ - 2.6, -Math.PI / 2);
+  basement.safe = safe; basement.safeDoor = door; basement.safeDial = dial;
+  basement.safePos = new V3(6.6, 0, BZ - 2.6);
+
+  // the shy ghost (only really visible in torchlight)
+  const ghost = new THREE.Group();
+  const gMat = new THREE.MeshStandardMaterial({ color: 0xf2f4ff, emissive: 0xb8c8ff, emissiveIntensity: 0.35, transparent: true, opacity: 0.1, depthWrite: false, roughness: 0.9 });
+  const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector2(Math.sin(t * Math.PI * 0.62) * 0.36 + (t > 0.7 ? (t - 0.7) * 0.25 : 0), 0.85 - t * 0.85)); }
+  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), gMat); ghost.add(body);
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0x1a1430, transparent: true, opacity: 0.1 });
+  [-0.11, 0.11].forEach(x => { const e = new THREE.Mesh(SPHG, eyeM); e.scale.set(0.05, 0.075, 0.03); e.position.set(x, 0.6, 0.3); ghost.add(e); });
+  const mouthM = new THREE.Mesh(SPHG, eyeM); mouthM.scale.set(0.05, 0.035, 0.02); mouthM.position.set(0, 0.45, 0.33); ghost.add(mouthM);
+  ghost.position.set(-2.0, 0.5, BZ + 2.0); scene.add(ghost);
+  basement.ghost = ghost; basement.ghostMats = [gMat, eyeM];
+
+  // way back up: a little house sign over the top of the stairs
+  basement.lights = [basement.boilerLight, basement.bulbLight];
+}
+
+// ---------------------------------------------------------------------------
 // Loose objects ("props") that Kirboroni can push, pick up, carry and drop
 // ---------------------------------------------------------------------------
 const props = [];
@@ -1010,6 +1252,7 @@ function topOwner(o) { while (o.parent && o.parent !== scene) o = o.parent; retu
     if (owner.isGroup && !wallGroups.has(owner)) heavies.add(owner);
   });
 }
+fixedGroups.forEach(g => heavies.delete(g));
 const STEP = 0.22;
 function resolveCircle(p, r, y, h, onHit) {
   for (let pass = 0; pass < 2; pass++) for (const c of colliders) {
@@ -1711,8 +1954,9 @@ function updateProps(dt) {
       const vn = p.vel.x * nx + p.vel.z * nz;
       if (vn < 0) { const k = 1 + (p.rolls ? 0.7 : p.bounce); p.vel.x -= k * vn * nx; p.vel.z -= k * vn * nz; }
     });
-    tmpP.x = clamp(tmpP.x, HOUSE.x1 + 0.15 + p.r, HOUSE.x2 - 0.15 - p.r);
-    tmpP.z = clamp(tmpP.z, HOUSE.z1 + 0.15 + p.r, HOUSE.z2 - 0.15 - p.r);
+    const PB = boundsAt(tmpP); // each object stays inside the level it is in
+    tmpP.x = clamp(tmpP.x, PB.x1 + 0.15 + p.r, PB.x2 - 0.15 - p.r);
+    tmpP.z = clamp(tmpP.z, PB.z1 + 0.15 + p.r, PB.z2 - 0.15 - p.r);
     o.position.x = tmpP.x; o.position.z = tmpP.z;
     p.vel.y -= GRAV * dt;
     feet += p.vel.y * dt;
@@ -1760,6 +2004,7 @@ function initAudio() {
   audio.fight = new Audio('audio/fight-music.mp3');
   for (const t of [audio.calm, audio.fight]) { t.loop = true; t.volume = 0.4; t.muted = audio.muted; }
   audio.music = audio.wantFight ? audio.fight : audio.calm;
+  applyMusicMood();
   startMusic();
 }
 // Play mode uses the calm track; Game mode switches to the fight track (restarting it each time).
@@ -1825,6 +2070,10 @@ const sfx = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
     n.connect(bp).connect(g).connect(audio.master); n.start(t); n.stop(t + 0.22); },
   drop() { blip(700, 380, 0.1, 0.22, 'triangle'); },
+  boo() { blip(260, 430, 0.7, 0.07, 'sine'); blip(430, 230, 0.6, 0.05, 'sine', 0.55); },
+  keycard() { blip(1500, 1500, 0.06, 0.12, 'square'); blip(2000, 2000, 0.08, 0.12, 'square', 0.09); blip(320, 180, 0.18, 0.18, 'triangle', 0.22); },
+  drip() { blip(1900, 700, 0.09, 0.07, 'sine'); blip(1500, 600, 0.08, 0.04, 'sine', 0.32); },
+  creak() { blip(150, 95, 0.75, 0.05, 'sawtooth'); blip(175, 120, 0.45, 0.04, 'sawtooth', 0.38); },
   thud(h) { const c = audio.ctx; if (!c || c.currentTime - lastThud < 0.06) return; lastThud = c.currentTime; blip(260 - Math.min(h, 1) * 120, 90, 0.09, 0.2); },
   // a little "bloop-pop": a quick rising sine (the bubble) + a tiny click (the burst)
   pop(size) {
@@ -2009,9 +2258,9 @@ function spendCoins(n) {
 function addCoins(n) { coinCount += n; saveCoins(); renderCoins(true); }
 // Price of each gem-screen item. 0 = free from the very start.
 const GEM_PRICES = {
-  power: { rainbow: 0, strength: 0, tiny: 15, giant: 20, speed: 60, jump: 80, shield: 200, fly: 500 },
-  weapon: { boomerang: 0, gumball: 200 },
-  skin: { kiboroni: 0, plant: 0, chair: 20, spiky: 40, teddy: 50, fridge: 60, duck: 75, jelly: 90, beanbag: 100, bunny: 120, froggo: 250, robo: 350 },
+  power: { rainbow: 0, strength: 0, tiny: 50, giant: 80, speed: 250, jump: 350, shield: 900, fly: 2500 },
+  weapon: { boomerang: 0, gumball: 1000 },
+  skin: { kiboroni: 0, plant: 0, chair: 60, spiky: 150, teddy: 180, fridge: 220, duck: 280, jelly: 350, beanbag: 400, bunny: 500, froggo: 1200, robo: 1800 },
 };
 // Price of each shop item, per item placed. Teddy Bear and Rubber Duck are free.
 const SHOP_PRICES = {
@@ -2376,7 +2625,15 @@ function renderHolo() {
     // this level's puzzles: what to do, how hard, what it pays, and whether it's done
     const PIECE = '<path d="M5 8h3a2 2 0 1 1 4 0h3v3a2 2 0 1 1 0 4v3h-3a2 2 0 1 0-4 0H5v-3a2 2 0 1 0 0-4z"/>';
     const TICK = '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>';
-    holoGridEl.replaceChildren(...LEVELS[level].puzzles.map(pz => {
+    const L = LEVELS[level], head = document.createElement('div'); head.className = 'puzzle-head';
+    const hb = document.createElement('b'); hb.textContent = `Level ${level + 1}: ${L.name}`;
+    const hs = document.createElement('span');
+    const nDone = L.puzzles.filter(p => solvedPuzzles.has(p.id)).length;
+    hs.textContent = level === 0
+      ? (hasKeycard() ? `${nDone}/${L.puzzles.length} solved · You have the key card! The cellar door is under the bookshelf.` : `${nDone}/${L.puzzles.length} solved · Solve them all to earn the key card to the cellar.`)
+      : `${nDone}/${L.puzzles.length} solved` + (torch.owned ? '' : ' · Find the torch by the stairs first!');
+    head.append(hb, hs);
+    holoGridEl.replaceChildren(head, ...LEVELS[level].puzzles.map(pz => {
       const done = solvedPuzzles.has(pz.id);
       const b = document.createElement('div');
       b.className = 'puzzle' + (done ? ' on' : '');
@@ -3336,6 +3593,8 @@ const COIN_SPOTS = [
   [-6.0, 3.6], [-3.2, 3.0], [-3.0, 5.6], [-7.4, 5.2], [-1.2, 3.6], [-8.0, 2.0],
   // playroom
   [4.0, 4.0], [2.2, 5.6], [7.92, 6.25], [9.4, 5.3], [6.0, 3.0], [8.4, 2.6], [1.8, 1.8],
+  // basement (level 2)
+  ...[[-5.0, 1.2], [-3.0, -2.0], [-1.0, 3.2], [0.8, -1.5], [-6.0, 3.5], [-2.2, -4.6], [0.5, 2.0], [-7.3, 4.9], [3.4, -3.8], [6.6, -4.6], [4.6, 0.6], [6.8, 4.4], [3.2, 2.6], [5.4, 1.8]].map(([x, z]) => [x, BZ + z]),
 ];
 const COIN_RESPAWN = [20, 35]; // seconds before a collected coin comes back
 const coins = [];
@@ -3457,6 +3716,7 @@ function solvePuzzle(pz, at) {
   for (let i = 0; i < 16; i++) spark(at, i % 2 ? 0xffd23a : 0xffffff, new V3(rnd(-2, 2), rnd(1.5, 3.5), rnd(-2, 2)), rnd(0.5, 0.9), rnd(0.04, 0.07), true);
   renderPuzzleBtn();
   if (holo.open) renderHolo();
+  if (pz.level === 0 && hasKeycard()) onKeycardEarned();
 }
 const nearXZ = (a, x, z, r) => (a.x - x) ** 2 + (a.z - z) ** 2 < r * r;
 const propOf = obj => props.find(p => p.obj === obj);
@@ -3482,14 +3742,22 @@ function balloonObj(color) {
   const str = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.55, 4), C(0xffffff)); str.position.y = -0.55; g.add(str);
   return g;
 }
-function hatchObj() {
+function hatchObj() { // the cellar trapdoor, with a key card reader
   const g = new THREE.Group();
-  const frame = RB(0.7, 0.03, 0.7, 0.01, C(0x8f5a3a), 0, 0.012, 0, NS); frame.receiveShadow = true; g.add(frame);
-  const lid = new THREE.Group(); lid.position.set(-0.3, 0.03, 0); g.add(lid); // hinged on one side
-  const board = RB(0.6, 0.03, 0.6, 0.01, C(0xffd23a, { metalness: 0.35, roughness: 0.4 }), 0.3, 0.0, 0, NS); lid.add(board);
-  const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.16, 32), new THREE.MeshStandardMaterial({ map: coinTex, emissive: 0xffffff, emissiveMap: coinTex, emissiveIntensity: 0.25 }));
-  emblem.rotation.x = -Math.PI / 2; emblem.position.set(0.3, 0.017, 0); lid.add(emblem);
-  g.userData.lid = lid;
+  const frame = RB(0.8, 0.03, 0.8, 0.01, C(0x5a4030), 0, 0.012, 0, NS); frame.receiveShadow = true; g.add(frame);
+  const holeTex = canvasTex(128, 128, (c, w, h) => {
+    c.fillStyle = '#050407'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) { c.fillStyle = `rgba(150,120,90,${0.55 - i * 0.12})`; c.fillRect(w * 0.12, h * (0.12 + i * 0.2), w * 0.76, h * 0.07); }
+  });
+  const hole = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.66), new THREE.MeshBasicMaterial({ map: holeTex }));
+  hole.rotation.x = -Math.PI / 2; hole.position.y = 0.03; hole.visible = false; g.add(hole);
+  const lid = new THREE.Group(); lid.position.set(-0.33, 0.04, 0); g.add(lid); // hinged on the wall side
+  for (let i = 0; i < 4; i++) lid.add(RB(0.66, 0.035, 0.155, 0.01, C(i % 2 ? 0x9a7350 : 0x8a6545), 0.33, 0, -0.245 + i * 0.163, NS));
+  [-0.2, 0.2].forEach(z => lid.add(RB(0.68, 0.045, 0.05, 0.01, C(0x55505e, { metalness: 0.5, roughness: 0.5 }), 0.33, 0.006, z, NS)));
+  lid.add(RB(0.14, 0.05, 0.11, 0.01, C(0x34323c, { metalness: 0.4, roughness: 0.4 }), 0.56, 0.03, 0, NS));
+  lid.add(RB(0.1, 0.012, 0.012, 0.004, C(0x111111), 0.56, 0.058, 0, NS)); // card slot
+  const led = SPH(new THREE.MeshBasicMaterial({ color: 0xff3a3a }), 0.018, 0.018, 0.018, 0.6, 0.06, 0.035, NS); lid.add(led);
+  g.userData.lid = lid; g.userData.hole = hole; g.userData.led = led;
   return g;
 }
 // thought bubble with a picture of what Teddy wants
@@ -3518,6 +3786,141 @@ const TEDDY_WANTS = 'Strawberry Cupcake';
 const BALLOON_SPOTS = [[-6.5, 1.4, -4.4], [-2.5, 1.7, -4.6], [-6.6, 1.2, -1.6], [-2.6, 1.5, -1.8], [-4.5, 1.95, -2.9], [-7.6, 1.6, -5.4]];
 const BALLOON_COLORS = [0xff5a8a, 0x4cb7ff, 0xffd23a, 0x7fd96a, 0xb79cff, 0xff9f2a];
 const BALLOON_TIME = 30;
+// --- level 2: the basement puzzles ---
+const FUSE_SPOTS = [[6.7, BZ - 5.4], [-7.4, BZ + 3.6], [5.2, BZ + 4.9]];
+function fuseObj() {
+  const g = new THREE.Group();
+  g.add(CYL(0.06, 0.06, 0.2, new THREE.MeshStandardMaterial({ color: 0x8be38b, emissive: 0x4fdc6a, emissiveIntensity: 0.9, transparent: true, opacity: 0.9 }), 0, 0.14, 0, NS, 12));
+  [0.035, 0.245].forEach(y => g.add(CYL(0.065, 0.065, 0.05, C(0xc9c4d0, { metalness: 0.7, roughness: 0.3 }), 0, y, 0, NS, 12)));
+  g.userData.fuse = true;
+  return g;
+}
+// take a snack prop out of play without Kirboroni eating it (Teddy and the mouse use this)
+function takeFood(p) {
+  p.eaten = true;
+  const i = props.indexOf(p); if (i >= 0) props.splice(i, 1);
+  if (held === p) held = null;
+  if (mouse.grabProp === p) { mouse.grabProp = null; mouse.target = null; }
+  const ei = placed.findIndex(e => e.obj === p.obj); if (ei >= 0) { placed[ei].el.remove(); placed.splice(ei, 1); }
+  const si = spawnAnims.findIndex(a => a.obj === p.obj); if (si >= 0) spawnAnims.splice(si, 1);
+}
+function safeCode() {
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem('kiboroni-safe')); } catch (_) {}
+  if (!Array.isArray(c) || c.length !== 3) {
+    c = [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 9));
+    try { localStorage.setItem('kiboroni-safe', JSON.stringify(c)); } catch (_) {}
+  }
+  return c;
+}
+function digitTex(n) {
+  return canvasTex(128, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.font = 'bold 96px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = '#7dff9a'; g.shadowBlur = 18; g.fillStyle = '#c8ffd2'; g.fillText(String(n), w / 2, h / 2 + 4);
+  });
+}
+const BASEMENT_PUZZLES = [
+  { id: 'fuses', name: 'Lights Out', stars: 1, reward: 70,
+    setup(pz) {
+      pz.fitted = 0;
+      if (solvedPuzzles.has(pz.id)) { pz.fitted = 3; basement.fuseSlots.forEach(f => { f.visible = true; }); basement.fuseLed.material.color.set(0x5fdc6a); return; }
+      FUSE_SPOTS.forEach(([x, z]) => { const g = fuseObj(); g.position.set(x, 0, z); scene.add(g); registerProp(g); });
+    },
+    update(pz) {
+      if (solvedPuzzles.has(pz.id)) return;
+      const fb = basement.fuseBox;
+      for (const p of props) {
+        if (!p.obj.userData.fuse || p.held || !nearXZ(p.obj.position, fb.x, fb.z, 1.3) || p.obj.position.y > 0.4) continue;
+        const i = props.indexOf(p); props.splice(i, 1); scene.remove(p.obj);
+        if (mouse.grabProp === p) { mouse.grabProp = null; mouse.target = null; }
+        basement.fuseSlots[pz.fitted].visible = true; pz.fitted++;
+        sfx.power();
+        const at = new V3(fb.x, 1.4, fb.z + 0.4);
+        for (let k = 0; k < 10; k++) spark(at, k % 2 ? 0x8be38b : 0xffffff, new V3(rnd(-1, 1), rnd(0.3, 1.5), rnd(-1, 0.2)), 0.5, 0.035);
+        if (pz.fitted >= 3) { basement.fuseLed.material.color.set(0x5fdc6a); basementFX.flicker = 1.4; solvePuzzle(pz, at); applyLevelEnv(); }
+        else showBanner(`Fuse ${pz.fitted} of 3 fitted`);
+        break;
+      }
+    } },
+  { id: 'mouse', name: 'The Shy Mouse', stars: 1, reward: 50,
+    setup(pz) { pz.state = 'wait'; pz.t = 0; },
+    update(pz, dt, t) {
+      const m = basement.mouse, home = basement.mouseHome;
+      if (pz.state === 'wait') {
+        const peek = Math.sin(t * 0.9) > 0.3 ? 1 : 0;
+        m.position.x += ((home.x - 0.05 - peek * 0.12) - m.position.x) * Math.min(1, dt * 6);
+        m.rotation.y = -Math.PI / 2;
+        if (solvedPuzzles.has(pz.id)) return;
+        for (const p of props) {
+          if (!p.food || p.held || p.eaten || !nearXZ(p.obj.position, home.x, home.z, 1.3)) continue;
+          takeFood(p); pz.food = p; pz.from = m.position.clone(); pz.state = 'out'; pz.t = 0; sfx.squeak(2.2);
+          break;
+        }
+      } else if (pz.state === 'out' || pz.state === 'back') {
+        pz.t = Math.min(1, pz.t + dt / 0.6);
+        const to = pz.state === 'out' ? pz.food.obj.position : home;
+        const from = pz.state === 'out' ? pz.from : pz.from;
+        m.position.lerpVectors(from, new V3(to.x, 0, to.z), pz.t);
+        m.rotation.y = Math.atan2(to.x - from.x, to.z - from.z);
+        if (pz.t >= 1) {
+          if (pz.state === 'out') { pz.state = 'nibble'; pz.t = 0; }
+          else { pz.state = 'wait'; solvePuzzle(pz, home.clone().add(new V3(-0.5, 0.5, 0))); }
+        }
+      } else if (pz.state === 'nibble') {
+        pz.t += dt;
+        const f = pz.food.obj; f.scale.multiplyScalar(1 - dt * 0.9);
+        if (Math.floor(pz.t * 6) !== Math.floor((pz.t - dt) * 6)) sfx.squeak(2.6);
+        if (pz.t > 1.3) { scene.remove(f); pz.state = 'back'; pz.t = 0; pz.from = m.position.clone(); }
+      }
+    } },
+  { id: 'ghost', name: 'Ghost in the Dark', stars: 2, reward: 200,
+    setup(pz) {
+      pz.catch = 0; pz.wt = 0; pz.wanderTo = new V3(); pz.k = 0.05;
+      if (solvedPuzzles.has(pz.id)) basement.ghost.visible = false;
+    },
+    update(pz, dt, t) {
+      const g = basement.ghost;
+      if (solvedPuzzles.has(pz.id)) { g.visible = false; return; }
+      const lit = beamOn(g.position, 7, 0.45);
+      pz.wt -= dt;
+      if (pz.wt <= 0) { pz.wanderTo.set(rnd(BASE.x1 + 1, BASE.x2 - 1), 0, rnd(BASE.z1 + 1, BASE.z2 - 1)); pz.wt = rnd(3, 6); }
+      let vx = pz.wanderTo.x - g.position.x, vz = pz.wanderTo.z - g.position.z;
+      let l = Math.hypot(vx, vz) || 1, sp = 0.8;
+      if (lit) { // caught in the light: it shivers and tries to float away
+        vx = g.position.x - player.pos.x; vz = g.position.z - player.pos.z; l = Math.hypot(vx, vz) || 1; sp = 1.9;
+        pz.catch += dt;
+        if (!pz.seen) { pz.seen = true; sfx.boo(); }
+      } else { pz.catch = Math.max(0, pz.catch - dt * 0.3); pz.seen = false; }
+      g.position.x = clamp(g.position.x + vx / l * sp * dt, BASE.x1 + 0.6, BASE.x2 - 0.6);
+      g.position.z = clamp(g.position.z + vz / l * sp * dt, BASE.z1 + 0.6, BASE.z2 - 0.6);
+      g.position.y = 0.4 + Math.sin(t * 2) * 0.12;
+      const face = lit ? Math.atan2(player.pos.x - g.position.x, player.pos.z - g.position.z) : Math.atan2(vx, vz);
+      g.rotation.y += Math.atan2(Math.sin(face - g.rotation.y), Math.cos(face - g.rotation.y)) * Math.min(1, dt * 4);
+      g.rotation.z = lit ? Math.sin(t * 40) * 0.05 : Math.sin(t * 1.5) * 0.08;
+      const near = Math.hypot(player.pos.x - g.position.x, player.pos.z - g.position.z);
+      const goalK = lit ? 0.9 : torch.on && near < 3.5 ? 0.22 : 0.05;
+      pz.k += (goalK - pz.k) * Math.min(1, dt * 5);
+      basement.ghostMats[0].opacity = pz.k; basement.ghostMats[1].opacity = Math.min(1, pz.k * 1.1);
+      if (pz.catch >= 3) {
+        for (let k = 0; k < 24; k++) spark(g.position.clone().add(new V3(0, 0.5, 0)), k % 2 ? 0xdfe6ff : 0xffffff, new V3(rnd(-2, 2), rnd(0.5, 2.5), rnd(-2, 2)), rnd(0.5, 0.9), rnd(0.04, 0.07), true);
+        g.visible = false; showBanner('Got you, ghost!');
+        solvePuzzle(pz, g.position.clone().add(new V3(0, 0.6, 0)));
+      }
+    } },
+  { id: 'safe', name: 'The Old Safe', stars: 3, reward: 400,
+    setup(pz) {
+      pz.code = safeCode(); pz.entry = [1, 1, 1];
+      basement.portraits.forEach((p, i) => { p.digit.material.map = digitTex(pz.code[i]); p.digit.material.needsUpdate = true; });
+      pz.open = solvedPuzzles.has(pz.id) ? 1 : 0;
+    },
+    update(pz, dt) {
+      const goal = solvedPuzzles.has(pz.id) ? 1 : 0;
+      pz.open += (goal - pz.open) * Math.min(1, dt * 3);
+      basement.safeDoor.rotation.y = -1.9 * pz.open;
+    },
+    panel(pz) { return safeKeypad(pz); } },
+];
 const LEVELS = [{ name: 'The House', puzzles: [
   { id: 'duck', name: 'Lost Duckling', stars: 1, reward: 30,
     clue: 'The rubber duck has wandered off! Last seen splashing by the kitchen sink. Carry a rubber duck to the pink bath mat in the playroom.',
@@ -3610,22 +4013,17 @@ const LEVELS = [{ name: 'The House', puzzles: [
   { id: 'bookshelf', name: 'Under the Bookshelf', stars: 3, reward: 300,
     clue: 'The floor creaks under the big bookshelf in the living room. Something is hidden beneath it, but you would need Super Strength to shift a bookshelf that heavy.',
     setup(pz) {
-      pz.home = houseBookshelf.position.clone();
-      pz.hatch = hatchObj(); pz.hatch.position.set(pz.home.x + 0.05, 0, pz.home.z); scene.add(pz.hatch);
-      pz.open = solvedPuzzles.has(pz.id) ? 1 : 0;
+      pz.hatch = hatchObj(); pz.hatch.position.set(CELLAR.x, 0, CELLAR.z); scene.add(pz.hatch);
     },
     update(pz, dt) {
       const h = pz.hatch.position;
       if (!solvedPuzzles.has(pz.id)) {
         const shelf = houseBookshelf.position;
         const moved = propOf(houseBookshelf)?.held || !nearXZ(shelf, h.x, h.z, 0.75);
-        if (moved && player.grounded && player.pos.y < 0.2 && nearXZ(player.pos, h.x, h.z, 0.45)) { sfx.heave(); solvePuzzle(pz, h.clone().add(new V3(0, 0.3, 0))); }
+        if (moved && player.grounded && player.pos.y < 0.2 && nearXZ(player.pos, h.x, h.z, 0.45)) { sfx.heave(); cellar.warnT = 7; solvePuzzle(pz, h.clone().add(new V3(0, 0.3, 0))); setTimeout(() => { if (!hasKeycard()) showBanner('A secret door! It needs a key card…'); }, 2700); }
       }
-      const goal = solvedPuzzles.has(pz.id) ? 1 : 0;
-      pz.open += (goal - pz.open) * Math.min(1, dt * 4);
-      pz.hatch.userData.lid.rotation.z = 1.9 * pz.open;
     } },
-] }];
+] }, { name: 'The Basement', puzzles: BASEMENT_PUZZLES }];
 // What each puzzle is about, shown on the info card when Kirboroni gets close and in the gem screen's Puzzles tab.
 // where(pz, v) puts the floating marker; status(pz) is a live progress line.
 const heldDuck = () => props.find(p => p.held && p.obj.userData.duck);
@@ -3660,7 +4058,33 @@ const PUZZLE_INFO = {
     where(pz, v) { v.copy(houseBookshelf.position).add(new V3(0.5, 2.55, 0)); },
     status: () => powers.has('strength') ? 'Super Strength is on. Grab the bookshelf!' : 'Super Strength is off. Turn it on in the gem screen.' },
 };
-LEVELS.forEach(l => l.puzzles.forEach(pz => Object.assign(pz, PUZZLE_INFO[pz.id] || {})));
+Object.assign(PUZZLE_INFO, {
+  fuses: { room: 'Basement',
+    goal: 'Get the basement lights working again.',
+    steps: ['Switch on your torch and look for 3 glowing green fuses.', 'Carry each fuse to the fuse box on the wall opposite the stairs.', 'Drop it right by the fuse box to plug it in.'],
+    tip: 'Once the lights are on, the whole basement is easier to see.',
+    where(pz, v) { v.copy(basement.fuseBox).setY(2.3); },
+    status: pz => `Fuses fitted: ${pz.fitted}/3` },
+  mouse: { room: 'Storage room',
+    goal: 'Tempt the shy mouse out of its hole.',
+    steps: ['Find the little mouse hole in the storage room wall.', 'Buy any snack from the shop\'s Food tab (sweets are cheapest).', 'Place it near the hole, then back off and watch.'],
+    tip: 'Don\'t grab the snack yourself, or you\'ll eat it!',
+    where(pz, v) { v.copy(basement.mouseHome).add(new V3(-0.5, 1.0, 0)); },
+    status: pz => pz.state !== 'wait' ? 'Here it comes…' : coinCount >= 8 ? '' : `The cheapest sweet costs 8 coins. You need ${8 - coinCount} more.` },
+  ghost: { room: 'Basement',
+    goal: 'Catch the shy ghost in your torch beam.',
+    steps: ['Ghosts are almost invisible in the dark, so switch your torch on.', 'Point the beam at the ghost and keep it there.', 'It tries to float away when it\'s lit, so chase it!'],
+    tip: 'The ghost has to stay in the light for 3 seconds in total.',
+    where(pz, v) { v.copy(basement.ghost.position).add(new V3(0, 1.1, 0)); }, range: 3.2,
+    active: pz => pz.catch > 0.05,
+    status: pz => `Caught in the light: ${Math.round(Math.min(1, pz.catch / 3) * 100)}%` },
+  safe: { room: 'Storage room',
+    goal: 'Crack the code on the old safe.',
+    steps: ['The safe needs 3 numbers.', 'Shine your torch on the three spooky portraits: each one hides a glowing number.', 'The gold plaques give the order: I, II, then III. Enter the code below.'],
+    tip: 'The numbers only show up in torchlight.',
+    where(pz, v) { v.copy(basement.safePos).setY(1.7); }, range: 2.0 },
+});
+LEVELS.forEach((l, li) => l.puzzles.forEach(pz => { Object.assign(pz, PUZZLE_INFO[pz.id] || {}); pz.level = li; }));
 
 // Floating jigsaw markers: they show through walls so puzzles can be found from anywhere
 const STAR_COLORS = ['', '#5fcf7a', '#ffb020', '#ff5a8a'];
@@ -3681,8 +4105,31 @@ LEVELS.forEach(l => l.puzzles.forEach(pz => {
   pz.marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: markerTex[pz.stars], depthTest: false, transparent: true, sizeAttenuation: false }));
   pz.marker.renderOrder = 20; pz.marker.scale.set(0.075, 0.075, 1); pz.marker.ph = Math.random() * 6; scene.add(pz.marker);
 }));
+function placeTexture(kind) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const x = cv.getContext('2d'), col = '#4cb7ff';
+  x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(64, 58, 50, 0, Math.PI * 2); x.fill();
+  x.lineWidth = 8; x.strokeStyle = col; x.stroke();
+  x.fillStyle = col; x.beginPath();
+  if (kind === 'down') { x.rect(52, 26, 24, 30); x.moveTo(34, 54); x.lineTo(94, 54); x.lineTo(64, 88); }
+  else if (kind === 'up') { x.rect(52, 60, 24, 30); x.moveTo(34, 62); x.lineTo(94, 62); x.lineTo(64, 28); }
+  else { x.font = 'bold 70px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 64, 62); }
+  x.fill();
+  x.beginPath(); x.moveTo(52, 104); x.lineTo(76, 104); x.lineTo(64, 122); x.closePath(); x.fill();
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+}
+const placeTex = { cellarDoor: 'down', torchPickup: 'bang', stairsUp: 'up' };
 const mTmp = new V3();
 function updateMarkers(t) {
+  LEVELS.forEach((l, i) => { if (i !== level) l.puzzles.forEach(pz => { pz.marker.visible = false; }); });
+  for (const pc of PLACE_CARDS) {
+    if (!pc.marker) { pc.marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: placeTexture(placeTex[pc.id]), depthTest: false, transparent: true, sizeAttenuation: false })); pc.marker.renderOrder = 20; scene.add(pc.marker); }
+    pc.marker.visible = pc.level === level && pc.show() && !(pc.id === 'cellarDoor' && !hasKeycard()) && !(pc.id === 'stairsUp' && player.pos.z < BZ + 50 && Math.hypot(player.pos.x + 6.9, player.pos.z - BZ + 1.2) < 1.2);
+    if (!pc.marker.visible) continue;
+    pc.where(pc, mTmp);
+    pc.marker.position.set(mTmp.x, mTmp.y + 0.5 + Math.sin(t * 2.4) * 0.07, mTmp.z);
+    pc.marker.scale.set(0.07, 0.07, 1);
+  }
   for (const pz of LEVELS[level].puzzles) {
     const done = solvedPuzzles.has(pz.id);
     pz.marker.visible = !done && !(pz.id === 'teddy' && propOf(houseTeddy)?.held);
@@ -3701,17 +4148,25 @@ const pcardEl = document.getElementById('puzzleCard');
 const pcard = { pz: null, dismissed: null, status: null };
 document.getElementById('pcClose').addEventListener('click', () => { pcard.dismissed = pcard.pz; showPuzzleCard(null); sfx.blipUI(); });
 document.getElementById('pcClose').addEventListener('pointerdown', e => e.stopPropagation());
+pcardEl.addEventListener('pointerdown', e => e.stopPropagation());
 function showPuzzleCard(pz) {
   if (pcard.pz === pz) return;
   pcard.pz = pz; pcard.status = null;
   pcardEl.hidden = !pz;
+  document.getElementById('pcExtra').replaceChildren();
   if (!pz) return;
+  const place = pz.kind === 'place', info = place ? pz.info() : pz;
+  pcard.sig = place ? JSON.stringify(info) : '';
+  pcardEl.classList.toggle('place', place);
+  document.querySelector('#puzzleCard .pc-kicker').textContent = place ? pz.kicker : 'Puzzle';
   document.getElementById('pcName').textContent = pz.name;
+  document.getElementById('pcGoal').textContent = info.goal;
+  document.getElementById('pcSteps').replaceChildren(...info.steps.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
+  if (place) { const tip = document.getElementById('pcTip'); tip.hidden = true; sfx.blipUI(); return; }
+  if (pz.panel) document.getElementById('pcExtra').append(pz.panel(pz));
   const st = document.getElementById('pcStars'); st.textContent = '★'.repeat(pz.stars) + '☆'.repeat(3 - pz.stars);
   st.style.color = STAR_COLORS[pz.stars]; st.setAttribute('aria-label', ['', 'Easy', 'Medium', 'Hard'][pz.stars]);
   document.getElementById('pcReward').textContent = `+${pz.reward}`;
-  document.getElementById('pcGoal').textContent = pz.goal;
-  document.getElementById('pcSteps').replaceChildren(...pz.steps.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
   const tip = document.getElementById('pcTip'); tip.textContent = pz.tip || ''; tip.hidden = !pz.tip;
   sfx.blipUI();
 }
@@ -3723,14 +4178,259 @@ function updatePuzzleCard() {
     const d = pz.active && pz.active(pz) ? 0 : Math.hypot(mTmp.x - player.pos.x, mTmp.z - player.pos.z);
     if (d < (pz.range || 2.6) && d < bestD) { bestD = d; best = pz; }
   }
+  if (!holo.open && !placing && !travel.busy) for (const pc of PLACE_CARDS) {
+    if (pc.level !== level || !pc.show()) continue;
+    pc.where(pc, mTmp);
+    const d = Math.hypot(mTmp.x - player.pos.x, mTmp.z - player.pos.z);
+    if (d < pc.range && d < bestD) { bestD = d; best = pc; }
+  }
   if (pcard.dismissed && pcard.dismissed !== best) pcard.dismissed = null; // walked away: it can show again
   showPuzzleCard(best && best !== pcard.dismissed ? best : null);
+  if (pcard.pz && pcard.pz.kind === 'place' && JSON.stringify(pcard.pz.info()) !== pcard.sig) { const p = pcard.pz; pcard.pz = null; showPuzzleCard(p); }
   if (pcard.pz) {
-    const s = pcard.pz.status ? pcard.pz.status(pcard.pz) : '';
+    const s = pcard.pz.kind === 'place' ? (pcard.pz.info().status || '') : pcard.pz.status ? pcard.pz.status(pcard.pz) : '';
     if (s !== pcard.status) { pcard.status = s; const el = document.getElementById('pcStatus'); el.textContent = s; el.hidden = !s; }
   }
 }
 let level = 0;
+
+// ---------------------------------------------------------------------------
+// Key card, cellar door, the basement's darkness, the torch and travelling between levels
+// ---------------------------------------------------------------------------
+const hasKeycard = () => LEVELS[0].puzzles.every(p => solvedPuzzles.has(p.id));
+const cellar = { open: cellarOpen ? 1 : 0, armed: true, warnT: 0, keyT: 0 };
+function onKeycardEarned() {
+  cellar.keyT = 3.4;
+  setTimeout(() => { showBanner('You earned the Key Card! It opens the cellar door'); sfx.keycard(); renderLevelHud(); pcard.pz = null; }, 2700);
+}
+function saveOwned() { try { localStorage.setItem('kiboroni-owned', JSON.stringify([...owned])); } catch (_) {} }
+
+// the torch: a spotlight that follows Kirboroni's gaze, plus a soft glow so you can see yourself
+const torch = { on: false, get owned() { return owned.has('item:torch'); } };
+const torchLight = new THREE.SpotLight(0xfff0c8, 0, 14, 0.55, 0.45, 1.1);
+const torchGlow = new THREE.PointLight(0xffe2b0, 0, 3.2, 2);
+scene.add(torchLight, torchLight.target, torchGlow);
+const torchBeamGeo = new THREE.ConeGeometry(Math.tan(0.5) * 6, 6, 24, 1, true); torchBeamGeo.translate(0, -3, 0); torchBeamGeo.rotateX(-Math.PI / 2);
+const torchBeam = new THREE.Mesh(torchBeamGeo, new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+torchBeam.visible = false; scene.add(torchBeam);
+const handTorch = basement.torch.clone(); handTorch.scale.setScalar(0.8); handTorch.visible = false; scene.add(handTorch);
+// how strongly something sits in the torch beam (0 = not at all), judged across the floor
+function beamOn(p, maxD = 7, ang = 0.5) {
+  if (!torch.on || level !== 1) return 0;
+  const dx = p.x - player.pos.x, dz = p.z - player.pos.z, d = Math.hypot(dx, dz);
+  if (d > maxD || d < 0.05) return d < 0.05 ? 1 : 0;
+  let a = Math.atan2(dx, dz) - player.yaw; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+  return a < ang ? 1 - a / ang * 0.6 : 0;
+}
+function setTorch(on) {
+  torch.on = on && torch.owned;
+  const b = document.getElementById('torchBtn');
+  b.setAttribute('aria-pressed', torch.on); b.classList.toggle('on', torch.on);
+  b.querySelector('span').textContent = torch.on ? 'Torch on' : 'Torch off';
+  blip(torch.on ? 900 : 600, torch.on ? 1300 : 400, 0.05, 0.12, 'square');
+}
+document.getElementById('torchBtn').addEventListener('click', e => { e.stopPropagation(); setTorch(!torch.on); });
+document.getElementById('torchBtn').addEventListener('pointerdown', e => e.stopPropagation());
+addEventListener('keydown', e => { if (e.code === 'KeyT' && !e.repeat && level === 1 && torch.owned) setTorch(!torch.on); });
+const tFwd = new V3();
+function updateTorch(dt, t) {
+  const inB = level === 1;
+  // pick the torch up from the crate by the stairs
+  if (inB && !torch.owned && basement.torch.visible) {
+    basement.torch.rotation.y += dt * 0.8;
+    basement.torch.position.y = 0.68 + Math.sin(t * 3) * 0.03;
+    if (Math.hypot(player.pos.x - basement.torch.position.x, player.pos.z - basement.torch.position.z) < 0.95 && Math.abs(player.pos.y + 0.4 - basement.torch.position.y) < 1.2) {
+      owned.add('item:torch'); saveOwned(); basement.torch.visible = false;
+      sfx.power(); showBanner('You found a torch! Press T or the torch button to switch it on and off');
+      setTorch(true); renderLevelHud(); pcard.pz = null;
+    }
+  }
+  if (torch.owned) basement.torch.visible = false;
+  const show = inB && torch.owned;
+  handTorch.visible = show;
+  const on = show && torch.on;
+  torchLight.intensity += ((on ? 34 : 0) - torchLight.intensity) * Math.min(1, dt * 12);
+  torchGlow.intensity = on ? 1.8 : inB ? 0.6 : 0;
+  torchBeam.visible = on;
+  const k = player.sizeK, fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
+  tFwd.set(fx, 0, fz);
+  handTorch.position.set(player.pos.x + fx * 0.34 * k + fz * 0.12 * k, player.pos.y + 0.34 * k, player.pos.z + fz * 0.34 * k - fx * 0.12 * k);
+  handTorch.rotation.set(0, player.yaw - Math.PI / 2, 0);
+  torchLight.position.set(player.pos.x + fx * 0.4 * k, player.pos.y + 0.45 * k, player.pos.z + fz * 0.4 * k);
+  torchLight.target.position.set(player.pos.x + fx * 6, player.pos.y - 0.6, player.pos.z + fz * 6);
+  torchGlow.position.set(player.pos.x, player.pos.y + 0.9 * k, player.pos.z);
+  torchBeam.position.copy(torchLight.position); torchBeam.lookAt(torchLight.target.position);
+  torchBeam.material.opacity = 0.05 + Math.sin(t * 7) * 0.006;
+}
+
+// darkness, music and which lights are switched on, per level
+const basementFX = { flicker: 0, ambT: 4 };
+function applyMusicMood() {
+  if (!audio.calm) return;
+  audio.calm.preservesPitch = false; audio.calm.mozPreservesPitch = false; audio.calm.webkitPreservesPitch = false;
+  audio.calm.playbackRate = level === 1 ? 0.78 : 1;
+}
+function applyLevelEnv() {
+  const b = level === 1, lit = b && solvedPuzzles.has('fuses');
+  Object.assign(HOUSE, b ? BASE : HOUSE_BOUNDS);
+  const bg = b ? 0x07060b : SKY;
+  scene.background.set(bg); scene.fog.color.set(bg);
+  scene.fog.near = b ? 8 : 35; scene.fog.far = b ? (lit ? 34 : 22) : 90;
+  hemi.intensity = b ? (lit ? 0.85 : 0.2) : 1.5;
+  hemi.color.set(b ? 0x9a90c8 : 0xd8eeff); hemi.groundColor.set(b ? 0x2c2434 : 0xffd2b0);
+  sun.visible = !b;
+  lights.forEach(l => { l.visible = !b; });
+  basement.lights.forEach(l => { l.visible = b; });
+  torchLight.visible = torchGlow.visible = b;
+  basement.bulbLight.intensity = lit ? 10 : 0;
+  basement.bulbs.forEach(m => { m.material.emissiveIntensity = lit ? 2.2 : 0; });
+  const chest = LEVELS[0].puzzles.find(p => p.id === 'wardrobe').chest; if (chest) chest.userData.glow.visible = !b;
+  applyMusicMood();
+}
+function updateBasement(dt, t) {
+  if (level !== 1) return;
+  const flick = 0.75 + Math.sin(t * 13) * 0.12 + Math.sin(t * 31) * 0.08;
+  basement.boilerLight.intensity = 2.4 * flick;
+  basement.fire.material.color.setRGB(1, 0.42 + flick * 0.12, 0.12);
+  basement.rock.rotation.x = Math.sin(t * 1.7) * 0.16;
+  basement.spider.position.y = 2.05 + Math.sin(t * 0.8) * 0.3;
+  const len = 3.05 - basement.spider.position.y; basement.thread.scale.y = len; basement.thread.position.y = len / 2;
+  basement.spider.rotation.y = Math.sin(t * 0.5) * 0.6;
+  if (basementFX.flicker > 0) { // lights stutter on after the fuses go in
+    basementFX.flicker -= dt;
+    const on = basementFX.flicker <= 0 || Math.random() > 0.45;
+    basement.bulbLight.intensity = on ? 10 : 0; basement.bulbs.forEach(m => { m.material.emissiveIntensity = on ? 2.2 : 0; });
+  }
+  // the portraits' eyes follow you, and their numbers glow in torchlight
+  for (const p of basement.portraits) {
+    const wp = p.g.position;
+    p.lit += ((beamOn(wp, 6.5, 0.6) ? 1 : 0) - p.lit) * Math.min(1, dt * 4);
+    p.digit.material.opacity = p.lit * 0.95;
+    const loc = p.g.worldToLocal(player.pos.clone().add(new V3(0, 0.4, 0)));
+    const ox = clamp(loc.x * 0.012, -0.025, 0.025), oy = clamp((loc.y - 0.12) * 0.01, -0.015, 0.012);
+    p.pupils.forEach(q => { q.m.position.x = q.x + ox; q.m.position.y = 0.12 + oy; });
+  }
+  // drips and creaks
+  basementFX.ambT -= dt;
+  if (basementFX.ambT <= 0) { basementFX.ambT = rnd(5, 12); (Math.random() < 0.55 ? sfx.drip : sfx.creak)(); }
+}
+
+// travelling between the house and the basement
+const travel = { busy: false };
+const fadeEl = document.getElementById('fade');
+function goToLevel(n, pos, yaw) {
+  if (travel.busy) return;
+  travel.busy = true; fadeEl.classList.add('on');
+  sfx.whoosh(0.2);
+  setTimeout(() => {
+    level = n;
+    enemies.forEach(e => scene.remove(e.root)); enemies.length = 0; // monsters stay behind
+    waves.forEach(w => scene.remove(w.m)); waves.length = 0;
+    document.getElementById('bossBar').hidden = true;
+    battle.spawnT = 3.5;
+    player.pos.copy(pos); player.vel.set(0, 0, 0); player.vy = 0; player.yaw = yaw;
+    cam.yaw = yaw + Math.PI; cam.target.set(pos.x, pos.y + 0.45, pos.z);
+    mouse.target = null;
+    if (n === 0) cellar.armed = false;
+    applyLevelEnv();
+    if (n === 1 && torch.owned) setTorch(true);
+    renderPuzzleBtn(); renderLevelHud();
+    pcard.pz = null; showPuzzleCard(null);
+    if (holo.open) renderHolo();
+    showBanner(n === 1 ? (torch.owned ? 'The Basement' : "It's so dark down here… there's a torch on the crate") : 'Back in the house');
+    setTimeout(() => { fadeEl.classList.remove('on'); travel.busy = false; }, 150);
+  }, 420);
+}
+function updateCellar(dt) {
+  const pzB = LEVELS[0].puzzles.find(p => p.id === 'bookshelf'), hatch = pzB.hatch.userData;
+  cellar.open += ((cellarOpen ? 1 : 0) - cellar.open) * Math.min(1, dt * 2.5);
+  hatch.lid.rotation.z = 1.85 * cellar.open;
+  hatch.hole.visible = cellar.open > 0.02;
+  hatch.led.material.color.set(cellarOpen || hasKeycard() ? 0x5fdc6a : 0xff3a3a);
+  cellar.keyT -= dt; cellar.warnT -= dt;
+  if (level !== 0 || travel.busy) return;
+  const d = Math.hypot(player.pos.x - CELLAR.x, player.pos.z - CELLAR.z);
+  if (d > 0.9) { cellar.armed = true; cellar.warnT = Math.min(cellar.warnT, 0); }
+  const shelfAway = propOf(houseBookshelf)?.held || !nearXZ(houseBookshelf.position, CELLAR.x, CELLAR.z, 0.75);
+  if (!shelfAway || player.pos.y > 0.3 || !solvedPuzzles.has('bookshelf')) return;
+  if (!cellarOpen && d < 0.55) {
+    if (hasKeycard()) {
+      if (cellar.keyT <= 0) {
+        cellarOpen = true; cellar.armed = false;
+        try { localStorage.setItem('kiboroni-cellar', '1'); } catch (_) {}
+        sfx.keycard(); setTimeout(() => sfx.creak(), 350);
+        showBanner('Key card accepted! The cellar door creaks open…');
+        pcard.pz = null;
+      }
+    } else if (cellar.warnT <= 0) {
+      cellar.warnT = 5; sfx.drop();
+      const left = LEVELS[0].puzzles.filter(p => !solvedPuzzles.has(p.id)).length;
+      showBanner(`Locked! Solve ${left} more house puzzle${left === 1 ? '' : 's'} to earn the key card`);
+    }
+  }
+  if (cellarOpen && cellar.open > 0.85 && cellar.armed && d < 0.4 && player.grounded) goToLevel(1, basement.arrive, Math.PI / 2);
+}
+function updateStairsUp() {
+  if (level !== 1 || travel.busy) return;
+  const s = basement.stairsTop;
+  if (player.pos.y > 2.05 && Math.abs(player.pos.x - s.x) < 0.8 && player.pos.z < s.z + 0.35) goToLevel(0, new V3(-8.3, 0, -5.3), Math.PI / 2);
+}
+
+// cards for places that aren't puzzles: the cellar door, the torch and the stairs back up
+const PLACE_CARDS = [
+  { id: 'cellarDoor', kind: 'place', kicker: 'Cellar door', name: 'The Cellar Door', level: 0, range: 1.9,
+    show: () => solvedPuzzles.has('bookshelf'),
+    where(pz, v) { v.set(CELLAR.x, 0.9, CELLAR.z); },
+    info() {
+      if (cellarOpen) return { goal: 'Steps lead down into the dark basement.', steps: ['Stand on the open door to climb down.', 'It\'s dark down there: look for a torch.'] };
+      if (hasKeycard()) return { goal: 'Your key card opens this door!', steps: ['Make sure the bookshelf is out of the way (Super Strength lifts it).', 'Stand on the cellar door to use your key card.', 'Step onto it again to go down.'] };
+      const done = LEVELS[0].puzzles.filter(p => solvedPuzzles.has(p.id)).length, n = LEVELS[0].puzzles.length;
+      return { goal: 'A locked door in the floor. It needs a key card.', steps: ['Solve every puzzle in the house.', 'Then you\'ll earn the key card that opens this door.'], status: `House puzzles solved: ${done}/${n}` };
+    } },
+  { id: 'torchPickup', kind: 'place', kicker: 'Found something', name: 'A Torch', level: 1, range: 2.6,
+    show: () => !torch.owned,
+    where(pz, v) { v.copy(basement.torch.position).add(new V3(0, 0.7, 0)); },
+    info: () => ({ goal: 'It\'s too dark to see much. Grab the torch!', steps: ['Walk up to the crate by the stairs.', 'The torch is yours to keep. Press T or the torch button to switch it on and off.'] }) },
+  { id: 'stairsUp', kind: 'place', kicker: 'Way out', name: 'Stairs to the House', level: 1, range: 1.1,
+    show: () => true,
+    where(pz, v) { v.set(-6.9, 0.8, BZ - 1.6); },
+    info: () => ({ goal: 'Climb the stairs to go back up to the house.', steps: ['Hop up the steps one at a time.', 'Reach the top to go back upstairs.'] }) },
+];
+
+// the safe's code entry, shown inside the puzzle card
+function safeKeypad(pz) {
+  const wrap = document.createElement('div'); wrap.className = 'keypad';
+  const dials = document.createElement('div'); dials.className = 'dials';
+  pz.entry.forEach((v, i) => {
+    const d = document.createElement('div'); d.className = 'dial';
+    const up = document.createElement('button'), num = document.createElement('span'), dn = document.createElement('button');
+    up.textContent = '▲'; dn.textContent = '▼';
+    up.setAttribute('aria-label', `Number ${['I', 'II', 'III'][i]} up`); dn.setAttribute('aria-label', `Number ${['I', 'II', 'III'][i]} down`);
+    const lab = document.createElement('small'); lab.textContent = ['I', 'II', 'III'][i];
+    const show = () => { num.textContent = pz.entry[i]; };
+    up.addEventListener('click', () => { pz.entry[i] = pz.entry[i] % 9 + 1; show(); sfx.tick(0.1); });
+    dn.addEventListener('click', () => { pz.entry[i] = (pz.entry[i] + 7) % 9 + 1; show(); sfx.tick(0.1); });
+    show(); d.append(lab, up, num, dn); dials.append(d);
+  });
+  const tryB = document.createElement('button'); tryB.className = 'try'; tryB.textContent = 'Open the safe';
+  const msg = document.createElement('p'); msg.className = 'kmsg'; msg.setAttribute('role', 'status');
+  tryB.addEventListener('click', () => {
+    if (pz.entry.every((v, i) => v === pz.code[i])) {
+      msg.textContent = 'Click… clunk! It opens!';
+      sfx.keycard(); solvePuzzle(pz, basement.safe.position.clone().add(new V3(-0.8, 1.0, 0)));
+    } else {
+      msg.textContent = 'Not quite. Check the portraits again!'; sfx.drop();
+      wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+    }
+  });
+  wrap.append(dials, tryB, msg);
+  return wrap;
+}
+
+function renderLevelHud() {
+  document.getElementById('keyChip').hidden = !hasKeycard();
+  document.getElementById('torchBtn').hidden = !(level === 1 && torch.owned);
+}
 const puzzleTimerEl = document.getElementById('puzzleTimer'), puzzleBtnEl = document.getElementById('puzzleBtn');
 function renderPuzzleBtn() {
   const list = LEVELS[level].puzzles, done = list.filter(p => solvedPuzzles.has(p.id)).length;
@@ -3738,11 +4438,16 @@ function renderPuzzleBtn() {
   puzzleBtnEl.setAttribute('aria-label', `Puzzles: ${done} of ${list.length} solved. Open the puzzle list`);
 }
 puzzleBtnEl.addEventListener('click', () => { holo.tab = 3; if (holo.open) renderHolo(); else toggleHolo(true); });
-LEVELS[level].puzzles.forEach(pz => pz.setup && pz.setup(pz));
+LEVELS.forEach(l => l.puzzles.forEach(pz => pz.setup && pz.setup(pz)));
 renderPuzzleBtn();
+applyLevelEnv(); renderLevelHud();
 function updatePuzzles(dt, t) {
   for (const pz of LEVELS[level].puzzles) pz.update(pz, dt, t);
   updateFlyCoins(dt);
+  updateCellar(dt);
+  updateStairsUp();
+  updateTorch(dt, t);
+  updateBasement(dt, t);
   updateMarkers(t);
   updatePuzzleCard();
 }
@@ -3784,7 +4489,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld };
+window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
 </script>
 </body>
 </html>
