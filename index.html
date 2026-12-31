@@ -2015,11 +2015,11 @@ const GEM_PRICES = {
 };
 // Price of each shop item, per item placed. Teddy Bear and Rubber Duck are free.
 const SHOP_PRICES = {
-  'Pink Sofa': 300, 'Sky Armchair': 160, 'Mint Armchair': 160, 'Coffee Table': 80, 'Bookshelf': 250, 'Dining Chair': 30, 'Nightstand': 40, 'Floor Lamp': 120,
-  'Strawberry Rug': 60, 'Ocean Rug': 90, 'Lemon Rug': 50, 'Orange Bean Bag': 100, 'Lilac Bean Bag': 100, 'Pink Cushion': 15, 'Mint Cushion': 15, 'Sunny Pouf': 35,
-  'Beach Ball': 25, 'Rubber Duck': 0, 'Teddy Bear': 0, 'Red Block': 10, 'Blue Block': 10, 'Toy Chest': 200,
-  'Little Plant': 20, 'Big Plant': 70, 'Pink Table Lamp': 45, 'Blue Table Lamp': 45,
-  'Choc Chip Biscuit': 5, 'Iced Biscuit': 8, 'Strawberry Cupcake': 12, 'Blueberry Cupcake': 12, 'Wrapped Candy': 4, 'Lemon Candy': 4, 'Swirl Lollipop': 10, 'Sprinkle Donut': 15, 'Choco Buttons': 20,
+  'Pink Sofa': 1500, 'Sky Armchair': 800, 'Mint Armchair': 800, 'Coffee Table': 350, 'Bookshelf': 1200, 'Dining Chair': 100, 'Nightstand': 150, 'Floor Lamp': 500,
+  'Strawberry Rug': 250, 'Ocean Rug': 400, 'Lemon Rug': 200, 'Orange Bean Bag': 450, 'Lilac Bean Bag': 450, 'Pink Cushion': 50, 'Mint Cushion': 50, 'Sunny Pouf': 120,
+  'Beach Ball': 80, 'Rubber Duck': 0, 'Teddy Bear': 0, 'Red Block': 30, 'Blue Block': 30, 'Toy Chest': 1000,
+  'Little Plant': 60, 'Big Plant': 300, 'Pink Table Lamp': 180, 'Blue Table Lamp': 180,
+  'Choc Chip Biscuit': 10, 'Iced Biscuit': 15, 'Strawberry Cupcake': 20, 'Blueberry Cupcake': 20, 'Wrapped Candy': 8, 'Lemon Candy': 8, 'Swirl Lollipop': 20, 'Sprinkle Donut': 30, 'Choco Buttons': 40,
 };
 const gemPrice = (kind, id) => GEM_PRICES[kind]?.[id] ?? 0;
 // Gem-screen items the player owns ("power:fly", "skin:robo" …). Free ones are always owned.
@@ -3639,7 +3639,7 @@ const PUZZLE_INFO = {
     status: () => heldDuck() ? 'Got the duck! Now take it to the glowing bath mat.' : '' },
   teddy: { room: 'Playroom',
     goal: 'Feed Teddy the snack in the thought bubble.',
-    steps: ['Look at the picture in Teddy\'s thought bubble: a Strawberry Cupcake.', 'Collect 12 coins, open the shop and buy it from the Food tab.', 'Place it right next to Teddy. Don\'t grab it, or you\'ll eat it yourself!'],
+    steps: ['Look at the picture in Teddy\'s thought bubble: a Strawberry Cupcake.', `Collect ${SHOP_PRICES[TEDDY_WANTS]} coins, open the shop and buy it from the Food tab.`, 'Place it right next to Teddy. Don\'t grab it, or you\'ll eat it yourself!'],
     where(pz, v) { v.copy(houseTeddy.position).add(new V3(0, 1.85, 0)); },
     status: () => { const i = SHOP_PRICES[TEDDY_WANTS]; return coinCount >= i ? `You have enough coins for the cupcake (${i}).` : `Cupcake costs ${i} coins. You need ${i - coinCount} more.`; } },
   wardrobe: { room: 'Bedroom',
