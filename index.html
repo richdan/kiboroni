@@ -32,7 +32,12 @@
   #hearts svg { display: block; }
   #battleInfo { font-size: 13px; font-weight: 600; color: #7a3d5c; font-variant-numeric: tabular-nums; }
   #battleInfo:empty { display: none; }
-  #coinBar { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 4px 16px 4px 5px; border-radius: 999px; background: linear-gradient(#fff6c4, #ffd75a); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(170,110,0,.3); color: #8a4f06; text-shadow: none; font: 700 22px 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; line-height: 1; }
+  #hudRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+  #puzzleBtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px 4px 10px; border-radius: 999px; border: 3px solid #fff; background: linear-gradient(#d8f0ff, #8fd3ff); color: #1f5f8f; font: 700 20px 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; pointer-events: auto; box-shadow: 0 4px 14px rgba(40,100,160,.3); text-shadow: none; }
+  #puzzleBtn:hover { transform: translateY(-1px); }
+  #puzzleBtn:focus-visible { outline: 3px solid #1f5f8f; outline-offset: 2px; }
+  #puzzleTimer { margin-top: 6px; width: fit-content; padding: 4px 12px; border-radius: 999px; background: rgba(255,90,138,.92); color: #fff; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: none; border: 2px solid #fff; }
+  #coinBar { display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px 4px 5px; border-radius: 999px; background: linear-gradient(#fff6c4, #ffd75a); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(170,110,0,.3); color: #8a4f06; text-shadow: none; font: 700 22px 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; line-height: 1; }
   #coinBar img { width: 34px; height: 34px; display: block; filter: drop-shadow(0 1px 1px rgba(120,70,0,.35)); }
   #coinBar.bump { animation: coinBump .35s ease-out; }
   @keyframes coinBump { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
@@ -118,6 +123,27 @@
   .holo-grid .ab { font-size: 12px; opacity: .85; line-height: 1.3; }
   .holo-grid .st { font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.18); }
   .holo-grid button.on .st { background: #fff; color: #0b6fd6; }
+  /* not owned yet: dimmed picture and a gold price tag */
+  .holo-grid button.locked .ic { opacity: .4; filter: grayscale(.6) drop-shadow(0 0 4px #7fd6ff); }
+  .holo-grid .st.tag { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(#fff6c4, #ffd75a); color: #8a4f06; font-size: 12px; letter-spacing: .3px; }
+  .holo-grid .st img { width: 16px; height: 16px; display: block; }
+  /* puzzle cards: same look as the other cards, but not buttons, and room for the clue */
+  .holo-grid .puzzle { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; border-radius: 16px; border: 1.5px solid rgba(170,230,255,.55); background: rgba(255,255,255,.1); color: #e8f8ff; grid-column: span 2; }
+  .holo-grid .puzzle.on { background: rgba(170,235,255,.3); border-color: #fff; }
+  .holo-grid .puzzle .ic { height: 48px; justify-content: start; }
+  .holo-grid .puzzle .stars { color: #ffd75a; font-size: 15px; letter-spacing: 2px; }
+  .holo-grid .puzzle.on .st { background: #fff; color: #0b6fd6; }
+  @media (max-width: 520px) { .holo-grid .puzzle { grid-column: auto; } }
+  .holo-grid button.confirm { border-color: #ffd75a; box-shadow: 0 0 16px rgba(255,210,80,.85); background: rgba(255,215,90,.18); }
+  .holo-grid button.confirm .st { background: #ffd75a; color: #6b3a00; }
+  /* prices in the shop */
+  .shop-grid .pr { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 0 4px; padding: 2px 9px 2px 3px; border-radius: 999px; background: linear-gradient(#fff6c4, #ffd75a); color: #8a4f06; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .shop-grid .pr img { width: 18px; height: 18px; aspect-ratio: auto; border-radius: 0; background: none; }
+  .shop-grid button.cant img:first-child { opacity: .5; }
+  .shop-grid button.cant .pr { background: #f3e6ec; color: #b07a92; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  @media (prefers-reduced-motion: reduce) { .shake, #coinBar.bump { animation: none; } }
   .holo-foot { font-size: 12px; text-align: center; padding: 4px 0 12px; opacity: .85; }
   .holo-grid button:focus-visible, .holo-tabs button:focus-visible, #holoClose:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .trash { position: fixed; left: 0; top: 0; z-index: 12; width: 38px; height: 38px; border-radius: 50%; border: 3px solid #ff6f91; background: #fff; color: #ff4f7a; display: grid; place-items: center; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .15s, background .15s, color .15s; box-shadow: 0 4px 10px rgba(120,40,90,.25); }
@@ -138,7 +164,11 @@
 <div id="loading"><div>Loading Kirboroni…<div class="byline">by Kibi Otfin Studios</div></div></div>
 <div id="hud">
   <h1>Kirboroni <span class="byline">by Kibi Otfin Studios</span></h1>
-  <div id="coinBar" role="status" aria-live="polite"><img id="coinIcon" alt=""><span id="coinCount">0</span></div>
+  <div id="hudRow">
+    <div id="coinBar" role="status" aria-live="polite"><img id="coinIcon" alt=""><span id="coinCount">0</span></div>
+    <button id="puzzleBtn" title="Puzzles"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h3a2 2 0 1 1 4 0h3v3a2 2 0 1 1 0 4v3h-3a2 2 0 1 0-4 0H5v-3a2 2 0 1 0 0-4z"/></svg><span id="puzzleCount">0/0</span></button>
+  </div>
+  <div id="puzzleTimer" hidden></div>
   <button id="helpShow" hidden aria-label="Show tips">?</button>
   <div id="help">
     <button id="helpHide" aria-label="Hide tips" title="Hide tips">✕</button>
@@ -800,7 +830,7 @@ place(tvUnit(), -4.5, -6.55);
 place(coffeeTable(), -4.5, -2.9);
 place(sofa(0xff9fbe), -4.5, -0.35, Math.PI);
 place(sofa(0x8fd3ff, 1.25), -8.3, -3.1, Math.PI / 2);
-place(bookshelf(), -9.6, -5.8, Math.PI / 2);
+const houseBookshelf = place(bookshelf(), -9.6, -5.8, Math.PI / 2);
 place(floorLamp(), -9.2, -0.2);
 place(plant(1.1), -1.8, -6.4);
 place(plant(0.9), 1.2, -6.4);
@@ -843,7 +873,7 @@ place(nightstand(), -4.3, 6.5, Math.PI);
 place(nightstand(), -1.7, 6.5, Math.PI);
 place(tableLamp(0xffb3d1), -4.3, 6.5, 0, 0.55);
 place(tableLamp(0x8fd3ff), -1.7, 6.5, 0, 0.55);
-place(wardrobe(), -9.5, 5.7, Math.PI / 2);
+const houseWardrobe = place(wardrobe(), -9.5, 5.7, Math.PI / 2);
 place(desk(), -9.45, 3.5, Math.PI / 2);
 { const s = CYL(0.25, 0.22, 0.45, C(0xffd34d), 0, 0.225, 0); place(new THREE.Group().add(s), -8.6, 3.5).userData.pick = true; }
 place(plant(0.8), -1.6, 1.6).userData.pick = true;
@@ -865,9 +895,11 @@ function duck() {
   g.add(SPH(C(0xff9f2a), 0.07, 0.035, 0.08, 0, 0.36, 0.25, NS));
   [-1, 1].forEach(s => g.add(SPH(C(0x2b0d14), 0.02, 0.025, 0.02, s * 0.06, 0.42, 0.22, NS)));
   g.add(SPH(y, 0.06, 0.06, 0.09, 0, 0.25, -0.26, NS));
+  g.userData.duck = true;
   return g;
 }
-place(duck(), 5.6, 2.6, -0.6).userData.pick = true;
+// the house's own rubber duck is lost on the kitchen counter (puzzle: Lost Duckling)
+const houseDuck = place(duck(), 5.4, -6.45, 0.4, 0.96); houseDuck.userData.pick = true;
 function teddy() {
   const g = new THREE.Group(), b = C(0xd99a6b), lt = C(0xf5d0a8);
   g.add(SPH(b, 0.2, 0.22, 0.18, 0, 0.22, 0, NS));
@@ -883,7 +915,7 @@ function teddy() {
   g.add(SPH(C(0x2b0d14), 0.025, 0.02, 0.02, 0, 0.52, 0.18, NS));
   return g;
 }
-place(teddy(), 1.2, 5.6, 0.5).userData.pick = true;
+const houseTeddy = place(teddy(), 1.2, 5.6, 0.5); houseTeddy.userData.pick = true;
 place(toyChest(), 3.6, 6.45);
 place(beanbag(0xffa25a), 0.3, 3.0);
 place(plant(0.9), -0.4, 6.4).userData.pick = true;
@@ -1913,6 +1945,50 @@ function chocoButtons() { // a little pile of colourful candy-coated chocolates
   return g;
 }
 
+// ---------------------------------------------------------------------------
+// Coins and prices
+// About 26 coins are out at once and each comes back 20–35 s after it is collected, so a player
+// sweeping the house earns roughly 10–15 a minute. Price tiers follow that:
+//   basic (10–40): a few minutes of collecting  ·  good (60–150): ten minutes or so
+//   best (200–500): really only reachable with big puzzle rewards (puzzles come later)
+// Gem screen items (power-ups, weapons, transformations) are bought once and kept.
+// Shop items cost coins every time one is placed; trashing one gives half back.
+// ---------------------------------------------------------------------------
+let coinCount = 0;
+try { coinCount = Math.max(0, parseInt(localStorage.getItem('kiboroni-coins'), 10) || 0); } catch (_) {}
+function saveCoins() { try { localStorage.setItem('kiboroni-coins', String(coinCount)); } catch (_) {} }
+function spendCoins(n) {
+  if (n > coinCount) return false;
+  coinCount -= n; saveCoins(); renderCoins(true); return true;
+}
+function addCoins(n) { coinCount += n; saveCoins(); renderCoins(true); }
+// Price of each gem-screen item. 0 = free from the very start.
+const GEM_PRICES = {
+  power: { rainbow: 0, strength: 0, tiny: 15, giant: 20, speed: 60, jump: 80, shield: 200, fly: 500 },
+  weapon: { boomerang: 0, gumball: 200 },
+  skin: { kiboroni: 0, plant: 0, chair: 20, spiky: 40, teddy: 50, fridge: 60, duck: 75, jelly: 90, beanbag: 100, bunny: 120, froggo: 250, robo: 350 },
+};
+// Price of each shop item, per item placed. Teddy Bear and Rubber Duck are free.
+const SHOP_PRICES = {
+  'Pink Sofa': 300, 'Sky Armchair': 160, 'Mint Armchair': 160, 'Coffee Table': 80, 'Bookshelf': 250, 'Dining Chair': 30, 'Nightstand': 40, 'Floor Lamp': 120,
+  'Strawberry Rug': 60, 'Ocean Rug': 90, 'Lemon Rug': 50, 'Orange Bean Bag': 100, 'Lilac Bean Bag': 100, 'Pink Cushion': 15, 'Mint Cushion': 15, 'Sunny Pouf': 35,
+  'Beach Ball': 25, 'Rubber Duck': 0, 'Teddy Bear': 0, 'Red Block': 10, 'Blue Block': 10, 'Toy Chest': 200,
+  'Little Plant': 20, 'Big Plant': 70, 'Pink Table Lamp': 45, 'Blue Table Lamp': 45,
+  'Choc Chip Biscuit': 5, 'Iced Biscuit': 8, 'Strawberry Cupcake': 12, 'Blueberry Cupcake': 12, 'Wrapped Candy': 4, 'Lemon Candy': 4, 'Swirl Lollipop': 10, 'Sprinkle Donut': 15, 'Choco Buttons': 20,
+};
+const gemPrice = (kind, id) => GEM_PRICES[kind]?.[id] ?? 0;
+// Gem-screen items the player owns ("power:fly", "skin:robo" …). Free ones are always owned.
+const owned = new Set();
+try { (JSON.parse(localStorage.getItem('kiboroni-owned')) || []).forEach(k => owned.add(k)); } catch (_) {}
+const ownsGem = (kind, id) => gemPrice(kind, id) === 0 || owned.has(kind + ':' + id);
+function buyGem(kind, id) {
+  if (ownsGem(kind, id)) return true;
+  if (!spendCoins(gemPrice(kind, id))) return false;
+  owned.add(kind + ':' + id);
+  try { localStorage.setItem('kiboroni-owned', JSON.stringify([...owned])); } catch (_) {}
+  return true;
+}
+
 const SHOP = [
   { tab: 'Furniture', items: [
     { name: 'Pink Sofa', kind: 'solid', make: () => sofa(0xff9fbe) },
@@ -2002,8 +2078,19 @@ function renderShop() {
     const img = document.createElement('img'); img.src = item.thumb; img.alt = '';
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = item.name;
     const kd = document.createElement('span'); kd.className = 'kd'; kd.textContent = KIND_LABEL[item.kind];
-    b.append(img, nm, kd);
-    b.addEventListener('click', () => { closeShop(); startPlacing(item); });
+    const price = SHOP_PRICES[item.name] ?? 0, short = price - coinCount;
+    const pr = document.createElement('span'); pr.className = 'pr';
+    pr.innerHTML = `<img alt="" src="${coinIconURL}">`; pr.append(String(price));
+    b.append(img, nm, kd, pr);
+    b.setAttribute('aria-label', `${item.name}, ${price} coins${short > 0 ? `, you need ${short} more` : ''}`);
+    if (short > 0) b.classList.add('cant');
+    b.addEventListener('click', () => {
+      if ((SHOP_PRICES[item.name] ?? 0) > coinCount) { // not enough yet: say how many more
+        kd.textContent = `Need ${(SHOP_PRICES[item.name] ?? 0) - coinCount} more coins`;
+        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); sfx.drop(); return;
+      }
+      closeShop(); startPlacing(item);
+    });
     return b;
   }));
 }
@@ -2038,7 +2125,8 @@ function startPlacing(item) {
   placing = { item, ghost, rot: 0, valid: false, lift: -placeBox.min.y, usePointer: false, x: player.pos.x + fx * 1.4, z: player.pos.z + fz * 1.4 };
   mouse.target = null; mouse.grabProp = null; mouse.held = false;
   footprint.visible = true; placeBar.hidden = false;
-  document.getElementById('placeName').textContent = item.name;
+  const price = SHOP_PRICES[item.name] ?? 0;
+  document.getElementById('placeName').textContent = `${item.name} · ${price} coins`;
   document.getElementById('placeHint').textContent = matchMedia('(pointer: coarse)').matches
     ? 'Drag on the floor to position · Rotate · Place'
     : 'Move the pointer to position · Click to place · R or right-click to rotate · Esc to cancel';
@@ -2084,10 +2172,12 @@ function commitPlacing() {
   if (!placing) return;
   if (!placing.valid) { sfx.drop(); return; }
   const { item, ghost } = placing;
+  const price = SHOP_PRICES[item.name] ?? 0;
+  if (!spendCoins(price)) { showBanner(`You need ${price - coinCount} more coins`); sfx.drop(); endPlacing(); return; }
   const obj = item.make();
   obj.position.copy(ghost.position); obj.rotation.y = placing.rot;
   scene.add(obj); obj.updateMatrixWorld(true);
-  const entry = { obj, item, cols: [], prop: null, top: new THREE.Box3().setFromObject(obj).max.y - obj.position.y, linger: 0 };
+  const entry = { obj, item, cols: [], prop: null, top: new THREE.Box3().setFromObject(obj).max.y - obj.position.y, linger: 0, paid: price };
   if (item.kind === 'prop' || item.kind === 'food') entry.prop = registerProp(obj, item.opts || {});
   if (item.kind === 'food') { entry.prop.food = true; entry.prop.foodColor = obj.userData.food; entry.prop.foodName = item.name; }
   else if (item.kind === 'solid') {
@@ -2177,7 +2267,7 @@ const charThumbs = {};
 function toggleHolo(force) {
   const open = force ?? !holo.open;
   if (open === holo.open) return;
-  holo.open = open;
+  holo.open = open; holo.pending = null;
   gemBtn.classList.toggle('on', open);
   if (open) {
     if (placing) endPlacing();
@@ -2193,33 +2283,73 @@ document.getElementById('holoClose').addEventListener('click', () => toggleHolo(
 holoEl.addEventListener('pointerdown', e => { if (e.target === holoEl) toggleHolo(false); });
 
 function renderHolo() {
-  holoTabsEl.replaceChildren(...['Power-ups', 'Weapons', 'Transform'].map((name, i) => {
+  holoTabsEl.replaceChildren(...['Power-ups', 'Weapons', 'Transform', 'Puzzles'].map((name, i) => {
     const b = document.createElement('button');
     b.textContent = name; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === holo.tab);
-    b.addEventListener('click', () => { holo.tab = i; renderHolo(); sfx.blipUI(); });
+    b.addEventListener('click', () => { holo.tab = i; holo.pending = null; renderHolo(); sfx.blipUI(); });
     return b;
   }));
-  const card = (on, iconHTML, name, about, status, onClick) => {
+  // kind/id say which item this is, so a card the player doesn't own yet shows its price and buys it.
+  const card = (kind, id, on, iconHTML, name, about, status, use) => {
     const b = document.createElement('button');
-    b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on);
+    const key = kind + ':' + id, have = ownsGem(kind, id), price = gemPrice(kind, id);
+    const asking = !have && holo.pending === key;
+    b.className = (on ? 'on' : '') + (have ? '' : ' locked') + (asking ? ' confirm' : '');
+    b.setAttribute('aria-pressed', on);
     b.innerHTML = `<span class="ic">${iconHTML}</span><span class="nm"></span><span class="ab"></span><span class="st"></span>`;
-    b.querySelector('.nm').textContent = name; b.querySelector('.ab').textContent = about; b.querySelector('.st').textContent = status;
-    b.addEventListener('click', onClick);
+    b.querySelector('.nm').textContent = name; b.querySelector('.ab').textContent = about;
+    const st = b.querySelector('.st');
+    const tag = n => { st.classList.add('tag'); st.innerHTML = `<img alt="" src="${coinIconURL}">`; st.append(String(n)); };
+    if (have && price === 0 && !on) tag(0); // free items show a 0-coin tag until they're switched on
+    else if (have) st.textContent = status;
+    else if (asking) st.textContent = `BUY FOR ${price}?`;
+    else tag(price);
+    if (!have) b.setAttribute('aria-label', `${name}, costs ${price} coins${asking ? ', press again to buy' : ''}`);
+    b.addEventListener('click', () => {
+      if (have) { holo.pending = null; use(); return; }
+      if (price > coinCount) { // can't afford it yet
+        holo.pending = null; renderHolo();
+        const again = holoGridEl.children[[...holoGridEl.children].findIndex(c => c.dataset.key === key)];
+        if (again) { again.querySelector('.st').textContent = `NEED ${price - coinCount} MORE`; again.classList.add('shake'); }
+        sfx.drop(); return;
+      }
+      if (!asking) { holo.pending = key; sfx.blipUI(); renderHolo(); return; } // first tap asks
+      holo.pending = null;
+      if (buyGem(kind, id)) { sfx.coin(); burstAround(0xffd23a, 16); use(); renderHolo(); }
+    });
+    b.dataset.key = key;
     return b;
   };
+  const svg = id => `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id]}</svg>`;
   if (holo.tab === 0) {
-    holoGridEl.replaceChildren(...POWERS.map(p => card(powers.has(p.id),
-      `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[p.id]}</svg>`,
+    holoGridEl.replaceChildren(...POWERS.map(p => card('power', p.id, powers.has(p.id), svg(p.id),
       p.name, p.about, powers.has(p.id) ? 'ON' : 'OFF', () => togglePower(p.id))));
   } else if (holo.tab === 1) {
-    holoGridEl.replaceChildren(...WEAPONS.map(w => card(weapon === w.id,
-      `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[w.id]}</svg>`,
+    holoGridEl.replaceChildren(...WEAPONS.map(w => card('weapon', w.id, weapon === w.id, svg(w.id),
       w.name, w.about, weapon === w.id ? 'EQUIPPED' : 'EQUIP', () => equipWeapon(w.id))));
+  } else if (holo.tab === 3) {
+    // this level's puzzles: what to do, how hard, what it pays, and whether it's done
+    const PIECE = '<path d="M5 8h3a2 2 0 1 1 4 0h3v3a2 2 0 1 1 0 4v3h-3a2 2 0 1 0-4 0H5v-3a2 2 0 1 0 0-4z"/>';
+    const TICK = '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>';
+    holoGridEl.replaceChildren(...LEVELS[level].puzzles.map(pz => {
+      const done = solvedPuzzles.has(pz.id);
+      const b = document.createElement('div');
+      b.className = 'puzzle' + (done ? ' on' : '');
+      b.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${done ? TICK : PIECE}</svg></span><span class="nm"></span><span class="stars"></span><span class="ab"></span><span class="st"></span>`;
+      b.querySelector('.nm').textContent = pz.name;
+      const stars = b.querySelector('.stars'); stars.textContent = '★'.repeat(pz.stars) + '☆'.repeat(3 - pz.stars);
+      stars.setAttribute('aria-label', ['', 'Easy', 'Medium', 'Hard'][pz.stars]);
+      b.querySelector('.ab').textContent = pz.clue;
+      const st = b.querySelector('.st');
+      if (done) st.textContent = 'SOLVED';
+      else { st.classList.add('tag'); st.innerHTML = `<img alt="" src="${coinIconURL}">`; st.append(`+${pz.reward}`); }
+      return b;
+    }));
   } else {
     holoGridEl.replaceChildren(...Object.entries(SKINS).map(([id, sk]) => {
       if (!charThumbs[id]) charThumbs[id] = thumbnail({ make: () => makeKirboroni(sk).root });
       const cur = kibo.skin === sk;
-      return card(cur, `<img alt="" src="${charThumbs[id]}">`, sk.name, sk.about, cur ? 'CURRENT' : 'TRANSFORM', () => setCharacter(id));
+      return card('skin', id, cur, `<img alt="" src="${charThumbs[id]}">`, sk.name, sk.about, cur ? 'CURRENT' : 'TRANSFORM', () => setCharacter(id));
     }));
   }
 }
@@ -3028,6 +3158,8 @@ function removePlaced(entry) {
   for (let k = 0; k < 6; k++) spawnBubble(k % 2 === 0, c.clone().add(new V3(rnd(-0.3, 0.3), rnd(0, 0.3), rnd(-0.3, 0.3))), new V3(rnd(-0.8, 0.8), rnd(0.6, 1.2), rnd(-0.8, 0.8)));
   removeAnims.push({ obj: entry.obj, t: 0, s0: (entry.obj.userData.fullScale || entry.obj.scale).clone() });
   sfx.drop();
+  const back = Math.floor((entry.paid || 0) / 2); // sell it back for half
+  if (back > 0) { addCoins(back); showBanner(`+${back} coins back`); }
 }
 const trashV = new V3();
 function updatePlaced(dt) {
@@ -3157,8 +3289,6 @@ const COIN_SPOTS = [
 ];
 const COIN_RESPAWN = [20, 35]; // seconds before a collected coin comes back
 const coins = [];
-let coinCount = 0;
-try { coinCount = Math.max(0, parseInt(localStorage.getItem('kiboroni-coins'), 10) || 0); } catch (_) {}
 function coinGroundAt(x, z) {
   let top = 0;
   for (const c of colliders) if (x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ && c.top > top) top = c.top;
@@ -3173,7 +3303,8 @@ COIN_SPOTS.forEach(([x, z], i) => {
   m.position.set(x, coin.y, z); scene.add(m); coins.push(coin);
 });
 const coinCountEl = document.getElementById('coinCount'), coinBarEl = document.getElementById('coinBar');
-document.getElementById('coinIcon').src = coinFaceCanvas(64).toDataURL();
+const coinIconURL = coinFaceCanvas(64).toDataURL();
+document.getElementById('coinIcon').src = coinIconURL;
 function renderCoins(bump) {
   coinCountEl.textContent = coinCount;
   coinBarEl.setAttribute('aria-label', `${coinCount} coin${coinCount === 1 ? '' : 's'} collected`);
@@ -3209,9 +3340,7 @@ sfx.coin = () => {
 function collectCoin(coin) {
   coin.active = false; coin.m.visible = false;
   coin.timer = rnd(COIN_RESPAWN[0], COIN_RESPAWN[1]);
-  coinCount++;
-  try { localStorage.setItem('kiboroni-coins', String(coinCount)); } catch (_) {}
-  renderCoins(true);
+  addCoins(1);
   sfx.coin();
   const p = coin.m.position;
   for (let i = 0; i < 12; i++) {
@@ -3243,6 +3372,225 @@ function updateCoins(dt, t) {
 }
 
 // ---------------------------------------------------------------------------
+// Puzzles: each level has 1–5, from easy to hard. Solving one pays out a big pile of coins, once.
+// Several lean on things from the gem screen or the shop, but every one can be solved with what
+// a new player starts with (or with coins they can collect around the house).
+// ---------------------------------------------------------------------------
+const solvedPuzzles = new Set();
+try { (JSON.parse(localStorage.getItem('kiboroni-puzzles')) || []).forEach(id => solvedPuzzles.add(id)); } catch (_) {}
+const flyCoins = [];
+function coinShower(at, n = 10) { // little gold coins burst out of whatever was solved
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(coinGeo, [coinEdge, coinFaceMat, coinBackMat]); m.scale.setScalar(0.7);
+    m.position.copy(at); scene.add(m);
+    const a = rnd(0, Math.PI * 2), sp = rnd(1, 2.2);
+    flyCoins.push({ m, vel: new V3(Math.cos(a) * sp, rnd(3, 5), Math.sin(a) * sp), age: 0, life: rnd(0.9, 1.3), spin: rnd(8, 14) });
+  }
+}
+function updateFlyCoins(dt) {
+  for (let i = flyCoins.length - 1; i >= 0; i--) {
+    const f = flyCoins[i]; f.age += dt;
+    f.vel.y -= 9 * dt; f.m.position.addScaledVector(f.vel, dt); f.m.rotation.y += f.spin * dt;
+    const k = f.age / f.life; f.m.scale.setScalar(0.7 * Math.max(0.01, k > 0.7 ? (1 - k) / 0.3 : 1));
+    if (k >= 1) { scene.remove(f.m); flyCoins.splice(i, 1); if (i % 3 === 0) sfx.coin(); }
+  }
+}
+function solvePuzzle(pz, at) {
+  if (solvedPuzzles.has(pz.id)) return;
+  solvedPuzzles.add(pz.id);
+  try { localStorage.setItem('kiboroni-puzzles', JSON.stringify([...solvedPuzzles])); } catch (_) {}
+  addCoins(pz.reward);
+  sfx.fanfare(true); sfx.coin();
+  showBanner(`Puzzle solved: ${pz.name}! +${pz.reward} coins`);
+  coinShower(at, Math.min(18, 6 + Math.round(pz.reward / 25)));
+  for (let i = 0; i < 16; i++) spark(at, i % 2 ? 0xffd23a : 0xffffff, new V3(rnd(-2, 2), rnd(1.5, 3.5), rnd(-2, 2)), rnd(0.5, 0.9), rnd(0.04, 0.07), true);
+  renderPuzzleBtn();
+  if (holo.open) renderHolo();
+}
+const nearXZ = (a, x, z, r) => (a.x - x) ** 2 + (a.z - z) ** 2 < r * r;
+const propOf = obj => props.find(p => p.obj === obj);
+
+// --- models used by the puzzles ---
+function treasureChest() {
+  const g = new THREE.Group(), wood = C(0xff9fbe), trim = C(0xffd23a, { metalness: 0.5, roughness: 0.3 });
+  g.add(RB(0.56, 0.3, 0.38, 0.05, wood, 0, 0.15, 0, NS));
+  [-0.2, 0.2].forEach(x => g.add(RB(0.05, 0.31, 0.39, 0.01, trim, x, 0.15, 0, NS)));
+  const lid = new THREE.Group(); lid.position.set(0, 0.3, -0.19); g.add(lid);
+  lid.add(RB(0.58, 0.14, 0.4, 0.06, wood, 0, 0.07, 0.19, NS));
+  [-0.2, 0.2].forEach(x => lid.add(RB(0.05, 0.15, 0.41, 0.01, trim, x, 0.07, 0.19, NS)));
+  const lock = RB(0.09, 0.11, 0.04, 0.02, trim, 0, 0.0, 0.4, NS); lid.add(lock);
+  const glow = new THREE.PointLight(0xffc94a, 0, 2.5, 2); glow.position.set(0, 0.35, 0.1); g.add(glow);
+  g.userData.lid = lid; g.userData.glow = glow;
+  return g;
+}
+function balloonObj(color) {
+  const g = new THREE.Group();
+  const m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.15 });
+  const b = new THREE.Mesh(SPHG, m); b.scale.set(0.2, 0.24, 0.2); b.castShadow = true; g.add(b);
+  const knot = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.05, 8), m); knot.position.y = -0.26; knot.rotation.x = Math.PI; g.add(knot);
+  const str = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.55, 4), C(0xffffff)); str.position.y = -0.55; g.add(str);
+  return g;
+}
+function hatchObj() {
+  const g = new THREE.Group();
+  const frame = RB(0.7, 0.03, 0.7, 0.01, C(0x8f5a3a), 0, 0.012, 0, NS); frame.receiveShadow = true; g.add(frame);
+  const lid = new THREE.Group(); lid.position.set(-0.3, 0.03, 0); g.add(lid); // hinged on one side
+  const board = RB(0.6, 0.03, 0.6, 0.01, C(0xffd23a, { metalness: 0.35, roughness: 0.4 }), 0.3, 0.0, 0, NS); lid.add(board);
+  const emblem = new THREE.Mesh(new THREE.CircleGeometry(0.16, 32), new THREE.MeshStandardMaterial({ map: coinTex, emissive: 0xffffff, emissiveMap: coinTex, emissiveIntensity: 0.25 }));
+  emblem.rotation.x = -Math.PI / 2; emblem.position.set(0.3, 0.017, 0); lid.add(emblem);
+  g.userData.lid = lid;
+  return g;
+}
+// thought bubble with a picture of what Teddy wants
+function thoughtBubble(make) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const x = cv.getContext('2d');
+  const draw = img => {
+    x.clearRect(0, 0, 256, 256);
+    x.fillStyle = '#fff'; x.strokeStyle = '#ffb3d1'; x.lineWidth = 8;
+    x.beginPath(); [[128, 100, 86], [70, 110, 44], [186, 110, 44], [100, 60, 46], [158, 62, 46]].forEach(([cx, cy, r]) => { x.moveTo(cx + r, cy); x.arc(cx, cy, r, 0, Math.PI * 2); });
+    x.stroke(); x.fill();
+    [[86, 206, 18], [58, 236, 11]].forEach(([cx, cy, r]) => { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); x.fill(); });
+    if (img) x.drawImage(img, 64, 36, 128, 128);
+  };
+  draw(null);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const img = new Image(); img.onload = () => { draw(img); tex.needsUpdate = true; }; img.src = thumbnail({ make });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: true, transparent: true }));
+  sp.scale.set(0.85, 0.85, 1);
+  return sp;
+}
+
+// --- level 1: the house ---
+const BATH_MAT = { x1: 1.0, x2: 2.4, z1: 6.0, z2: 6.8 };
+const TEDDY_WANTS = 'Strawberry Cupcake';
+const BALLOON_SPOTS = [[-6.5, 1.4, -4.4], [-2.5, 1.7, -4.6], [-6.6, 1.2, -1.6], [-2.6, 1.5, -1.8], [-4.5, 1.95, -2.9], [-7.6, 1.6, -5.4]];
+const BALLOON_COLORS = [0xff5a8a, 0x4cb7ff, 0xffd23a, 0x7fd96a, 0xb79cff, 0xff9f2a];
+const BALLOON_TIME = 30;
+const LEVELS = [{ name: 'The House', puzzles: [
+  { id: 'duck', name: 'Lost Duckling', stars: 1, reward: 30,
+    clue: 'The rubber duck has wandered off! Last seen splashing by the kitchen sink. Carry a rubber duck to the pink bath mat in the playroom.',
+    update(pz) {
+      for (const p of props) {
+        if (!p.obj.userData.duck || p.held || !p.grounded) continue;
+        const o = p.obj.position;
+        if (o.x > BATH_MAT.x1 && o.x < BATH_MAT.x2 && o.z > BATH_MAT.z1 && o.z < BATH_MAT.z2 && o.y < 0.35) { sfx.squeak(1.2); solvePuzzle(pz, o.clone().add(new V3(0, 0.4, 0))); }
+      }
+    } },
+  { id: 'teddy', name: "Teddy's Tummy", stars: 1, reward: 40,
+    clue: "Teddy's tummy is rumbling. Look at the thought bubble above Teddy, buy that snack in the shop's Food tab and place it right next to Teddy.",
+    setup(pz) { if (solvedPuzzles.has(pz.id)) return; pz.bubble = thoughtBubble(() => cupcake(0xffb3d1, 0x8fd3ff)); scene.add(pz.bubble); },
+    update(pz, dt, t) {
+      const ted = houseTeddy.position;
+      if (pz.bubble) { pz.bubble.position.set(ted.x, ted.y + 1.15 + Math.sin(t * 2) * 0.04, ted.z); pz.bubble.visible = !(propOf(houseTeddy)?.held); }
+      for (const p of props) {
+        if (!p.food || p.held || p.eaten || p.foodName !== TEDDY_WANTS) continue;
+        const o = p.obj.position;
+        if (nearXZ(o, ted.x, ted.z, 0.95) && Math.abs(o.y - ted.y) < 0.6) {
+          p.eaten = true; // Teddy eats it
+          const i = props.indexOf(p); if (i >= 0) props.splice(i, 1);
+          const ei = placed.findIndex(e => e.obj === p.obj); if (ei >= 0) { placed[ei].el.remove(); placed.splice(ei, 1); }
+          const si = spawnAnims.findIndex(a => a.obj === p.obj); if (si >= 0) spawnAnims.splice(si, 1);
+          scene.remove(p.obj); sfx.munch();
+          for (let k = 0; k < 10; k++) spark(ted.clone().add(new V3(0, 0.5, 0)), k % 2 ? 0xffb3d1 : 0xffffff, new V3(rnd(-1, 1), rnd(0.5, 1.6), rnd(-1, 1)), 0.5, 0.035);
+          if (pz.bubble) { scene.remove(pz.bubble); pz.bubble = null; }
+          solvePuzzle(pz, ted.clone().add(new V3(0, 0.6, 0)));
+          break;
+        }
+      }
+    } },
+  { id: 'wardrobe', name: 'Top of the Wardrobe', stars: 2, reward: 100,
+    clue: 'Something shiny is sitting on top of the tall bedroom wardrobe. Find a way up there. Furniture to climb, Mega Jump, Flying or a bouncy Bean Bag could all help.',
+    setup(pz) {
+      const top = new THREE.Box3().setFromObject(houseWardrobe).max.y;
+      pz.chest = treasureChest(); pz.chest.position.set(houseWardrobe.position.x + 0.05, top, houseWardrobe.position.z); pz.chest.rotation.y = Math.PI / 2; scene.add(pz.chest);
+      pz.top = top; pz.open = solvedPuzzles.has(pz.id) ? 1 : 0;
+    },
+    update(pz, dt, t) {
+      const c = pz.chest;
+      if (!solvedPuzzles.has(pz.id)) {
+        c.userData.glow.intensity = 1.2 + Math.sin(t * 3) * 0.5; // shiny, to be noticed from below
+        if (nearXZ(player.pos, c.position.x, c.position.z, 0.75) && player.pos.y > pz.top - 0.3) solvePuzzle(pz, c.position.clone().add(new V3(0, 0.4, 0)));
+      } else c.userData.glow.intensity = 0;
+      const goal = solvedPuzzles.has(pz.id) ? 1 : 0;
+      pz.open += (goal - pz.open) * Math.min(1, dt * 5);
+      c.userData.lid.rotation.x = -1.9 * pz.open;
+    } },
+  { id: 'balloons', name: 'Balloon Pop', stars: 2, reward: 150,
+    clue: 'Six balloons are floating in the living room. Pop them all within 30 seconds of popping the first. Bubbles, gumballs, the boomerang or a good bump all work, and Super Speed helps.',
+    setup(pz) {
+      pz.items = BALLOON_SPOTS.map(([x, y, z], i) => { const m = balloonObj(BALLOON_COLORS[i]); m.position.set(x, y, z); scene.add(m); return { m, x, y, z, up: true, ph: i * 1.3 }; });
+      pz.timer = 0; pz.running = false; pz.resetT = 0;
+      if (solvedPuzzles.has(pz.id)) pz.items.forEach(b => { b.up = false; b.m.visible = false; });
+    },
+    pop(pz, b) {
+      b.up = false; b.m.visible = false; sfx.pop(0.14); sfx.squeak(1.6);
+      for (let k = 0; k < 10; k++) spark(b.m.position, k % 2 ? b.m.children[0].material.color.getHex() : 0xffffff, new V3(rnd(-1.5, 1.5), rnd(-0.5, 1.5), rnd(-1.5, 1.5)), 0.45, 0.04);
+      if (!pz.running) { pz.running = true; pz.timer = BALLOON_TIME; }
+      if (pz.items.every(q => !q.up)) { pz.running = false; puzzleTimerEl.hidden = true; solvePuzzle(pz, b.m.position.clone()); }
+    },
+    update(pz, dt, t) {
+      if (solvedPuzzles.has(pz.id)) return;
+      if (pz.resetT > 0) { pz.resetT -= dt; if (pz.resetT <= 0) pz.items.forEach(b => { b.up = true; b.m.visible = true; b.m.scale.setScalar(0.01); }); }
+      const ph = new V3(player.pos.x, player.pos.y + 0.35 * player.sizeK, player.pos.z);
+      for (const b of pz.items) {
+        if (!b.up) continue;
+        b.m.scale.setScalar(Math.min(1, b.m.scale.x + dt * 3));
+        b.m.position.set(b.x + Math.sin(t * 0.8 + b.ph) * 0.12, b.y + Math.sin(t * 1.3 + b.ph) * 0.1, b.z);
+        b.m.rotation.z = Math.sin(t * 1.1 + b.ph) * 0.12;
+        const p = b.m.position;
+        let hit = p.distanceTo(ph) < 0.24 + player.r + 0.05;
+        if (!hit) for (const q of bubbles) if (q.mesh.position.distanceTo(p) < 0.24 + q.size) { hit = true; break; }
+        if (!hit) for (const g of gums) if (g.m.position.distanceTo(p) < 0.26 + (g.r || 0.06)) { hit = true; break; }
+        if (!hit && boom && boom.m.position.distanceTo(p) < 0.4) hit = true;
+        if (hit) pz.pop(pz, b);
+      }
+      if (pz.running) {
+        pz.timer -= dt;
+        const left = pz.items.filter(q => q.up).length;
+        puzzleTimerEl.hidden = false;
+        puzzleTimerEl.textContent = `Balloon Pop: ${left} left · ${Math.max(0, Math.ceil(pz.timer))}s`;
+        if (pz.timer <= 0) { // out of time: they all come back
+          pz.running = false; pz.resetT = 2.5; puzzleTimerEl.hidden = true;
+          showBanner('Too slow! The balloons are back. Try again'); sfx.fanfare(false);
+        }
+      }
+    } },
+  { id: 'bookshelf', name: 'Under the Bookshelf', stars: 3, reward: 300,
+    clue: 'The floor creaks under the big bookshelf in the living room. Something is hidden beneath it, but you would need Super Strength to shift a bookshelf that heavy.',
+    setup(pz) {
+      pz.home = houseBookshelf.position.clone();
+      pz.hatch = hatchObj(); pz.hatch.position.set(pz.home.x + 0.05, 0, pz.home.z); scene.add(pz.hatch);
+      pz.open = solvedPuzzles.has(pz.id) ? 1 : 0;
+    },
+    update(pz, dt) {
+      const h = pz.hatch.position;
+      if (!solvedPuzzles.has(pz.id)) {
+        const shelf = houseBookshelf.position;
+        const moved = propOf(houseBookshelf)?.held || !nearXZ(shelf, h.x, h.z, 0.75);
+        if (moved && player.grounded && player.pos.y < 0.2 && nearXZ(player.pos, h.x, h.z, 0.45)) { sfx.heave(); solvePuzzle(pz, h.clone().add(new V3(0, 0.3, 0))); }
+      }
+      const goal = solvedPuzzles.has(pz.id) ? 1 : 0;
+      pz.open += (goal - pz.open) * Math.min(1, dt * 4);
+      pz.hatch.userData.lid.rotation.z = 1.9 * pz.open;
+    } },
+] }];
+let level = 0;
+const puzzleTimerEl = document.getElementById('puzzleTimer'), puzzleBtnEl = document.getElementById('puzzleBtn');
+function renderPuzzleBtn() {
+  const list = LEVELS[level].puzzles, done = list.filter(p => solvedPuzzles.has(p.id)).length;
+  document.getElementById('puzzleCount').textContent = `${done}/${list.length}`;
+  puzzleBtnEl.setAttribute('aria-label', `Puzzles: ${done} of ${list.length} solved. Open the puzzle list`);
+}
+puzzleBtnEl.addEventListener('click', () => { holo.tab = 3; if (holo.open) renderHolo(); else toggleHolo(true); });
+LEVELS[level].puzzles.forEach(pz => pz.setup && pz.setup(pz));
+renderPuzzleBtn();
+function updatePuzzles(dt, t) {
+  for (const pz of LEVELS[level].puzzles) pz.update(pz, dt, t);
+  updateFlyCoins(dt);
+}
+
+// ---------------------------------------------------------------------------
 // Loop
 // ---------------------------------------------------------------------------
 const clock = new THREE.Clock();
@@ -3264,6 +3612,7 @@ function frame() {
   updateBattle(dt, t);
   updateWeapons(dt);
   updateCoins(dt, t);
+  updatePuzzles(dt, t);
   clouds.forEach((c, i) => { c.position.x += dt * 0.3; if (c.position.x > 55) c.position.x = -55; c.position.y += Math.sin(t * 0.3 + i) * 0.002; });
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -3278,7 +3627,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing };
+window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld };
 </script>
 </body>
 </html>
