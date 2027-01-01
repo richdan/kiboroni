@@ -1483,7 +1483,7 @@ function groundAt(x, z, y, r) {
 const SKINS = {
   kiboroni: { name: 'Kirboroni', about: 'The original pink puffer', body: 0xff84bd, sheen: 0xffd6ea, belly: 0xffc0dc, deep: 0xff6eac, lip: 0xff9ccb, blush: 0xff4f96, glow: 0xff5fa2, ability: {} },
   // Characters you can choose to play as, from the Character button. h = height in the world.
-  bandana: { name: 'Bandana Robot', about: 'Shiny, sturdy and always ready', body: 0xb9b9c3, glow: 0xe23a77, h: 0.8, make: sk => makeBandanaRobot(sk), ability: {} },
+  bandana: { name: 'Bandana Robot', about: 'Shiny, sturdy and always ready', body: 0xb9b9c3, glow: 0xe23a77, h: 0.8, size: 1.6, make: sk => makeBandanaRobot(sk), ability: {} },
   beachball: { name: 'Beach Ball Ghost', about: 'A stripy ghost who floats about', body: 0xffffff, glow: 0x4fb2ff, make: sk => makeBeachBallGhost(sk), ability: {} },
   // Things any character can transform into with the gem
   spiky: { name: 'Spiky Puff', about: 'Soft spikes, shoves things harder', body: 0xffd24a, sheen: 0xfff3c4, belly: 0xfff1b8, deep: 0xffa53d, lip: 0xffb27a, blush: 0xff8a5a, glow: 0xff9f2a, extras: 'spikes', ability: { push: 1.8 } },
@@ -1500,7 +1500,27 @@ const SKINS = {
   beanbag: { name: 'Bean Bag', about: 'Squishy, super-bouncy jumps', body: 0xffa25a, form: { make: () => beanbag(0xffa25a), h: 0.6, eyes: [0.42, 0.58, 0.17, 0.09], mouth: [0.28, 0.63, 0.06], gem: [0.16, 0.62, 0.07] }, ability: { jump: 1.35 } },
   teddy: { name: 'Teddy Bear', about: 'Cuddly and quick on its paws', body: 0xd99a6b, form: { make: teddy, h: 0.65, eyes: [0.575, 0.14, 0.055, 0.032], mouth: [0.47, 0.18, 0.025], gem: [0.33, 0.19, 0.035] }, ability: { speed: 1.15 } },
 };
+for (const id in SKINS) SKINS[id].id = id;
 const HEROES = ['kiboroni', 'bandana', 'beachball'];
+// Bandana Robot stays himself when he transforms: same face, bandana and BR, dressed up as the other character.
+const ROBOT_STYLES = {
+  spiky: { about: 'Spikes all over, shoves things harder', body: 0xffc640, trim: 0xff7f32, accent: 0xff7f32 },
+  jelly: { about: 'See-through and wobbly, drifts down gently', body: 0xb396ff, trim: 0xf6edff, accent: 0xff7fc8, clear: true },
+  bunny: { about: 'Big metal ears and springy jumps', body: 0xffe6ef, trim: 0xff7fb4, accent: 0xffb3cf },
+  robo: { about: 'Extra gadgets, extra fast', body: 0x8fb2d4, trim: 0x4cd0ff, accent: 0xff5a7a },
+  froggo: { about: 'Froggy eyes and huge leaps', body: 0x74cf5f, trim: 0xffe36a, accent: 0x3f9f49 },
+  chair: { about: 'Half robot, half dining chair', body: 0xffa9cb, trim: 0xfff1d6, accent: 0xe0709f, soft: true },
+  plant: { about: 'A robot in a flowerpot, leaves and all', body: 0x7cc96c, trim: 0xffe7b0, accent: 0xd9784a, soft: true },
+  duck: { about: 'Quack! Floats down gently', body: 0xffd02e, trim: 0xff8a1f, accent: 0xff8a1f, feet: 0xff8a1f },
+  fridge: { about: 'Big, heavy and very pushy', body: 0xffdbe8, trim: 0xe0709f, accent: 0xa9dcf5 },
+  beanbag: { about: 'A squishy middle for bouncy jumps', body: 0xff9a4d, trim: 0xfff0d8, accent: 0xe87a2c, soft: true },
+  teddy: { about: 'Cuddly ears and quick paws', body: 0xb9784c, trim: 0xf9dfb8, accent: 0xf9dfb8, soft: true },
+};
+const robotLooks = {};
+function lookFor(id, who = hero) { // how this transformation looks on the character you chose
+  const st = who === 'bandana' && ROBOT_STYLES[id]; if (!st) return SKINS[id];
+  return robotLooks[id] ||= { ...SKINS[id], form: null, h: SKINS.bandana.h, about: st.about, body: st.body, style: st, make: sk => makeBandanaRobot(sk) };
+}
 const savedHero = () => { try { const h = localStorage.getItem('kiboroni-hero'); return HEROES.includes(h) ? h : 'kiboroni'; } catch (_) { return 'kiboroni'; } };
 let hero = savedHero(); // who you are when you're not transformed
 // Build Kirboroni-as-an-object, with the same animated parts the puffer has (eyes blink, mouth, gem, wings attach to puff)
@@ -1726,21 +1746,23 @@ function makeBandanaRobot(skin) {
     g.fillStyle = '#f4f4f6'; g.fillRect(0, 0, w, h);
     for (let i = 1; i < 5; i++) { const x = i / 5 * w; g.fillStyle = '#6d6a74'; g.fillRect(x - 3, 0, 5, h); g.fillStyle = '#ffffff'; g.fillRect(x + 2, 0, 5, h); }
   });
-  const metal = map => new THREE.MeshStandardMaterial({ color: skin.body, map, metalness: 0.62, roughness: 0.36, envMap: studioLight(), envMapIntensity: 0.9 });
+  const st = skin.style || {}, kind = skin.style ? skin.id : '';
+  const metal = (map, color = skin.body) => new THREE.MeshStandardMaterial({ color, map, metalness: st.soft ? 0.05 : kind ? 0.3 : 0.62, roughness: st.soft ? 0.7 : 0.36, envMap: studioLight(), envMapIntensity: st.soft ? 0.25 : 0.9, transparent: !!st.clear, opacity: st.clear ? 0.78 : 1 });
   const silver = metal(brushed), ribbed = metal(ribs);
   const clay = (color, roughness = 0.62) => new THREE.MeshStandardMaterial({ color, roughness });
-  const yellow = clay(0xffc94f), blue = clay(0x56b4e6), bandana = clay(0xea4a84, 0.8), dark = clay(0x33201c, 0.25), cream = clay(0xffeee8, 0.5);
+  const yellow = clay(st.trim || 0xffc94f), blue = clay(st.accent || 0x56b4e6), bandana = clay(0xea4a84, 0.8), dark = clay(0x33201c, 0.25), cream = clay(0xffeee8, 0.5);
   const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const box = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 5, r);
 
   // body: a rounded box, a little narrower at the shoulders
-  const torsoG = box(0.55, 0.42, 0.4, 0.09), tp = torsoG.attributes.position;
+  const lettersZ = { plant: 0.355, beanbag: 0.33, fridge: 0.215 }[kind] || 0.183;
+  const torsoG = kind === 'fridge' ? box(0.64, 0.46, 0.44, 0.05) : box(0.55, 0.42, 0.4, 0.09), tp = torsoG.attributes.position;
   for (let i = 0; i < tp.count; i++) { const k = 1 - (tp.getY(i) / 0.42 + 0.5) * 0.15; tp.setX(i, tp.getX(i) * k); tp.setZ(i, tp.getZ(i) * k); }
   torsoG.computeVertexNormals();
   puff.add(mesh(torsoG, silver, 0, -0.23, 0), mesh(box(0.55, 0.05, 0.41, 0.024), yellow, 0, -0.425, 0), mesh(box(0.45, 0.05, 0.34, 0.024), yellow, 0, -0.01, 0));
   // BR on the front
   const stroke = (pts, x) => {
-    const m = mesh(roundTube(pts.map(([a, b]) => [a * 0.22, b * 0.22, 0]), 30, 0.034, 10), yellow, x, -0.345, 0.183); m.scale.z = 0.7; m.rotation.x = -0.07; puff.add(m);
+    const m = mesh(roundTube(pts.map(([a, b]) => [a * 0.22, b * 0.22, 0]), 30, 0.034, 10), yellow, x, -0.345, lettersZ); m.scale.z = 0.7; m.rotation.x = -0.07; puff.add(m);
   };
   const bowl = (y0, y1, w) => [[0, y1], [w * 0.55, y1], [w * 0.93, y1 - (y1 - y0) * 0.2], [w, (y0 + y1) / 2], [w * 0.93, y0 + (y1 - y0) * 0.2], [w * 0.55, y0], [0, y0]];
   stroke([[0, 0], [0, 0.5], [0, 1]], -0.175); stroke(bowl(0.53, 1, 0.5), -0.175); stroke(bowl(0, 0.53, 0.6), -0.175);
@@ -1769,7 +1791,7 @@ function makeBandanaRobot(skin) {
   // arms bend down at rest and swing up over the front; each claw is a chunky U
   const armG = heroArt.arm ||= new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0.07, 0.004, 0], [0.145, -0.03, 0.01], [0.19, -0.1, 0.02], [0.2, -0.18, 0.03]].map(a => new V3(...a))), 24, 0.045, 14);
   const clawG = heroArt.claw ||= roundTube([[-0.058, -0.125, 0], [-0.062, -0.07, 0], [-0.045, -0.025, 0], [0, -0.01, 0], [0.045, -0.025, 0], [0.062, -0.07, 0], [0.058, -0.125, 0]], 40, 0.04);
-  const smooth = metal(null), ring = (r, w) => new THREE.TorusGeometry(r, w, 8, 24);
+  const smooth = metal(null), shoeM = st.feet ? metal(null, st.feet) : smooth, ring = (r, w) => new THREE.TorusGeometry(r, w, 8, 24);
   const arms = [1, -1].map(side => {
     const a = new THREE.Group(); a.position.set(side * 0.25, -0.1, 0); puff.add(a);
     const m = new THREE.Group(); m.scale.x = side; a.add(m);
@@ -1781,19 +1803,134 @@ function makeBandanaRobot(skin) {
   const legs = [-1, 1].map(side => {
     const l = new THREE.Group(); l.position.set(side * 0.135, 0.38, 0); body.add(l);
     const tube = mesh(heroArt.leg ||= new THREE.TubeGeometry(new THREE.LineCurve3(new V3(0, 0, 0), new V3(0, -0.3, 0)), 1, 0.062, 16), ribbed);
-    l.add(tube, mesh(heroArt.shoe ||= box(0.2, 0.15, 0.27, 0.07), smooth, 0, -0.305, 0.03)); return l;
+    l.add(tube, mesh(heroArt.shoe ||= box(0.2, 0.15, 0.27, 0.07), shoeM, 0, -0.305, 0.03)); return l;
   });
+  const extra = robotExtras(kind, { mesh, clay, head, puff, legs, mouth, eyes, silver, smooth, trim: yellow, accent: blue, dark, cream });
+  // a rocket booster under each shoe
+  const nozzleM = clay(0x4a4650, 0.4), flames = legs.map(l => {
+    l.add(mesh(heroArt.nozzle ||= new THREE.CylinderGeometry(0.045, 0.06, 0.05, 16), nozzleM, 0, -0.366, 0.03));
+    const f = new THREE.Group(); f.position.set(0, -0.385, 0.03); f.visible = false; l.add(f);
+    const cone = heroArt.flame ||= (() => { const g = new THREE.SphereGeometry(1, 14, 12), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i); if (y < 0) { const k = 1 + y * 0.75; q.setXYZ(i, q.getX(i) * k, y * 2.6, q.getZ(i) * k); } else q.setY(i, y * 0.5); } return g; })();
+    for (const [w, c, o] of [[0.075, 0xff5a1f, 0.75], [0.052, 0xffb52e, 0.9], [0.028, 0xfffbe0, 1]]) { const m = new THREE.Mesh(cone, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, toneMapped: false })); m.scale.setScalar(w); m.renderOrder = 2; f.add(m); }
+    return f;
+  });
+  // cartoon swooshes for his karate: one down the front for a chop, one all the way round for the kick
+  const swoosh = [[0.42, 0.68, -0.5, 1.9], [0.5, 0.82, 0, 4.6]].map(([a, b, from, len], i) => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(a, b, 32, 1, from, len), new THREE.MeshBasicMaterial({ color: i ? 0xff8ac0 : 0xffe98a, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+    if (i) { m.rotation.x = -Math.PI / 2; m.position.y = -0.45; } else m.rotation.y = -Math.PI / 2;
+    m.visible = false; m.renderOrder = 2; puff.add(m); return m;
+  });
+  let burn = 0, sootT = 0, was = 0;
   const rig = (p, walking, t) => {
     const swing = walking ? Math.sin(p.walkPhase) : 0, air = !p.grounded;
     arms.forEach((a, i) => {
       const side = i ? -1 : 1, z = Math.abs((i ? finR : finL).rotation.z), up = Math.min(1, z / 0.6);
       a.rotation.x += (-2.75 * up + swing * side * 0.6 * (1 - up) - a.rotation.x) * 0.35;
-      a.rotation.z += (side * (z > 0.6 ? (z - 1.1) * 0.8 : air ? 0.45 + Math.sin(t * 14) * 0.15 : Math.sin(t * 2.2) * 0.03) - a.rotation.z) * 0.35;
+      a.rotation.z += (side * (z > 0.6 ? (z - 1.1) * 0.8 : air ? 0.5 + Math.sin(t * 14) * 0.04 : Math.sin(t * 2.2) * 0.03) - a.rotation.z) * 0.35;
     });
     legs.forEach((l, i) => { const s = i ? 1 : -1; l.rotation.x += ((walking ? swing * s * 0.65 : air ? s * 0.3 : 0) - l.rotation.x) * 0.45; });
     tails.forEach((o, i) => { o.rotation.z = o.userData.a + Math.sin(t * (walking || air ? 11 : 2.5) + i * 1.3) * (walking || air ? 0.22 : 0.06); });
+    if (extra) extra(t, Math.min(1, Math.hypot(p.vel.x, p.vel.z) / 4), air);
+    // boosters: full power going up or hovering, just a flicker on the way down
+    const dt = clamp(t - was, 0, 0.05); was = t;
+    const want = !air || p.ko > 0 ? 0 : p.vy > 0.5 || p.inflate > 0.3 ? 1 : 0.4;
+    burn += (want - burn) * Math.min(1, dt * (want > burn ? 25 : 12));
+    flames.forEach((f, i) => { f.visible = burn > 0.05; f.scale.set(0.8 + burn * 0.5, burn * (1.6 + Math.sin(t * 47 + i * 2) * 0.18 + Math.sin(t * 31 + i) * 0.12), 0.8 + burn * 0.5); });
+    sootT -= dt;
+    if (burn > 0.6 && sootT <= 0 && parts.root.visible) {
+      sootT = gfx.tier > 1 ? 0.12 : 0.05;
+      const side = Math.random() < 0.5 ? -1 : 1, z = p.sizeK, at = new V3(p.pos.x + Math.cos(p.yaw) * 0.084 * side * z, p.pos.y - 0.05 * z, p.pos.z - Math.sin(p.yaw) * 0.084 * side * z);
+      spark(at, [0xff7a2a, 0xffc24a, 0xfff0b0][Math.floor(rnd(0, 3))], new V3(rnd(-0.5, 0.5), rnd(-2.4, -1.2), rnd(-0.5, 0.5)), 0.32, 0.035 * z, true);
+    }
+    // karate: two chops and a spinning kick
+    const k = p.karate; puff.rotation.y = 0; swoosh.forEach(m => { m.visible = false; }); arms.forEach(a => a.scale.setScalar(1));
+    if (!k) return;
+    k.t0 ??= t; const T = (t - k.t0) / KARATE_S[k.m];
+    if (T >= 1) { p.karate = null; body.rotation.y = 0; return; }
+    const snap = clamp((T - 0.2) / 0.25, 0, 1), back = clamp((T - 0.65) / 0.35, 0, 1);
+    const sw = swoosh[k.m === 2 ? 1 : 0], fade = clamp((T - 0.22) / 0.1, 0, 1) * clamp((0.85 - T) / 0.35, 0, 1);
+    sw.visible = fade > 0.02; sw.material.opacity = fade * 0.8;
+    if (k.m < 2) {
+      const a = arms[k.m ? 0 : 1], side = k.m ? 1 : -1;
+      a.scale.setScalar(1 + 1.0 * (1 - back)); a.rotation.x = -3.3 + snap * 1.9 + back * 1.3; a.rotation.z = -side * 0.5 * snap * (1 - back);
+      sw.position.set(side * 0.12, -0.05, 0.1); puff.rotation.y = side * (0.45 - snap * 0.95) * (1 - back); body.rotation.x = 0.16 * snap * (1 - back);
+    } else {
+      const up = Math.sin(Math.PI * clamp(T * 1.1, 0, 1));
+      body.rotation.y = -Math.PI * 2 * (1 - (1 - T) ** 2); body.rotation.x = -0.22 * up; body.position.y += 0.22 * up;
+      legs[1].rotation.x = -1.65 * up; legs[0].rotation.x = 0.25 * up;
+      if (!p.holdK || p.holdK < 0.3) arms.forEach((a, i) => { a.rotation.z = (i ? -1 : 1) * 0.9 * up; a.rotation.x = 0; });
+    }
   };
-  return { ...parts, eyes, bodyMat: silver, skin, anim: null, rig, swell: 0.1, wingZ: 0.17 };
+  return { ...parts, eyes, bodyMat: silver, skin, anim: null, rig, swell: 0, wingZ: kind === 'chair' ? 0.08 : 0.17 };
+}
+const KARATE_S = [0.34, 0.34, 0.5]; // how long each move takes
+// What each transformation adds to Bandana Robot. Returns a function that animates the extra bits, if any move.
+function robotExtras(kind, { mesh, clay, head, puff, legs, mouth, eyes, silver, smooth, trim, accent, dark, cream }) {
+  const blob = (parent, m, x, y, z, a, b = a, c = a) => { const o = mesh(SPHG, m, x, y, z); o.scale.set(a, b, c); parent.add(o); return o; };
+  const pivot = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+  const box = (parent, m, w, h, d, r, x, y, z) => { const o = mesh(new RoundedBoxGeometry(w, h, d, 3, r), m, x, y, z); parent.add(o); return o; };
+  const both = f => [-1, 1].map(f);
+  if (kind === 'spiky') {
+    const cone = new THREE.ConeGeometry(0.045, 0.13, 10), up = new V3(0, 1, 0);
+    const spike = (g, x, y, z, dx, dy, dz, k = 1) => { const c = mesh(cone, accent, x, y, z); c.scale.setScalar(k); c.quaternion.setFromUnitVectors(up, new V3(dx, dy, dz).normalize()); g.add(c); };
+    for (const x of [-0.2, -0.07, 0.07, 0.2]) for (const z of [-0.14, 0, 0.14]) spike(head, x, 0.525, z, x * 1.6, 1, z * 1.6, 1.1);
+    for (const x of [-0.18, 0, 0.18]) { for (const y of [0.1, 0.22, 0.45]) spike(head, x, y, -0.26, x, 0.1, -1); for (const y of [-0.13, -0.32]) spike(puff, x, y, -0.23, x, 0.1, -1); }
+    both(sd => { for (const z of [-0.1, 0.06]) spike(head, sd * 0.32, 0.17, z, sd, 0.1, 0, 0.9); });
+  } else if (kind === 'jelly') {
+    const veil = smooth.clone(); veil.opacity = 0.5; veil.depthWrite = false;
+    const bell = mesh(new THREE.SphereGeometry(0.43, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), veil, 0, 0.4, 0); bell.scale.set(1, 0.72, 0.9); bell.castShadow = false; head.add(bell);
+    const rim = mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 32), accent, 0, 0.4, 0); rim.rotation.x = Math.PI / 2; rim.scale.y = 0.9; head.add(rim);
+    const tents = []; for (let i = 0; i < 9; i++) { const a = (i + 0.5) / 9 * Math.PI * 2, g = pivot(puff, Math.sin(a) * 0.24, -0.43, Math.cos(a) * 0.18); g.add(mesh(heroArt.tent ||= new THREE.CapsuleGeometry(0.026, 0.2, 4, 8), i % 2 ? accent : smooth, 0, -0.1, 0)); tents.push(g); }
+    return (t, go) => { tents.forEach((g, i) => { g.rotation.x = Math.sin(t * (3 + go * 4) + i) * 0.35; g.rotation.z = Math.cos(t * 2.5 + i * 1.7) * 0.25; }); bell.scale.y = 0.72 + Math.sin(t * 3) * 0.04; };
+  } else if (kind === 'bunny') {
+    const ears = both(sd => { const g = pivot(head, sd * 0.15, 0.47, -0.02); g.rotation.z = -sd * 0.16; blob(g, silver, 0, 0.21, 0, 0.085, 0.24, 0.05); blob(g, trim, 0, 0.21, 0.032, 0.05, 0.18, 0.028); const c = mesh(new THREE.TorusGeometry(0.066, 0.018, 8, 20), trim, 0, 0.015, 0); c.rotation.x = Math.PI / 2; g.add(c); return g; });
+    blob(puff, cream, 0, -0.32, -0.24, 0.095); both(sd => blob(head, trim, sd * 0.23, 0.12, 0.222, 0.036, 0.024, 0.012));
+    return (t, go) => ears.forEach((e, i) => { e.rotation.x = -0.12 - go * 0.25 + Math.sin(t * (2 + go * 6) + i) * (0.07 + go * 0.08); });
+  } else if (kind === 'robo') {
+    const bulbM = new THREE.MeshStandardMaterial({ color: 0xff5a7a, emissive: 0xff3a5a, emissiveIntensity: 0.8 }), glow = new THREE.MeshStandardMaterial({ color: 0x4cd0ff, emissive: 0x2ab4ff, emissiveIntensity: 0.9 });
+    const aerials = both(sd => { const g = pivot(head, sd * 0.17, 0.48, 0); g.rotation.z = -sd * 0.25; g.add(mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.2, 8), smooth, 0, 0.1, 0)); blob(g, bulbM, 0, 0.22, 0, 0.042); return g; });
+    both(sd => { const d = mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 20), trim, sd * 0.31, 0.18, 0); d.rotation.z = Math.PI / 2; head.add(d); });
+    both(sd => { const j = mesh(new THREE.CapsuleGeometry(0.065, 0.18, 4, 12), smooth, sd * 0.11, -0.21, -0.25); puff.add(j); blob(puff, glow, sd * 0.11, -0.37, -0.25, 0.045); }); // a jet pack
+    box(head, glow, 0.47, 0.026, 0.02, 0.008, 0, 0.277, 0.226);
+    return t => { bulbM.emissiveIntensity = 0.4 + (Math.sin(t * 6) > 0 ? 1 : 0); glow.emissiveIntensity = 0.8 + Math.sin(t * 4) * 0.3; aerials.forEach((a, i) => { a.rotation.x = Math.sin(t * 5 + i) * 0.06; }); };
+  } else if (kind === 'froggo') {
+    both((sd, i) => { blob(head, silver, sd * 0.15, 0.5, 0.06, 0.115); blob(head, cream, sd * 0.15, 0.515, 0.095, 0.095); const e = eyes[i]; e.position.set(sd * 0.15, 0.525, 0.188); });
+    for (const [x, y, z, k] of [[0.17, 0.44, -0.21, 0.06], [-0.13, 0.2, -0.23, 0.07], [0.1, 0.1, -0.23, 0.05]]) blob(head, accent, x, y, z, k, k, 0.02);
+    mouth.scale.x = 1; both(sd => blob(mouth, dark, sd * 0.17, 0.012, 0, 0.018)); both(sd => blob(head, clay(0xff9fb0), sd * 0.22, 0.13, 0.222, 0.034, 0.022, 0.012));
+    legs.forEach(l => { for (const x of [-0.075, 0, 0.075]) blob(l, silver, x, -0.35, 0.18, 0.042, 0.026, 0.06); });
+  } else if (kind === 'chair') {
+    both(sd => { box(puff, silver, 0.06, 1.02, 0.06, 0.024, sd * 0.27, 0.06, -0.28); blob(puff, accent, sd * 0.27, 0.59, -0.28, 0.05); });
+    for (const y of [0.5, 0.28, 0.06]) box(puff, accent, 0.5, 0.085, 0.045, 0.02, 0, y, -0.28);
+    box(puff, accent, 0.68, 0.06, 0.6, 0.028, 0, -0.455, -0.02); box(puff, trim, 0.58, 0.05, 0.5, 0.024, 0, -0.42, 0);
+    both(sd => { for (const z of [-0.26, 0.22]) box(puff, silver, 0.05, 0.3, 0.05, 0.02, sd * 0.29, -0.62, z); });
+  } else if (kind === 'plant') {
+    const pot = mesh(new THREE.CylinderGeometry(0.375, 0.345, 0.34, 32), accent, 0, -0.29, 0), rim = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 32), accent, 0, -0.1, 0), soil = mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.02, 32), clay(0x6b4630, 1), 0, -0.075, 0); puff.add(pot, rim, soil);
+    const leafM = clay(0x4fb65a, 0.6), leaves = [];
+    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, g = pivot(head, Math.sin(a) * 0.1, 0.47, Math.cos(a) * 0.08); g.rotation.set(0, a, 0); const l = pivot(g, 0, 0, 0); l.userData.x = l.rotation.x = i % 3 ? 0.75 : 0.25; blob(l, i % 2 ? leafM : silver, 0, 0.17, 0, 0.06, 0.19, 0.02); leaves.push(l); }
+    const flower = pivot(head, -0.25, 0.44, 0.16); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; blob(flower, cream, Math.cos(a) * 0.045, Math.sin(a) * 0.045, 0, 0.032, 0.032, 0.014); } blob(flower, trim, 0, 0, 0.012, 0.026, 0.026, 0.014);
+    return (t, go) => leaves.forEach((l, i) => { l.rotation.x = l.userData.x + Math.sin(t * (1.8 + go * 7) + i) * (0.06 + go * 0.1); });
+  } else if (kind === 'duck') {
+    mouth.children[0].visible = false; const top = blob(mouth, trim, 0, 0.022, 0.05, 0.15, 0.036, 0.11), low = blob(mouth, trim, 0, -0.018, 0.035, 0.12, 0.026, 0.085);
+    const tuft = [-0.5, 0, 0.5].map(a => { const g = pivot(head, 0, 0.47, -0.04); g.rotation.z = a; blob(g, silver, 0, 0.08, 0, 0.032, 0.09, 0.032); return g; });
+    const tail = pivot(puff, 0, -0.33, -0.2); tail.rotation.x = -0.9; blob(tail, silver, 0, 0.1, 0, 0.11, 0.15, 0.05);
+    legs.forEach(l => { for (const x of [-0.075, 0, 0.075]) blob(l, trim, x, -0.35, 0.18, 0.045, 0.022, 0.07); });
+    return (t, go) => { tail.rotation.z = Math.sin(t * (3 + go * 9)) * 0.3; low.rotation.x = 0.12 + Math.sin(t * 2) * 0.05; top.rotation.x = -0.05; tuft.forEach((g, i) => { g.rotation.x = Math.sin(t * 4 + i) * (0.1 + go * 0.2); }); };
+  } else if (kind === 'fridge') {
+    box(head, dark, 0.5, 0.01, 0.02, 0.004, 0, 0.045, 0.225);
+    box(puff, smooth, 0.03, 0.26, 0.04, 0.014, 0.275, -0.24, 0.235); box(head, smooth, 0.03, 0.13, 0.04, 0.014, 0.25, 0.2, 0.235); // handles
+    for (const [x, y, c] of [[-0.24, 0.45, 0xff5f7a], [0.1, 0.455, 0x4fb2ff], [0.21, 0.44, 0xffc928]]) blob(head, clay(c), x, y, 0.226, 0.026, 0.026, 0.014); // magnets
+    box(puff, accent, 0.5, 0.3, 0.03, 0.012, 0, -0.24, -0.225); for (const y of [-0.32, -0.24, -0.16]) box(puff, smooth, 0.4, 0.02, 0.02, 0.008, 0, y, -0.245);
+  } else if (kind === 'beanbag') {
+    const bag = blob(puff, silver, 0, -0.27, 0, 0.4, 0.215, 0.33); blob(puff, accent, 0, -0.27, -0.325, 0.045, 0.045, 0.02);
+    for (let i = 0; i < 3; i++) { const o = mesh(new THREE.TorusGeometry(1, 0.016, 6, 48), accent, 0, -0.27, 0); o.scale.set(0.4, 0.215, 0.33); const g = pivot(puff, 0, 0, 0); g.add(o); o.rotation.y = 0; o.geometry.rotateY((i + 1) * Math.PI / 4); }
+    return (t, go) => { bag.scale.y = 0.215 + Math.sin(t * (2 + go * 10)) * (0.004 + go * 0.008); };
+  } else if (kind === 'teddy') {
+    both(sd => { blob(head, silver, sd * 0.235, 0.5, -0.01, 0.115, 0.115, 0.065); blob(head, trim, sd * 0.235, 0.5, 0.04, 0.07, 0.07, 0.03); });
+    blob(head, trim, 0, 0.115, 0.2, 0.15, 0.1, 0.07); blob(head, dark, 0, 0.178, 0.262, 0.036, 0.026, 0.02);
+    mouth.position.set(0, 0.085, 0.262); mouth.children[0].scale.x = 0.42; mouth.children[0].material = dark;
+    blob(puff, silver, 0, -0.33, -0.23, 0.08); legs.forEach(l => { for (const x of [-0.06, 0, 0.06]) blob(l, trim, x, -0.3, 0.165, 0.02, 0.02, 0.01); });
+  }
+  return null;
 }
 function makeBeachBallGhost(skin) {
   const { mesh, parts } = heroParts(0.56), { puff, mouth, gem } = parts;
@@ -1861,7 +1998,7 @@ kibo.root.traverse(o => { o.userData.isKibo = true; });
 
 const player = {
   pos: new V3(-4.5, 0, -1.65), vel: new V3(), vy: 0, yaw: 0, grounded: true,
-  sizeK: 1, r: 0.3, h: 0.68, walkPhase: 0, squash: 0, squashV: 0, inflate: 0, blinkT: 2,
+  sizeK: SKINS[hero].size || 1, r: 0.3, h: 0.68, walkPhase: 0, squash: 0, squashV: 0, inflate: 0, blinkT: 2,
 };
 
 // Beach ball
@@ -2036,10 +2173,11 @@ function updatePlayer(dt, t) {
   const ab = kibo.skin.ability || {};
   mods.speed = (powers.has('speed') ? 1.8 : 1) * (ab.speed || 1);
   mods.jump = (powers.has('jump') ? 1.45 : 1) * (ab.jump || 1);
-  mods.size = powers.has('giant') ? 1.6 : powers.has('tiny') ? 0.6 : 1;
+  mods.size = (powers.has('giant') ? 1.6 : powers.has('tiny') ? 0.6 : 1) * (SKINS[hero].size || 1);
   player.sizeK += (mods.size - player.sizeK) * Math.min(1, dt * 6);
   const formH = kibo.skin.form?.h || kibo.skin.h || 0.66; // furniture forms are taller or shorter than the puffer
-  player.r = 0.3 * player.sizeK; player.h = (formH + 0.02) * player.sizeK; HEAD = formH * player.sizeK;
+  player.r = Math.min(0.5, 0.3 * player.sizeK); // even a giant robot still fits through the doors
+  player.h = (formH + 0.02) * player.sizeK; HEAD = formH * player.sizeK;
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
   if (keys.KeyQ) cam.yaw += dt * 1.8;
   if (keys.KeyE) cam.yaw -= dt * 1.8;
@@ -2457,6 +2595,11 @@ const sfx = {
     n.buffer = audio.noise; n.loop = true; bp.type = 'bandpass'; bp.frequency.setValueAtTime(600, t); bp.frequency.exponentialRampToValueAtTime(1800, t + 0.15); bp.Q.value = 2;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
     n.connect(bp).connect(g).connect(audio.master); n.start(t); n.stop(t + 0.22); },
+  rocket() { const c = audio.ctx; if (!c || audio.muted) return; const t = c.currentTime, n = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain();
+    n.buffer = audio.noise; n.loop = true; lp.type = 'lowpass'; lp.frequency.setValueAtTime(350, t); lp.frequency.exponentialRampToValueAtTime(1500, t + 0.12); lp.frequency.exponentialRampToValueAtTime(220, t + 0.55);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.58);
+    n.connect(lp).connect(g).connect(audio.master); n.start(t); n.stop(t + 0.6); blip(90, 190, 0.3, 0.14, 'sawtooth'); },
+  chop(kick) { sfx.whoosh(kick ? 0.2 : 0.14); blip(kick ? 520 : 680, kick ? 980 : 1020, 0.09, 0.12, 'square', 0.02); blip(kick ? 980 : 1020, 560, 0.1, 0.1, 'square', 0.11); },
   drop() { blip(700, 380, 0.1, 0.22, 'triangle'); },
   boo() { blip(260, 430, 0.7, 0.07, 'sine'); blip(430, 230, 0.6, 0.05, 'sine', 0.55); },
   keycard() { blip(1500, 1500, 0.06, 0.12, 'square'); blip(2000, 2000, 0.08, 0.12, 'square', 0.09); blip(320, 180, 0.18, 0.18, 'triangle', 0.22); },
@@ -2530,8 +2673,9 @@ function popBubble(b) {
 function updateBubbles(dt, t) {
   // blow bubbles while moving; more (and bigger) while airborne
   const speed = Math.hypot(player.vel.x, player.vel.z);
-  if (player.justJumped) { spawnBubble(true); bubbleTimer = 0.12; player.justJumped = false; }
-  const active = speed > 0.6 || !player.grounded;
+  const rockets = hero === 'bandana'; // he has boosters instead of bubbles
+  if (player.justJumped) { if (rockets) sfx.rocket(); else spawnBubble(true); bubbleTimer = 0.12; player.justJumped = false; }
+  const active = !rockets && (speed > 0.6 || !player.grounded);
   bubbleTimer -= dt;
   if (active && bubbleTimer <= 0) {
     spawnBubble(!player.grounded);
@@ -2647,7 +2791,7 @@ function addCoins(n) { coinCount += n; saveCoins(); renderCoins(true); }
 // Price of each gem-screen item. 0 = free from the very start.
 const GEM_PRICES = {
   power: { rainbow: 0, strength: 0, tiny: 50, giant: 80, speed: 250, jump: 350, shield: 900, fly: 2500 },
-  weapon: { boomerang: 0, gumball: 1000 },
+  weapon: { karate: 0, boomerang: 0, gumball: 1000 },
   skin: { kiboroni: 0, plant: 0, chair: 60, spiky: 150, teddy: 180, fridge: 220, duck: 280, jelly: 350, beanbag: 400, bunny: 500, froggo: 1200, robo: 1800 },
 };
 // Price of each shop item, per item placed. Teddy Bear and Rubber Duck are free.
@@ -2741,7 +2885,7 @@ function thumbnail(item) {
   const { r, s, cam } = thumbKit;
   const obj = item.make(); s.add(obj); obj.updateMatrixWorld(true);
   const box = new THREE.Box3();
-  obj.traverse(o => { if (o.isMesh && o.visible) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+  obj.traverseVisible(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
   const c = box.getCenter(new V3()), rad = box.getSize(new V3()).length() / 2;
   const dist = rad / Math.sin(THREE.MathUtils.degToRad(15)) * 0.92;
   cam.position.copy(c).add(new V3(0.7, 0.75, 1).normalize().multiplyScalar(dist)); cam.lookAt(c);
@@ -2936,6 +3080,7 @@ const ICONS = {
   strength: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
   fly: '<path d="M2 12c3 0 6-2 8-6 0 4 1 7 2 9M22 12c-3 0-6-2-8-6 0 4-1 7-2 9"/><circle cx="12" cy="17" r="2.5"/>',
   gumball: '<circle cx="12" cy="13" r="7"/><circle cx="9.5" cy="10.5" r="1.4"/><circle cx="14" cy="15" r="1"/><path d="M12 6V3"/>',
+  karate: '<path d="M7 21v-5l-3-4 2-1 2 2V5a1.2 1.2 0 0 1 2.4 0v5V3.500a1.200 1.200 0 0 1 2.400 0V10V4.500a1.200 1.200 0 0 1 2.400 0V11V7a1.200 1.200 0 0 1 2.400 0v8l-2 3v3"/><path d="M20 4l2-1M20.500 8H23"/>',
   boomerang: '<path d="M4 19 11 5l2 1-5 11 11-2 1 2z"/>',
 };
 const POWERS = [
@@ -2949,10 +3094,11 @@ const POWERS = [
   { id: 'fly', name: 'Flying', about: 'Hold jump to stay up in the air' },
 ];
 const WEAPONS = [
+  { id: 'karate', name: 'Karate', about: 'Chop, chop, spinning kick! Only Bandana Robot knows how', hero: 'bandana' },
   { id: 'gumball', name: 'Gumballs', about: 'Shoot rainbow gumballs from your mouth' },
   { id: 'boomerang', name: 'Boomerang', about: 'Spit it out and it flies back to you' },
 ];
-let weapon = null;
+let weapon = hero === 'bandana' ? 'karate' : null;
 const holoEl = document.getElementById('holo'), holoPanel = holoEl.querySelector('.holo-panel');
 const holoTabsEl = document.getElementById('holoTabs'), holoGridEl = document.getElementById('holoGrid');
 const gemBtn = document.getElementById('gemBtn');
@@ -3019,7 +3165,7 @@ function renderHolo() {
     holoGridEl.replaceChildren(...POWERS.map(p => card('power', p.id, powers.has(p.id), svg(p.id),
       p.name, p.about, powers.has(p.id) ? 'ON' : 'OFF', () => togglePower(p.id))));
   } else if (holo.tab === 1) {
-    holoGridEl.replaceChildren(...WEAPONS.map(w => card('weapon', w.id, weapon === w.id, svg(w.id),
+    holoGridEl.replaceChildren(...WEAPONS.filter(w => !w.hero || w.hero === hero).map(w => card('weapon', w.id, weapon === w.id, svg(w.id),
       w.name, w.about, weapon === w.id ? 'EQUIPPED' : 'EQUIP', () => equipWeapon(w.id))));
   } else if (holo.tab === 3) {
     // this level's puzzles: what to do, how hard, what it pays, and whether it's done
@@ -3053,22 +3199,23 @@ function renderHolo() {
       return b;
     }));
   } else {
-    holoGridEl.replaceChildren(...Object.entries(SKINS).filter(([id]) => id === hero || !HEROES.includes(id)).map(([id, sk]) => {
-      if (!charThumbs[id]) charThumbs[id] = thumbnail({ make: () => makeKirboroni(sk).root });
+    holoGridEl.replaceChildren(...Object.entries(SKINS).filter(([id]) => id === hero || !HEROES.includes(id)).map(([id]) => {
+      const sk = lookFor(id), pic = sk.style ? 'robot-' + id : id;
       const cur = kibo.skin === sk;
-      return card('skin', id, cur, `<img alt="" src="${charThumbs[id]}">`, sk.name, sk.about, cur ? 'CURRENT' : 'TRANSFORM', () => setCharacter(id));
+      return card('skin', id, cur, `<img alt="" src="${charThumbs[pic] || NO_PIC}" data-pic="${charThumbs[pic] ? '' : pic}" data-skin="${id}">`, sk.name, sk.about, cur ? 'CURRENT' : 'TRANSFORM', () => setCharacter(id));
     }));
+    for (const img of holoGridEl.querySelectorAll('img[data-pic]:not([data-pic=""])')) { const { pic, skin } = img.dataset, sk = lookFor(skin); lazyThumb(img, () => charThumbs[pic] ||= thumbnail({ make: () => makeKirboroni(sk).root })); }
   }
 }
 
 function renderPowerChips() {
   const chips = POWERS.filter(p => powers.has(p.id)).map(p => p.name);
-  if (weapon) chips.push(`${WEAPONS.find(w => w.id === weapon).name} · X to fire`);
+  if (weapon) chips.push(`${WEAPONS.find(w => w.id === weapon).name} · X to ${weapon === 'karate' ? 'chop' : 'fire'}`);
   if (snacksEaten) chips.push(`Snacks eaten: ${snacksEaten}`);
   document.getElementById('powerChips').replaceChildren(...chips.map(t => {
     const s = document.createElement('span'); s.textContent = t; return s;
   }));
-  document.getElementById('fire').hidden = !weapon;
+  const fb = document.getElementById('fire'); fb.hidden = !weapon; fb.textContent = weapon === 'karate' ? 'CHOP' : 'FIRE';
 }
 function equipWeapon(id) {
   weapon = weapon === id ? null : id;
@@ -3092,7 +3239,7 @@ function togglePower(id) {
 }
 
 function setCharacter(id) {
-  const sk = SKINS[id];
+  const sk = lookFor(id);
   if (kibo.skin === sk) return;
   const old = kibo.root;
   const fresh = makeKirboroni(sk);
@@ -3117,9 +3264,12 @@ function setCharacter(id) {
 // Choosing who you play as. auto: the game picked, because a friend was already that character.
 let heroPicked = false;
 function setHero(id, auto = false) {
-  const was = hero; hero = id;
+  const was = hero, now = kibo.skin.id; hero = id;
   if (!auto) { heroPicked = true; try { localStorage.setItem('kiboroni-hero', id); } catch (_) {} }
-  if (!auto || kibo.skin === SKINS[was]) setCharacter(id);
+  setCharacter(!auto || now === was ? id : now);
+  if (id === 'bandana' && !weapon) weapon = 'karate'; // his own move, always ready
+  if (id !== 'bandana' && weapon === 'karate') weapon = null;
+  renderPowerChips();
   renderHolo(); renderChars();
 }
 const charWin = document.getElementById('charWin'), charBtn = document.getElementById('charBtn'), charList = document.getElementById('charList');
@@ -3906,11 +4056,42 @@ function updateBoomerang(dt) {
   hitEnemiesAt(m.position, 0.28, 2, b.vel, b.hit);
   b.whoosh -= dt; if (b.whoosh <= 0) { b.whoosh = 0.22; sfx.whoosh(0.05); }
 }
+// Karate: chop, chop, spinning kick. Turns to face a monster that's close, and hits whatever is in reach.
+const karate = { next: 0, t: 1, m: 0, hit: null, at: new V3(), r: 0 };
+function karateMove() {
+  const m = held ? 2 : karate.next, z = player.sizeK; karate.next = (karate.next + 1) % 3; // arms full? kick instead
+  let near = null, best = 1.1 + z * 0.6;
+  for (const e of enemies) { const d = Math.hypot(e.pos.x - player.pos.x, e.pos.z - player.pos.z) - e.r; if (e.state !== 'dying' && d < best) { best = d; near = e; } }
+  if (near) player.yaw = Math.atan2(near.pos.x - player.pos.x, near.pos.z - player.pos.z);
+  const f = facing(); player.vel.x += f.x * 2.6; player.vel.z += f.z * 2.6;
+  karate.again = false; player.emote = null; kibo.body.rotation.y = 0; player.karate = { m };
+  Object.assign(karate, { m, t: 0, hit: new Set() }); fireCool = KARATE_S[m] * 0.85;
+  sfx.chop(m === 2); if (room.friend) netSend('e', { k: 'karate', m });
+  if (m === 2 || Math.random() < 0.3) yumLabel(m === 2 ? 'Hiii-YA!' : 'Hai!', null, '#e0327f');
+}
+function updateKarate(dt) {
+  const was = karate.t, len = KARATE_S[karate.m]; karate.t += dt; karate.r = 0;
+  if (!karate.hit || karate.t < len * 0.25 || was > len * 0.75) return; // only while the chop or kick is landing
+  const z = player.sizeK, kick = karate.m === 2, f = facing(), far = kick ? 0.1 : 0.28 * z + 0.15;
+  karate.r = kick ? 0.5 * z + 0.2 : 0.26 * z + 0.16;
+  karate.at.set(player.pos.x + f.x * far, player.pos.y + 0.35 * z, player.pos.z + f.z * far);
+  const before = karate.hit.size;
+  for (const p of props) {
+    if (p.held || karate.hit.has(p)) continue;
+    const o = p.obj.position, cy = o.y - p.base + p.h / 2, dx = o.x - player.pos.x, dz = o.z - player.pos.z, d = Math.hypot(dx, dz) || 1;
+    if (Math.hypot(karate.at.x - o.x, karate.at.z - o.z) < p.r + karate.r && Math.abs(karate.at.y - cy) < p.h / 2 + 0.45 * z) { karate.hit.add(p); knock(p, new V3(dx / d * 8, 2, dz / d * 8), 0.6); }
+  }
+  hitEnemiesAt(karate.at, karate.r, kick ? 3 : 2, f.multiplyScalar(8), karate.hit);
+  if (karate.hit.size > before) { sfx.thud(1); for (let i = 0; i < 7; i++) spark(karate.at, i % 2 ? 0xffe14a : 0xffffff, new V3(rnd(-2, 2), rnd(-0.5, 2), rnd(-2, 2)), 0.3, 0.05); }
+}
 function updateWeapons(dt) {
   fireCool -= dt;
   const fireDown = keys.KeyX || keys.FireBtn;
   if (weapon === 'gumball' && (firePressed || fireDown) && fireCool <= 0 && !holo.open) { fireGumball(); fireCool = 0.13; }
   if (weapon === 'boomerang' && firePressed && !holo.open) throwBoomerang();
+  if (weapon === 'karate' && firePressed && fireCool > 0) karate.again = true; // a tap during one move starts the next
+  if (weapon === 'karate' && (firePressed || fireDown || karate.again) && fireCool <= 0 && !holo.open && player.ko <= 0) karateMove();
+  updateKarate(dt);
   firePressed = false;
   updateGums(dt);
   updateBoomerang(dt);
@@ -4603,6 +4784,7 @@ const LEVELS = [{ name: 'The House', puzzles: [
         if (!hit) for (const q of bubbles) if (q.mesh.position.distanceTo(p) < 0.24 + q.size) { hit = true; break; }
         if (!hit) for (const g of gums) if (!g.show && g.m.position.distanceTo(p) < 0.26 + (g.r || 0.06)) { hit = true; break; }
         if (!hit && boom && boom.m.position.distanceTo(p) < 0.4) hit = true;
+        if (!hit && karate.r && karate.at.distanceTo(p) < 0.24 + karate.r) hit = true;
         if (hit) pz.pop(pz, b);
       }
       if (pz.running) {
@@ -5280,7 +5462,7 @@ const room = { id: null, channel: null, ok: false, friend: null, name: '', colou
 const f1 = v => Math.round(v * 100) / 100;
 const nowS = () => performance.now() / 1000;
 function myState() {
-  const skin = Object.keys(SKINS).find(k => SKINS[k] === kibo.skin) || hero;
+  const skin = kibo.skin.id;
   const floating = !player.grounded && player.inflate > 0.3;
   return [f1(player.pos.x), f1(player.pos.y), f1(player.pos.z), f1(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))), level,
     (player.grounded ? 1 : 0) | (floating ? 2 : 0) | (player.ko > 0 ? 4 : 0) | (powers.has('rainbow') ? 8 : 0) | (held ? 16 : 0) | (level === 1 && ghostPz.lit ? 32 : 0)
@@ -5329,7 +5511,8 @@ function sendState() {
 }
 setInterval(sendState, SEND_MS);
 
-function friendSkin(id) { return id === 'kiboroni' ? { ...SKINS.kiboroni, ...COLOURS[room.colour] } : SKINS[id]; }
+const heroOf = s => HEROES[(s[5] >> 11) & 7] || 'kiboroni';
+function friendSkin(id, who) { return id === 'kiboroni' ? { ...SKINS.kiboroni, ...COLOURS[room.colour] } : lookFor(id, who); }
 function nameSprite(name) {
   const tex = canvasTex(512, 96, (g, w, h) => {
     g.font = "700 56px 'Fredoka', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
@@ -5345,15 +5528,15 @@ function hearState({ payload }) {
   const s = payload.s, t = nowS();
   let f = room.friend;
   if (!f) {
-    f = room.friend = { k: makeKirboroni(friendSkin(s[7])), hero: 'kiboroni', skin: s[7], buf: [], label: nameSprite(room.name), level: s[4],
+    f = room.friend = { k: makeKirboroni(friendSkin(s[7], heroOf(s))), hero: heroOf(s), skin: s[7], buf: [], label: nameSprite(room.name), level: s[4],
       p: { pos: new V3(s[0], s[1], s[2]), vel: new V3(), vy: 0, yaw: s[3], grounded: true, sizeK: s[6], ko: 0, walkPhase: 0, squash: 0, squashV: 0, inflate: 0, blinkT: 2 } };
     scene.add(f.k.root);
     showBanner(`${room.name} is here!`); sfx.fanfare(true);
     room.last = ''; sendWholeWorld(); // tell them where we are, and how our house looks, straight away
     greet();
   }
-  if (f.skin !== s[7]) { f.skin = s[7]; wearSkin(f.k, friendSkin(s[7])); f.p.squashV += 9; }
-  const h = HEROES[(s[5] >> 11) & 7] || 'kiboroni'; if (f.hero !== h) { f.hero = h; renderChars(); }
+  const h = heroOf(s);
+  if (f.skin !== s[7] || f.hero !== h) { f.skin = s[7]; f.hero = h; f.p.karate = null; wearSkin(f.k, friendSkin(s[7], h)); f.p.squashV += 9; renderChars(); }
   if (f.level !== s[4]) { f.level = s[4]; f.buf.length = 0; f.p.pos.set(s[0], s[1], s[2]); }
   // after a pause, start the move from now: otherwise it would drift slowly across the gap
   const lastB = f.buf[f.buf.length - 1];
@@ -5458,7 +5641,7 @@ function enterRoom(w) {
     .on('broadcast', { event: 'colour' }, async ({ payload }) => {
       if (room.channel !== ch || payload?.u !== room.uid) return;
       room.refreshing = false; await refreshRoom();
-      if (room.friend) wearSkin(room.friend.k, friendSkin(room.friend.skin));
+      if (room.friend) wearSkin(room.friend.k, friendSkin(room.friend.skin, room.friend.hero));
     })
     .on('broadcast', { event: 'bye' }, ({ payload }) => { if (room.channel === ch && payload?.u === room.uid) dropFriend(`${room.name} has stopped playing`); })
     .subscribe(status => {
@@ -5854,6 +6037,7 @@ function hearChat(d) {
     if (f.level !== level || !friendArrow.hidden) showBanner(`${room.name}: ${PHRASES[d.i]}`); // can't see them? show it on screen
   }
   if (d.k === 'emote' && Object.hasOwn(EMOTES, d.i)) { f.p.emote = { i: +d.i, t: 0 }; if (f.level === level) sfx.squeak(1.3); }
+  if (d.k === 'karate' && [0, 1, 2].includes(d.m) && f.hero === 'bandana') { f.p.karate = { m: d.m }; f.p.emote = null; f.k.body.rotation.y = 0; if (f.level === level) sfx.chop(d.m === 2); }
   if (d.k === 'code') f.code = Array.isArray(d.c) && d.c.length === 5 && d.c.every(c => [0, 1, 2, 3].includes(c)) ? d.c : null;
 }
 function updateChat(dt) {
@@ -5954,7 +6138,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
+window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
 </script>
 </body>
 </html>

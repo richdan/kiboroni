@@ -29,5 +29,6 @@ Then visit http://localhost:8123.
 | Add furniture / toys | Shop button, then click to place | R rotate, Esc cancel | Shop button, drag, then Place |
 | Remove an added item | Trash button above it | | Trash button above it |
 | Fire weapon (gumballs, boomerang) | Fire button | X (hold for gumballs) | Fire button |
+| Karate (Bandana Robot only) | Chop button | X | Chop button |
 | Play / Game mode (monsters) | Play/Game button | P | Play/Game button |
 | Mute | Speaker button | M | Speaker button |
