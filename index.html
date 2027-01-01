@@ -1998,6 +1998,7 @@ kibo.root.traverse(o => { o.userData.isKibo = true; });
 
 const player = {
   pos: new V3(-4.5, 0, -1.65), vel: new V3(), vy: 0, yaw: 0, grounded: true,
+  bouncy: false, boost: false, peak: 0, // Beach Ball Ghost's bounce
   sizeK: SKINS[hero].size || 1, r: 0.3, h: 0.68, walkPhase: 0, squash: 0, squashV: 0, inflate: 0, blinkT: 2,
 };
 
@@ -2241,9 +2242,10 @@ function updatePlayer(dt, t) {
   const jumpDown = keys.Space || keys.TouchJump || mouse.held;
   if (jumpPressed && player.grounded) {
     player.vy = JUMP * mods.jump; player.grounded = false; player.squashV = -6; player.justJumped = true;
+    player.bouncy = hero === 'beachball'; player.boost = false; player.peak = player.pos.y;
   } else if (jumpPressed && powers.has('fly')) {
     player.vy = Math.max(player.vy, JUMP * 0.6); player.squashV = -4; // flap higher in the air
-  }
+  } else if (jumpPressed && player.bouncy) player.boost = true; // tapped in mid-air: the next bounce is a big one
   jumpPressed = false;
   player.vy -= GRAV * dt;
   // Flying: keep holding jump to stay up at your jump height
@@ -2263,10 +2265,16 @@ function updatePlayer(dt, t) {
   player.pos.y += player.vy * dt;
   if (player.pos.y <= ground) {
     if (!wasGrounded && player.vy < -2) player.squashV += Math.min(12, -player.vy * 1.4);
-    player.pos.y = ground; player.vy = 0; player.grounded = true;
+    // a beach ball bounces: lower each time, or right back up if jump was tapped on the way down
+    const full = JUMP * mods.jump, fell = Math.min(full, Math.sqrt(2 * GRAV * Math.max(0, player.peak - ground)));
+    const up = !player.bouncy || wasGrounded || player.ko > 0 ? 0 : player.boost ? full * 1.12 : fell > 3.4 ? fell * 0.72 : 0;
+    player.pos.y = ground; player.vy = up; player.grounded = !up; player.peak = ground;
+    if (up) { player.squashV += 5 + up * 0.7; sfx.bounce(up / full); if (player.boost) yumLabel('Boing!'); } else player.bouncy = false;
+    player.boost = false;
   } else if (player.pos.y > ground + 0.02) {
     player.grounded = false;
   }
+  player.peak = Math.max(player.peak, player.pos.y);
 
   // click target marker
   const mm = marker.material;
@@ -2572,6 +2580,9 @@ const sfx = {
   transform() { blip(200, 900, 0.3, 0.2, 'triangle'); blip(900, 1800, 0.18, 0.12, 'sine', 0.22); },
   blipUI() { blip(900, 1100, 0.04, 0.1, 'triangle'); },
   heave() { blip(140, 320, 0.25, 0.25, 'triangle'); blip(320, 520, 0.12, 0.15, 'triangle', 0.18); },
+  bounce(k) { blip(150 + 60 * k, 380 + 320 * k, 0.11, 0.08 + 0.12 * k, 'sine'); },
+  sonic() { [0, 0.13, 0.26].forEach((d, i) => { blip(330 + i * 110, 900 + i * 160, 0.16, 0.16 - i * 0.03, 'sine', d); blip(500 + i * 110, 1250 + i * 160, 0.14, 0.07, 'triangle', d + 0.02); }); },
+  freeze() { [1500, 1900, 2400].forEach((f, i) => blip(f, f * 1.15, 0.09, 0.08, 'triangle', i * 0.05)); },
   boing() { blip(180, 620, 0.12, 0.2, 'sine'); blip(620, 300, 0.12, 0.14, 'sine', 0.1); },
   squeak(pitch = 1) { blip(900 * pitch, 1500 * pitch, 0.07, 0.16, 'triangle'); blip(1500 * pitch, 1100 * pitch, 0.06, 0.1, 'triangle', 0.06); },
   enemyPop() { blip(300, 1200, 0.1, 0.22, 'square'); [0, 1, 2].forEach(i => setTimeout(() => sfx.pop(rnd(0.05, 0.12)), 40 + i * 60)); },
@@ -2673,9 +2684,9 @@ function popBubble(b) {
 function updateBubbles(dt, t) {
   // blow bubbles while moving; more (and bigger) while airborne
   const speed = Math.hypot(player.vel.x, player.vel.z);
-  const rockets = hero === 'bandana'; // he has boosters instead of bubbles
-  if (player.justJumped) { if (rockets) sfx.rocket(); else spawnBubble(true); bubbleTimer = 0.12; player.justJumped = false; }
-  const active = !rockets && (speed > 0.6 || !player.grounded);
+  const blows = hero === 'kiboroni'; // only Kirboroni blows bubbles
+  if (player.justJumped) { if (blows) spawnBubble(true); else if (hero === 'bandana') sfx.rocket(); else sfx.boing(); bubbleTimer = 0.12; player.justJumped = false; }
+  const active = blows && (speed > 0.6 || !player.grounded);
   bubbleTimer -= dt;
   if (active && bubbleTimer <= 0) {
     spawnBubble(!player.grounded);
@@ -2790,8 +2801,8 @@ function spendCoins(n) {
 function addCoins(n) { coinCount += n; saveCoins(); renderCoins(true); }
 // Price of each gem-screen item. 0 = free from the very start.
 const GEM_PRICES = {
-  power: { rainbow: 0, strength: 0, tiny: 50, giant: 80, speed: 250, jump: 350, shield: 900, fly: 2500 },
-  weapon: { karate: 0, boomerang: 0, gumball: 1000 },
+  power: { invisible: 0, rainbow: 0, strength: 0, tiny: 50, giant: 80, speed: 250, jump: 350, shield: 900, fly: 2500 },
+  weapon: { karate: 0, sonic: 0, boomerang: 0, gumball: 1000 },
   skin: { kiboroni: 0, plant: 0, chair: 60, spiky: 150, teddy: 180, fridge: 220, duck: 280, jelly: 350, beanbag: 400, bunny: 500, froggo: 1200, robo: 1800 },
 };
 // Price of each shop item, per item placed. Teddy Bear and Rubber Duck are free.
@@ -3075,6 +3086,8 @@ const ICONS = {
   jump: '<path d="M12 3v12M7 8l5-5 5 5M6 21h12M8 17h8"/>',
   giant: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9l-5-5M15 9l5-5M9 15l-5 5M15 15l5 5"/>',
   tiny: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  invisible: '<path stroke-dasharray="2.5 3" d="M5 20V11a7 7 0 0 1 14 0v9l-2.300-2-2.300 2-2.400-2-2.400 2-2.300-2z"/><path d="M9.500 11h.01M14.500 11h.01"/>',
+  sonic: '<circle cx="6" cy="12" r="3"/><path d="M12 8.500a5 5 0 0 1 0 7M15.500 6a8.500 8.500 0 0 1 0 12M19 3.500a12 12 0 0 1 0 17"/>',
   shield: '<circle cx="12" cy="12" r="9"/><path d="M8 9a4.5 4.5 0 0 1 4-2.5"/>',
   rainbow: '<path d="M2 18a10 10 0 0 1 20 0M5.5 18a6.5 6.5 0 0 1 13 0M9 18a3 3 0 0 1 6 0"/>',
   strength: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
@@ -3083,6 +3096,7 @@ const ICONS = {
   karate: '<path d="M7 21v-5l-3-4 2-1 2 2V5a1.2 1.2 0 0 1 2.4 0v5V3.500a1.200 1.200 0 0 1 2.400 0V10V4.500a1.200 1.200 0 0 1 2.400 0V11V7a1.200 1.200 0 0 1 2.400 0v8l-2 3v3"/><path d="M20 4l2-1M20.500 8H23"/>',
   boomerang: '<path d="M4 19 11 5l2 1-5 11 11-2 1 2z"/>',
 };
+const HERO_WEAPON = { bandana: 'karate', beachball: 'sonic' }; // each one's own move, ready as soon as you pick them
 const POWERS = [
   { id: 'speed', name: 'Super Speed', about: 'Zoom around the house' },
   { id: 'jump', name: 'Mega Jump', about: 'Leap onto almost anything' },
@@ -3092,13 +3106,15 @@ const POWERS = [
   { id: 'rainbow', name: 'Rainbow', about: 'Shimmer through every colour' },
   { id: 'strength', name: 'Super Strength', about: 'Lift sofas, bookcases, anything' },
   { id: 'fly', name: 'Flying', about: 'Hold jump to stay up in the air' },
+  { id: 'invisible', name: 'Invisible', about: "Your friend can't see you at all! Only Beach Ball Ghost can do it", hero: 'beachball' },
 ];
 const WEAPONS = [
   { id: 'karate', name: 'Karate', about: 'Chop, chop, spinning kick! Only Bandana Robot knows how', hero: 'bandana' },
+  { id: 'sonic', name: 'Sound Waves', about: 'Freezes monsters for 2 seconds! Only Beach Ball Ghost can do it', hero: 'beachball' },
   { id: 'gumball', name: 'Gumballs', about: 'Shoot rainbow gumballs from your mouth' },
   { id: 'boomerang', name: 'Boomerang', about: 'Spit it out and it flies back to you' },
 ];
-let weapon = hero === 'bandana' ? 'karate' : null;
+let weapon = HERO_WEAPON[hero] || null;
 const holoEl = document.getElementById('holo'), holoPanel = holoEl.querySelector('.holo-panel');
 const holoTabsEl = document.getElementById('holoTabs'), holoGridEl = document.getElementById('holoGrid');
 const gemBtn = document.getElementById('gemBtn');
@@ -3162,7 +3178,7 @@ function renderHolo() {
   };
   const svg = id => `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[id]}</svg>`;
   if (holo.tab === 0) {
-    holoGridEl.replaceChildren(...POWERS.map(p => card('power', p.id, powers.has(p.id), svg(p.id),
+    holoGridEl.replaceChildren(...POWERS.filter(p => !p.hero || p.hero === hero).map(p => card('power', p.id, powers.has(p.id), svg(p.id),
       p.name, p.about, powers.has(p.id) ? 'ON' : 'OFF', () => togglePower(p.id))));
   } else if (holo.tab === 1) {
     holoGridEl.replaceChildren(...WEAPONS.filter(w => !w.hero || w.hero === hero).map(w => card('weapon', w.id, weapon === w.id, svg(w.id),
@@ -3210,12 +3226,12 @@ function renderHolo() {
 
 function renderPowerChips() {
   const chips = POWERS.filter(p => powers.has(p.id)).map(p => p.name);
-  if (weapon) chips.push(`${WEAPONS.find(w => w.id === weapon).name} · X to ${weapon === 'karate' ? 'chop' : 'fire'}`);
+  if (weapon) chips.push(`${WEAPONS.find(w => w.id === weapon).name} · X to ${weapon === 'karate' ? 'chop' : weapon === 'sonic' ? 'sing' : 'fire'}`);
   if (snacksEaten) chips.push(`Snacks eaten: ${snacksEaten}`);
   document.getElementById('powerChips').replaceChildren(...chips.map(t => {
     const s = document.createElement('span'); s.textContent = t; return s;
   }));
-  const fb = document.getElementById('fire'); fb.hidden = !weapon; fb.textContent = weapon === 'karate' ? 'CHOP' : 'FIRE';
+  const fb = document.getElementById('fire'); fb.hidden = !weapon; fb.textContent = weapon === 'karate' ? 'CHOP' : weapon === 'sonic' ? 'SING' : 'FIRE';
 }
 function equipWeapon(id) {
   weapon = weapon === id ? null : id;
@@ -3248,7 +3264,7 @@ function setCharacter(id) {
   old.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); });
   Object.assign(kibo, { rig: null, swell: null, wingZ: 0 }, fresh);
   kibo.root.traverse(o => { o.userData.isKibo = true; });
-  scene.add(kibo.root);
+  scene.add(kibo.root); updateFade(0);
   if (powers.has('rainbow')) kibo.bodyMat.color.set(sk.body);
   player.squashV += 9;
   // poof!
@@ -3267,8 +3283,9 @@ function setHero(id, auto = false) {
   const was = hero, now = kibo.skin.id; hero = id;
   if (!auto) { heroPicked = true; try { localStorage.setItem('kiboroni-hero', id); } catch (_) {} }
   setCharacter(!auto || now === was ? id : now);
-  if (id === 'bandana' && !weapon) weapon = 'karate'; // his own move, always ready
-  if (id !== 'bandana' && weapon === 'karate') weapon = null;
+  if ((WEAPONS.find(w => w.id === weapon)?.hero || id) !== id) weapon = null; // nobody else can use these
+  weapon ||= HERO_WEAPON[id] || null; if (id !== 'beachball') player.bouncy = false;
+  for (const p of POWERS) if (p.hero && p.hero !== id) powers.delete(p.id);
   renderPowerChips();
   renderHolo(); renderChars();
 }
@@ -3374,7 +3391,22 @@ function popShield() {
   }
   sfx.pop(0.13); shieldK = 0;
 }
+// Invisible: you still see a faint version of yourself; your friend's game doesn't draw you at all (see updateFriend)
+const fade = { k: 0, root: null };
+function updateFade(dt) {
+  const want = powers.has('invisible') ? 1 : 0, was = fade.k;
+  fade.k = Math.abs(want - was) < 0.01 ? want : was + (want - was) * Math.min(1, dt * 9);
+  if (fade.k === was && (fade.root === kibo.root || !fade.k)) return;
+  fade.root = kibo.root;
+  kibo.root.traverse(o => {
+    if (!o.isMesh) return;
+    const m = o.material, solid = m.userData.solid ||= { see: m.transparent, op: m.opacity }, see = solid.see || fade.k > 0;
+    if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
+    m.opacity = solid.op * (1 - 0.72 * fade.k); o.castShadow = fade.k < 0.5;
+  });
+}
 function updatePowers(dt, t) {
+  updateFade(dt);
   // bubble shield
   const want = powers.has('shield') ? 1 : 0;
   shieldK += (want - shieldK) * Math.min(1, dt * 8);
@@ -3438,7 +3470,7 @@ function updateEating(dt) {
 const blobTex = canvasTex(64, 64, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(60,20,60,.4)'); g.addColorStop(1, 'rgba(60,20,60,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
 const blobGeoS = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), blobMatS = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }), blobShadows = [];
 function updateBlobShadows() {
-  const list = gfx.tier < 2 || level !== 0 ? [] : [[player.pos, 0.95 * player.sizeK], ...(room.friend?.level === 0 ? [[room.friend.p.pos, 0.95 * room.friend.p.sizeK]] : []),
+  const list = gfx.tier < 2 || level !== 0 ? [] : [...(powers.has('invisible') ? [] : [[player.pos, 0.95 * player.sizeK]]), ...(room.friend?.level === 0 && !room.friend.hidden ? [[room.friend.p.pos, 0.95 * room.friend.p.sizeK]] : []),
     ...enemies.filter(e => e.state !== 'dying').map(e => [e.pos, e.r * 2.6]), ...props.filter(p => p.obj.visible).map(p => [p.obj.position, 0.6])];
   while (blobShadows.length < list.length) { const m = new THREE.Mesh(blobGeoS, blobMatS); m.userData.solid = false; m.raycast = () => {}; scene.add(m); blobShadows.push(m); }
   blobShadows.forEach((m, i) => {
@@ -3792,7 +3824,9 @@ function updateBattle(dt, t) {
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
     e.flash = Math.max(0, e.flash - dt * 4);
-    e.mats.forEach(m => { m.emissive?.setRGB(e.flash, e.flash, e.flash); });
+    const icy = e.frozen > 0 && e.state !== 'dying' ? 1 : 0;
+    e.mats.forEach(m => { m.emissive?.setRGB(e.flash, Math.max(e.flash, icy * 0.16), Math.max(e.flash, icy * 0.35)); });
+    if (e.ice) e.ice.visible = !!icy;
     if (e.state === 'dying') {
       e.k += dt / 0.3;
       e.root.scale.setScalar(e.baseScale * Math.max(0.001, 1 + e.k * 0.4) * (1 - e.k));
@@ -3807,14 +3841,15 @@ function updateBattle(dt, t) {
       if (e.k >= 1) e.state = 'chase';
     }
     if (paused) continue;
-    e.t += dt;
+    if (e.frozen > 0) e.frozen -= dt; else e.t += dt;
     e.hitCool = Math.max(0, e.hitCool - dt);
-    if (!lead) followMonster(e, dt);
+    if (!lead && !icy) followMonster(e, dt);
     const chase = nearestTo(e, targets), dx = chase.x - e.pos.x, dz = chase.z - e.pos.z, dist = Math.hypot(dx, dz) || 1;
     const nx = dx / dist, nz = dz / dist;
     let wx = 0, wz = 0, hop = 0;
     const cheering = !targets.length || !battle.on;
-    if (lead) {
+    if (icy) { e.vel.set(0, 0, 0); hop = e.hopY; }
+    else if (lead) {
     e.retreat = Math.max(0, (e.retreat || 0) - dt);
     if (e.state === 'chase' && !cheering && e.retreat > 0) {
       wx = -nx * e.speed * 0.6; wz = -nz * e.speed * 0.6; // backs off, giggling
@@ -3867,6 +3902,7 @@ function updateBattle(dt, t) {
     else e.yaw = lerpAngle(e.yaw, Math.atan2(nx, nz), Math.min(1, dt * 4));
     } else hop = e.hopY;
     e.root.position.copy(e.pos); e.root.rotation.y = e.yaw;
+    if (icy && e.frozen < 0.5) e.root.position.x += Math.sin(e.frozen * 90) * 0.02; // wobbles just before it breaks free
     if (e.state === 'chase') { const sq = e.kind === 'blob' || e.boss ? Math.max(0, 0.12 - hop) : 0; e.body.scale.set(1 + sq, 1 - sq, 1 + sq); }
     // googly eyes follow Kirboroni and jiggle
     e.pupils.forEach((p, k) => {
@@ -3894,6 +3930,7 @@ function updateBattle(dt, t) {
         hitEnemy(e, e.boss ? 2 : 3, null);
         player.vy = 7.5; player.grounded = false; player.squashV -= 6;
         sfx.boing(); yumLabel('Boing!');
+      } else if (icy) { /* frozen monsters can't hurt you */
       } else if (powers.has('shield')) {
         if (e.hitCool <= 0) { e.vel.x -= ux * 7; e.vel.z -= uz * 7; tag(true); e.hitCool = 0.4; sfx.tick(0.1); }
       } else {
@@ -4056,6 +4093,40 @@ function updateBoomerang(dt) {
   hitEnemiesAt(m.position, 0.28, 2, b.vel, b.hit);
   b.whoosh -= dt; if (b.whoosh <= 0) { b.whoosh = 0.22; sfx.whoosh(0.05); }
 }
+// Sound waves: rings that spread out from Beach Ball Ghost's mouth and freeze every monster they reach
+const FREEZE_S = 2, SONIC_FAR = 5.5, sonics = [], sonicGeo = new THREE.TorusGeometry(1, 0.045, 8, 40), SONIC_COLS = [0xff6678, 0xffce00, 0x4fb2ff];
+const iceGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.12), iceMat = new THREE.MeshStandardMaterial({ color: 0x9fe4ff, emissive: 0x2a8fd0, emissiveIntensity: 0.35, transparent: true, opacity: 0.45, roughness: 0.1, depthWrite: false });
+function sonicWave(at, yaw, z, show = false) {
+  const m = new THREE.Group(); m.position.copy(at); m.rotation.y = yaw;
+  for (const c of SONIC_COLS) { const o = new THREE.Mesh(sonicGeo, new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, toneMapped: false })); o.visible = false; m.add(o); }
+  scene.add(m); sonics.push({ m, z, show, d: 0, f: new V3(Math.sin(yaw), 0, Math.cos(yaw)), hit: new Set() }); sfx.sonic();
+}
+function fireSonic() {
+  let near = null, best = SONIC_FAR;
+  for (const e of enemies) { const d = Math.hypot(e.pos.x - player.pos.x, e.pos.z - player.pos.z) - (e.frozen > 0 ? 0 : 20); if (e.state !== 'dying' && d + (e.frozen > 0 ? 0 : 20) < SONIC_FAR && d < best) { best = d; near = e; } } // one that isn't frozen yet, if there is one
+  if (near) player.yaw = Math.atan2(near.pos.x - player.pos.x, near.pos.z - player.pos.z);
+  const z = player.sizeK, at = new V3(player.pos.x, player.pos.y + 0.34 * z, player.pos.z);
+  player.chomp = 1; player.squashV -= 5; sonicWave(at, player.yaw, z);
+  if (room.friend) netSend('e', { k: 'sonic', p: [f1(at.x), f1(at.y), f1(at.z), f1(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))), f1(z)] });
+}
+function freezeEnemy(e) {
+  e.frozen = FREEZE_S; sfx.freeze();
+  if (!e.ice) { e.ice = new THREE.Mesh(iceGeo, iceMat); const k = e.baseScale; e.ice.scale.set((e.r * 2 + 0.14) / k, (e.h + 0.12) / k, (e.r * 2 + 0.14) / k); e.ice.position.y = e.h / 2 / k; e.ice.renderOrder = 1; e.root.add(e.ice); }
+  yumLabel('Frozen!', e.pos.clone().add(new V3(0, e.h + 0.3, 0)), '#2f9fe0');
+}
+function updateSonics(dt) {
+  for (let i = sonics.length - 1; i >= 0; i--) {
+    const w = sonics[i], p = w.m.position; w.d += dt * 9;
+    w.m.children.forEach((o, j) => { const d = w.d - j * 0.4; o.visible = d > 0 && d < SONIC_FAR; o.position.z = 0.25 * w.z + d; o.scale.setScalar(0.16 * w.z + d * 0.24); o.material.opacity = 0.9 * (1 - d / SONIC_FAR); });
+    if (!w.show) for (const e of enemies) {
+      if (e.state === 'dying' || w.hit.has(e)) continue;
+      const x = e.pos.x - p.x, z = e.pos.z - p.z, along = x * w.f.x + z * w.f.z, side = Math.abs(x * w.f.z - z * w.f.x);
+      if (along < -0.5 || along - e.r > Math.min(w.d + 0.25 * w.z, SONIC_FAR) || side > 0.16 * w.z + Math.max(0, along) * 0.24 + e.r + 0.35) continue;
+      w.hit.add(e); freezeEnemy(e); if (room.friend) netSend('e', { k: 'freeze', i: e.id });
+    }
+    if (w.d > SONIC_FAR + 0.9) { scene.remove(w.m); w.m.children.forEach(o => o.material.dispose()); sonics.splice(i, 1); }
+  }
+}
 // Karate: chop, chop, spinning kick. Turns to face a monster that's close, and hits whatever is in reach.
 const karate = { next: 0, t: 1, m: 0, hit: null, at: new V3(), r: 0 };
 function karateMove() {
@@ -4092,6 +4163,8 @@ function updateWeapons(dt) {
   if (weapon === 'karate' && firePressed && fireCool > 0) karate.again = true; // a tap during one move starts the next
   if (weapon === 'karate' && (firePressed || fireDown || karate.again) && fireCool <= 0 && !holo.open && player.ko <= 0) karateMove();
   updateKarate(dt);
+  if (weapon === 'sonic' && (firePressed || fireDown) && fireCool <= 0 && !holo.open && player.ko <= 0) { fireSonic(); fireCool = 0.9; }
+  updateSonics(dt);
   firePressed = false;
   updateGums(dt);
   updateBoomerang(dt);
@@ -5466,7 +5539,7 @@ function myState() {
   const floating = !player.grounded && player.inflate > 0.3;
   return [f1(player.pos.x), f1(player.pos.y), f1(player.pos.z), f1(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))), level,
     (player.grounded ? 1 : 0) | (floating ? 2 : 0) | (player.ko > 0 ? 4 : 0) | (powers.has('rainbow') ? 8 : 0) | (held ? 16 : 0) | (level === 1 && ghostPz.lit ? 32 : 0)
-      | (battle.lead ? 64 : 0) | (myPause() ? 128 : 0) | (document.hidden ? 256 : 0) | (level === 1 && crystalPz?.lit ? 512 : 0) | (level === 1 && torch.on ? 1024 : 0) | HEROES.indexOf(hero) << 11, f1(player.sizeK), skin,
+      | (battle.lead ? 64 : 0) | (myPause() ? 128 : 0) | (document.hidden ? 256 : 0) | (level === 1 && crystalPz?.lit ? 512 : 0) | (level === 1 && torch.on ? 1024 : 0) | HEROES.indexOf(hero) << 11 | (powers.has('invisible') ? 16384 : 0), f1(player.sizeK), skin,
     ...sharedState(), fightState(), outShots.slice()];
 }
 const crystalPz = LEVELS[1].puzzles.find(z => z.id === 'crystal');
@@ -5574,6 +5647,7 @@ function updateFriend(dt, t) {
   }
   const flags = (k < 1 ? a : c).s[5], grounded = !!(flags & 1), floating = !!(flags & 2);
   if (grounded && !p.grounded) p.squashV += 5;
+  if (p.vy < -1) f.fell = true; else if (p.vy > 1) { if (f.fell && !grounded && !p.grounded) p.squashV += 7; f.fell = false; } // bounced
   p.grounded = grounded; p.ko = flags & 4 ? 1 : 0;
   p.sizeK += (c.s[6] - p.sizeK) * Math.min(1, dt * 8);
   p.inflate += ((floating ? 1 : 0) - p.inflate) * Math.min(1, dt * 8);
@@ -5587,7 +5661,8 @@ function updateFriend(dt, t) {
     if (h.liftT < 1) o.position.lerpVectors(h.from, fv, h.liftT); else o.position.copy(fv);
     if (!h.rolls) o.rotation.set(0, p.yaw + f.hold.yaw, 0);
   }
-  const here = f.level === level;
+  f.hidden = !!(b.at(-1).s[5] & 16384); // invisible: nothing of them is drawn, not even their name
+  const here = f.level === level && !f.hidden;
   f.k.root.visible = f.label.visible = here;
   f.label.position.set(p.pos.x, p.pos.y + Math.max(0.95, (f.k.skin.h || 0) + 0.28) * p.sizeK, p.pos.z);
   if (f.torch && !f.beam) { f.beam = torchBeam.clone(); f.lamp = handTorch.clone(); scene.add(f.beam, f.lamp); }
@@ -5986,6 +6061,8 @@ function hearFightEvent(d) {
     const k = d.s ? 7 : 3; e.vel.x -= d.x * k; e.vel.z -= d.z * k;
     if (!d.s) enemies.forEach(o => { if (!o.boss && Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < 3) o.retreat = 1.6; });
   }
+  if (d.k === 'freeze' && e && e.state !== 'dying' && room.friend?.level === level) freezeEnemy(e);
+  if (d.k === 'sonic' && room.friend?.level === level && nums(d.p, 5, 400)) { sonicWave(new V3(d.p[0], d.p[1], d.p[2]), d.p[3], clamp(d.p[4], 0.2, 3), true); room.friend.p.chomp = 1; }
   if (d.k === 'wave' && room.friend?.level === level && nums([d.x, d.z], 2, 100)) shockwave({ x: d.x, z: d.z }, true);
   if (d.k === 'won' && room.friend?.level === level) { battle.bossWins++; showBanner('You beat King Grumblob together!'); sfx.fanfare(true); }
   if (d.k === 'snack' && nums(d.p, 3, 400) && goodId(d.i) && !nets.has(d.i)) makeSnack(d.f, new V3(...d.p), d.i);
@@ -6034,7 +6111,7 @@ function hearChat(d) {
   const f = room.friend; if (!f) return;
   if (d.k === 'say' && Object.hasOwn(PHRASES, d.i)) {
     hush(f.say); f.say = speech(PHRASES[d.i]); sfx.squeak(1.1);
-    if (f.level !== level || !friendArrow.hidden) showBanner(`${room.name}: ${PHRASES[d.i]}`); // can't see them? show it on screen
+    if (f.level !== level || f.hidden || !friendArrow.hidden) showBanner(`${room.name}: ${PHRASES[d.i]}`); // can't see them? show it on screen
   }
   if (d.k === 'emote' && Object.hasOwn(EMOTES, d.i)) { f.p.emote = { i: +d.i, t: 0 }; if (f.level === level) sfx.squeak(1.3); }
   if (d.k === 'karate' && [0, 1, 2].includes(d.m) && f.hero === 'bandana') { f.p.karate = { m: d.m }; f.p.emote = null; f.k.body.rotation.y = 0; if (f.level === level) sfx.chop(d.m === 2); }
@@ -6043,7 +6120,7 @@ function hearChat(d) {
 function updateChat(dt) {
   const f = room.friend;
   if (chat.mine) { chat.mine.t += dt; chat.mine.s.position.set(player.pos.x, player.pos.y + HEAD + 0.5, player.pos.z); if (chat.mine.t > 3.2) chat.mine = hush(chat.mine); }
-  if (f?.say) { f.say.t += dt; f.say.s.visible = f.level === level; f.say.s.position.set(f.p.pos.x, f.p.pos.y + 0.95 * f.p.sizeK + 0.42, f.p.pos.z); if (f.say.t > 3.6) f.say = hush(f.say); }
+  if (f?.say) { f.say.t += dt; f.say.s.visible = f.level === level && !f.hidden; f.say.s.position.set(f.p.pos.x, f.p.pos.y + 0.95 * f.p.sizeK + 0.42, f.p.pos.z); if (f.say.t > 3.6) f.say = hush(f.say); }
 }
 // a little act, added on top of the usual pose
 function emotePose(k, p, dt) {
@@ -6138,7 +6215,8 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
+renderPowerChips(); // the weapon button is there from the start
+window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, fireSonic, freezeEnemy, sonics, fade, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
 </script>
 </body>
 </html>

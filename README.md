@@ -30,5 +30,7 @@ Then visit http://localhost:8123.
 | Remove an added item | Trash button above it | | Trash button above it |
 | Fire weapon (gumballs, boomerang) | Fire button | X (hold for gumballs) | Fire button |
 | Karate (Bandana Robot only) | Chop button | X | Chop button |
+| Sound waves (Beach Ball Ghost only) | Sing button | X | Sing button |
+| Bounce (Beach Ball Ghost only) | Right-click again in the air | Space again in the air | Tap jump again in the air |
 | Play / Game mode (monsters) | Play/Game button | P | Play/Game button |
 | Mute | Speaker button | M | Speaker button |
