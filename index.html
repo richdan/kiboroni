@@ -39,15 +39,17 @@
   #puzzleTimer { margin-top: 6px; width: fit-content; padding: 4px 12px; border-radius: 999px; background: rgba(255,90,138,.92); color: #fff; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: none; border: 2px solid #fff; }
   /* account button and window */
   #acctBtn { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; margin: 6px 6px 0 0; padding: 5px 14px 5px 10px; border: 3px solid #fff; border-radius: 999px; background: #ffc4de; color: #7a2350; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
-  #acctBtn[hidden], #friendChip[hidden], #friendArrow[hidden], #chatBtn[hidden], #chatWin[hidden] { display: none; }
-  #chatBtn { pointer-events: auto; vertical-align: bottom; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; background: #d9c8ff; color: #4a2a8a; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
+  #acctBtn[hidden], #friendChip[hidden], #friendArrow[hidden], #chatBtn[hidden], #chatWin[hidden], #togetherBtn[hidden] { display: none; }
+  #togetherBtn { background: #8ff0b8; color: #0f5a38; }
+  #chatBtn, #togetherBtn { pointer-events: auto; vertical-align: bottom; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
+  #chatBtn { background: #d9c8ff; color: #4a2a8a; }
   #chatWin { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(84px + env(safe-area-inset-top, 0px)); box-sizing: border-box; width: min(300px, calc(100% - 32px)); max-height: calc(100% - 100px); overflow: auto; padding: 12px 14px 14px; border-radius: 20px; background: rgba(255,255,255,.95); box-shadow: 0 8px 28px rgba(90,30,70,.28); }
   #chatWin h3 { margin: 8px 0 6px; font-size: 15px; color: #7a2350; } #chatWin h3:first-of-type { margin-top: 0; }
   #chatWin div { display: flex; flex-wrap: wrap; gap: 6px; }
   #chatWin div button { min-height: 38px; padding: 4px 11px; border: 2px solid #f0b3cf; border-radius: 999px; background: #fff0f7; color: #7a2350; font: 700 15px 'Fredoka', sans-serif; cursor: pointer; }
   #chatWin div button:active { transform: scale(.95); }
   #chatClose { position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #ffe0ee; color: #7a2350; font-size: 16px; cursor: pointer; }
-  #chatBtn:focus-visible, #chatWin button:focus-visible { outline: 3px solid #4a2a8a; outline-offset: 2px; }
+  #chatBtn:focus-visible, #togetherBtn:focus-visible, #chatWin button:focus-visible { outline: 3px solid #4a2a8a; outline-offset: 2px; }
   @media (pointer: coarse) { #chatWin { max-height: calc(100% - 340px); } }
   #friendChip { display: inline-block; vertical-align: bottom; width: max-content; white-space: nowrap; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; background: #fff; color: #7a2350; text-shadow: none; font: 700 16px 'Fredoka', sans-serif; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
   #friendChip::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; background: var(--dot); }
@@ -130,6 +132,10 @@
   #coinBar.bump { animation: coinBump .35s ease-out; }
   @keyframes coinBump { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
   #helpHide { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; border: none; background: #ffe1ef; color: #c2407e; font: 700 12px 'Fredoka', sans-serif; cursor: pointer; pointer-events: auto; }
+  #gfxBtn { display: block; margin-top: 6px; min-height: 36px; padding: 4px 14px; border: 2px solid #f0b3cf; border-radius: 999px; background: #fff0f7; color: #7a2350; font: 700 14px 'Fredoka', sans-serif; cursor: pointer; pointer-events: auto; }
+  #gfxBtn:focus-visible { outline: 3px solid #4cb7ff; outline-offset: 2px; }
+  .light-gfx #shop, .light-gfx .holo-panel { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .light-gfx .holo-panel { background: rgba(30,90,190,.88); }
   #helpShow { margin-top: 6px; width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; background: #ff86bf; color: #fff; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; pointer-events: auto; box-shadow: 0 3px 10px rgba(120,40,90,.2); }
   #modeBtn { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(204px + env(safe-area-inset-right, 0px)); width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; background: #5fcf7a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; box-shadow: 0 4px 14px rgba(40,120,70,.3); transition: transform .15s, background .2s; padding: 0; }
   #modeBtn[data-mode="game"] { background: #ff5a7a; box-shadow: 0 4px 14px rgba(160,40,70,.35); }
@@ -265,6 +271,7 @@
     <button id="torchBtn" hidden aria-pressed="false" title="Torch (T)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 6H9zM9 9h6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M12 13v2"/></svg><span>Torch off</span></button>
   </div>
   <button id="acctBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><span id="acctName">Sign in</span></button>
+  <button id="togetherBtn" type="button" hidden>Play together</button>
   <div id="friendChip" role="status" hidden></div>
   <button id="chatBtn" type="button" hidden aria-expanded="false" aria-controls="chatWin" title="Emotes and phrases (C)">Chat</button>
   <div id="puzzleTimer" hidden></div>
@@ -273,6 +280,7 @@
     <button id="helpHide" aria-label="Hide tips" title="Hide tips">✕</button>
     <span class="desk"><b>Click / hold left mouse</b> to walk there (hops onto furniture) · <b>Right-click</b> jump<br><b>Right-drag</b> orbit camera · <b>Scroll</b> zoom · <b>Hold left</b> while falling to float<br><b>Click an object</b> to pick it up · <b>Click Kirboroni</b> to put it down (toss it while running)<br><b>WASD / Space</b> also work · <b>F</b> grab / drop · <b>X</b> fire weapon · <b>M</b> mute · <b>Shop</b> button to add things · <b>G</b> gem powers · <b>P</b> Play / Game mode · <b>T</b> torch (in the basement)</span>
     <span class="touch"><b>Tap</b> the floor to walk · <b>Tap</b> an object to pick it up · <b>Tap Kirboroni</b> to put it down<br><b>Drag</b> to turn camera · <b>Pinch</b> to zoom · or use the <b>stick</b>, <b>Jump</b> &amp; <b>Grab</b> buttons · <b>Shop</b> to add things · <b>Gem</b> for powers · <b>Play/Game</b> button for monsters</span>
+    <button id="gfxBtn" type="button"></button>
   </div>
 </div>
 <div id="joy"><div id="knob"></div></div>
@@ -331,16 +339,16 @@
       <p id="acctState" role="status"></p>
       <button id="acctResume" class="acct-main" hidden>Carry on here</button>
       <div id="tog" hidden>
-        <h3>Your colour</h3>
-        <div id="togColours" role="group" aria-label="Your colour"></div>
-        <h3>Play together</h3>
+        <h3 id="togHead">Play together</h3>
         <p id="togNote"></p>
-        <div id="togCode" hidden><p>Tell your friend this game code:</p><strong id="togCodeText"></strong></div>
+        <div id="togCode" hidden><p>Tell your friend to press Play together and type in this game code:</p><strong id="togCodeText"></strong></div>
         <div id="togList"></div>
         <button id="togStart" type="button" class="acct-main">Start a new game</button>
         <form id="togJoin"><label>Friend's game code<input id="togJoinCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10"></label><button id="togJoinGo" class="acct-plain">Join</button></form>
         <button id="togLeave" type="button" class="acct-plain" hidden>Stop playing together</button>
         <p id="togMsg" role="alert"></p>
+        <h3>Your colour</h3>
+        <div id="togColours" role="group" aria-label="Your colour"></div>
       </div>
       <a id="acctParent" class="acct-main" href="players.html" hidden>Manage players</a>
       <button id="acctOut" class="acct-plain">Sign out</button>
@@ -476,6 +484,39 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
 sun.shadow.radius = 4;
 scene.add(sun);
+
+// Graphics levels. 0 = full, 1 = shadows refreshed less often, 2 = simple round shadows and no lamp glow,
+// 3 = also a softer picture. In Automatic the game steps down by itself when a device can't keep up.
+const gfx = { mode: 'auto', tier: 0, gaps: [], from: 0, slow: 0, n: 0 };
+try {
+  const g = JSON.parse(localStorage.getItem('kiboroni-graphics')) || {};
+  if (['auto', 'full', 'fast'].includes(g.mode)) gfx.mode = g.mode;
+  const touch = matchMedia('(pointer: coarse)').matches ? 1 : 0;
+  gfx.tier = gfx.mode === 'full' ? 0 : gfx.mode === 'fast' ? 2 : touch;
+  if (gfx.mode !== 'full' && [1, 2, 3].includes(g.tier) && Date.now() - g.at < 7 * 864e5) gfx.tier = Math.max(gfx.tier, g.tier); // what this device settled on lately
+} catch (_) {}
+function applyGfx() {
+  const t = gfx.tier, size = t ? 1024 : 2048;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1, 0.75][t]));
+  sun.castShadow = t < 2; renderer.shadowMap.autoUpdate = t === 0; renderer.shadowMap.needsUpdate = true;
+  if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+  document.documentElement.classList.toggle('light-gfx', t > 0);
+  gfx.gaps.length = 0; gfx.slow = 0; gfx.from = performance.now() + 2500; // let it settle before judging again
+}
+function saveGfx() { try { localStorage.setItem('kiboroni-graphics', JSON.stringify({ mode: gfx.mode, tier: gfx.tier, at: Date.now() })); } catch (_) {} }
+function setTier(t) { gfx.tier = t; applyGfx(); saveGfx(); lights.forEach(l => { l.visible = level === 0 && t < 2; }); }
+function watchSpeed(now) { // called every frame with the time it started
+  const gap = now - gfx.last; gfx.last = now;
+  if (gfx.tier === 1 && ++gfx.n % 3 === 0) renderer.shadowMap.needsUpdate = true;
+  if (gfx.mode === 'full' || gfx.tier > 2 || document.hidden || now < gfx.from || !(gap < 2000)) return;
+  gfx.gaps.push(gap); gfx.sum = (gfx.sum || 0) + gap;
+  if (gfx.sum < 2000) return;
+  const mid = gfx.gaps.sort((a, b) => a - b)[gfx.gaps.length >> 1]; gfx.gaps.length = 0; gfx.sum = 0;
+  // under about 26 frames a second always steps down; 26-40 only trims the shadows (some tablets are held at 30 to save battery)
+  gfx.slow = mid > 38 || (mid > 25 && gfx.tier < 1) ? gfx.slow + 1 : 0;
+  if (gfx.slow >= 2) setTier(gfx.tier + 1);
+}
+applyGfx();
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -852,7 +893,7 @@ function floorLamp() {
   g.add(CYL(0.025, 0.025, 1.5, C(0xd0a070), 0, 0.78, 0, NS, 10));
   const shade = M(new THREE.CylinderGeometry(0.22, 0.36, 0.42, 28, 1, true), C(0xfff2c2, { emissive: 0xffd27a, emissiveIntensity: 0.6, side: THREE.DoubleSide }), NS);
   shade.position.y = 1.62; g.add(shade);
-  const l = new THREE.PointLight(0xffc98a, 5, 7, 2); l.position.y = 1.5; g.add(l); lights.push(l);
+  const l = new THREE.PointLight(0xffc98a, 5, 7, 2); l.position.y = 1.5; l.visible = gfx.tier < 2; g.add(l); lights.push(l);
   g.add(COL(0.45, 1.8, 0.45, 0, 0.9, 0));
   return g;
 }
@@ -861,7 +902,7 @@ function tableLamp(color = 0xffb3d1) {
   g.add(SPH(C(color), .12, .14, .12, 0, .14, 0, NS));
   const shade = M(new THREE.CylinderGeometry(0.12, 0.2, 0.22, 24, 1, true), C(0xfff6dc, { emissive: 0xffd27a, emissiveIntensity: 0.6, side: THREE.DoubleSide }), NS);
   shade.position.y = 0.38; g.add(shade);
-  const l = new THREE.PointLight(0xffc98a, 2.5, 5, 2); l.position.y = 0.4; g.add(l); lights.push(l);
+  const l = new THREE.PointLight(0xffc98a, 2.5, 5, 2); l.position.y = 0.4; l.visible = gfx.tier < 2; g.add(l); lights.push(l);
   return g;
 }
 function plant(scale = 1) {
@@ -2485,6 +2526,12 @@ const KIND_LABEL = { solid: 'Furniture', prop: 'Can carry', flat: 'Floor', food:
 
 // item thumbnails, rendered once with a small offscreen renderer
 let thumbKit = null;
+const thumbQueue = [], NO_PIC = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function lazyThumb(img, make) { // draws one picture per frame, so opening the shop doesn't freeze slower devices
+  if (thumbQueue.push([img, make]) > 1) return;
+  const next = () => { const [im, mk] = thumbQueue[0]; if (im.isConnected) im.src = mk(); thumbQueue.shift(); if (thumbQueue.length) requestAnimationFrame(next); };
+  requestAnimationFrame(next);
+}
 function thumbnail(item) {
   if (!thumbKit) {
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -2518,9 +2565,8 @@ function renderShop() {
     return b;
   }));
   shopGridEl.replaceChildren(...SHOP[shopTab].items.map(item => {
-    if (!item.thumb) item.thumb = thumbnail(item);
     const b = document.createElement('button');
-    const img = document.createElement('img'); img.src = item.thumb; img.alt = '';
+    const img = document.createElement('img'); img.alt = ''; if (item.thumb) img.src = item.thumb; else { img.src = NO_PIC; lazyThumb(img, () => (item.thumb ||= thumbnail(item))); }
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = item.name;
     const kd = document.createElement('span'); kd.className = 'kd'; kd.textContent = KIND_LABEL[item.kind];
     const price = SHOP_PRICES[item.name] ?? 0, short = price - coinCount;
@@ -3005,6 +3051,20 @@ function updateEating(dt) {
     }
   }
 }
+// simple round shadows, used when the real ones are switched off for speed
+const blobTex = canvasTex(64, 64, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(60,20,60,.4)'); g.addColorStop(1, 'rgba(60,20,60,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
+const blobGeoS = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), blobMatS = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }), blobShadows = [];
+function updateBlobShadows() {
+  const list = gfx.tier < 2 || level !== 0 ? [] : [[player.pos, 0.95 * player.sizeK], ...(room.friend?.level === 0 ? [[room.friend.p.pos, 0.95 * room.friend.p.sizeK]] : []),
+    ...enemies.filter(e => e.state !== 'dying').map(e => [e.pos, e.r * 2.6]), ...props.filter(p => p.obj.visible).map(p => [p.obj.position, 0.6])];
+  while (blobShadows.length < list.length) { const m = new THREE.Mesh(blobGeoS, blobMatS); m.userData.solid = false; m.raycast = () => {}; scene.add(m); blobShadows.push(m); }
+  blobShadows.forEach((m, i) => {
+    m.visible = i < list.length; if (!m.visible) return;
+    const [p, size] = list[i]; let y = 0;
+    for (const c of colliders) if (c.top > y && c.top < p.y + 0.12 && p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ) y = c.top;
+    m.position.set(p.x, y + 0.035, p.z); m.scale.setScalar(size * clamp(1 - (p.y - y) * 0.15, 0.4, 1));
+  });
+}
 function yumLabel(text, at = null, color = null) {
   const el = document.createElement('div');
   el.className = 'yum'; el.textContent = text;
@@ -3260,6 +3320,13 @@ addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && shopEl.
 
 // collapsible tips box (starts collapsed on touch screens)
 {
+  const gb = document.getElementById('gfxBtn'), label = () => { gb.textContent = 'Graphics: ' + { auto: 'automatic', full: 'best looking', fast: 'fastest' }[gfx.mode]; };
+  gb.addEventListener('pointerdown', e => e.stopPropagation());
+  gb.addEventListener('click', () => {
+    gfx.mode = { auto: 'full', full: 'fast', fast: 'auto' }[gfx.mode];
+    setTier(gfx.mode === 'full' ? 0 : gfx.mode === 'fast' ? 2 : matchMedia('(pointer: coarse)').matches ? 1 : 0); label(); gb.blur();
+  });
+  label();
   const help = document.getElementById('help'), show = document.getElementById('helpShow');
   let hidden = matchMedia('(pointer: coarse)').matches;
   try { const v = localStorage.getItem('kiboroni-tips'); if (v) hidden = v === 'hidden'; } catch (_) {}
@@ -4586,7 +4653,7 @@ function applyLevelEnv() {
   hemi.intensity = b ? (lit ? 0.85 : 0.2) : 1.5;
   hemi.color.set(b ? 0x9a90c8 : 0xd8eeff); hemi.groundColor.set(b ? 0x2c2434 : 0xffd2b0);
   sun.visible = !b;
-  lights.forEach(l => { l.visible = !b; });
+  lights.forEach(l => { l.visible = !b && gfx.tier < 2; });
   basement.lights.forEach(l => { l.visible = b; });
   torchLight.visible = torchGlow.visible = b;
   basement.bulbLight.intensity = lit ? 10 : 0;
@@ -4788,6 +4855,8 @@ function frame() {
   updateFriend(dt, t);
   updateChat(dt);
   clouds.forEach((c, i) => { c.position.x += dt * 0.3; if (c.position.x > 55) c.position.x = -55; c.position.y += Math.sin(t * 0.3 + i) * 0.002; });
+  updateBlobShadows();
+  watchSpeed(performance.now());
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -5125,7 +5194,8 @@ function updateFriend(dt, t) {
 const friendChip = document.getElementById('friendChip');
 function renderFriendChip() {
   friendChip.hidden = !room.id; if (!room.id) return;
-  const f = room.friend, text = f ? `${room.name}: ${f.level === 1 ? 'basement' : 'house'}` : room.ok ? `Waiting for ${room.name || 'a friend'}` : 'Connecting…';
+  const code = room.worlds.find(w => w.world_id === room.id)?.join_code;
+  const f = room.friend, text = f ? `${room.name}: ${f.level === 1 ? 'basement' : 'house'}` : code ? `Game code: ${code}` : room.ok ? `Waiting for ${room.name || 'a friend'}` : 'Connecting…';
   if (friendChip.textContent !== text) friendChip.textContent = text;
   friendChip.style.setProperty('--dot', f ? '#' + COLOURS[room.colour].body.toString(16).padStart(6, '0') : '#c9b3bf');
   if (friendArrow.lastElementChild.textContent !== room.name) friendArrow.lastElementChild.textContent = room.name;
@@ -5171,12 +5241,18 @@ function sayBye() { if (room.ok) room.channel.send({ type: 'broadcast', event: '
 addEventListener('pagehide', sayBye);
 
 const tog = Object.fromEntries(['', 'Colours', 'List', 'Code', 'CodeText', 'Start', 'Join', 'JoinCode', 'JoinGo', 'Msg', 'Leave', 'Note'].map(k => [k || 'Box', document.getElementById('tog' + k)]));
+const togetherBtn = document.getElementById('togetherBtn');
+togetherBtn.addEventListener('pointerdown', e => e.stopPropagation());
+togetherBtn.addEventListener('click', () => { openAcct(); document.getElementById('togHead').scrollIntoView({ block: 'start' }); });
 function renderTogether() {
-  tog.Box.hidden = !cloud.user;
+  tog.Box.hidden = !cloud.user; togetherBtn.hidden = !cloud.user || !!WORLD;
   if (!cloud.user) return;
   const w = room.worlds.find(x => x.world_id === room.id);
-  tog.Leave.hidden = !WORLD; tog.Start.hidden = tog.Join.hidden = tog.List.hidden = !!WORLD;
-  tog.Note.textContent = WORLD ? `You're in the house you share${w?.friend ? ` with ${w.friend}` : ''}. Your coins and powers are still your own.` : 'A shared house has its own furniture and puzzles. Your coins and powers come with you.';
+  tog.Leave.hidden = !WORLD; tog.Start.hidden = !!WORLD;
+  tog.Join.hidden = tog.List.hidden = !!WORLD && !w?.join_code; // still waiting alone? you can join your friend's game instead
+  tog.Note.textContent = w?.join_code ? 'Your game is ready and waiting for a friend.'
+    : WORLD ? `You're in the house you share${w?.friend ? ` with ${w.friend}` : ''}. Your coins and powers are still your own.`
+    : 'One of you starts a new game. The other types in its game code and presses Join. Your coins and powers come with you.';
   tog.Code.hidden = !(w && w.join_code); if (w?.join_code) tog.CodeText.textContent = w.join_code;
   tog.List.replaceChildren(...room.worlds.filter(x => x.friend).map(x => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'acct-main'; b.textContent = `Play with ${x.friend}`;
@@ -5632,7 +5708,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
+window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
 </script>
 </body>
 </html>
