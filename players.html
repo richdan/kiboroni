@@ -24,6 +24,7 @@
   li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 0; border-top: 1px solid #f6d3e2; }
   li div { flex: 1 1 200px; } li strong { overflow-wrap: anywhere; } li small { display: block; color: #8a5a72; }
   #card { background: #fff6cf; } #card code { display: block; margin: 8px 0; font: 700 24px ui-monospace, monospace; overflow-wrap: anywhere; }
+  li label { flex: 1 1 100%; display: flex; gap: 8px; align-items: center; font-weight: 500; } li input { width: 20px; height: 20px; margin: 0; accent-color: #d92c78; }
   #msg { color: #b3164f; font-weight: 700; } #msg:empty { display: none; }
 </style>
 </head>
@@ -33,8 +34,8 @@
   <p><a href="./">Back to the game</a></p>
   <p id="msg" role="alert"></p>
   <section id="signin" hidden>
-    <h2>Parent sign-in</h2>
-    <p>Sign in here first with the parent name and code. You can add players after that.</p>
+    <h2>Sign in</h2>
+    <p>Sign in here first with your own name and code. You can add players after that. This only works for a parent, or a player a parent has chosen.</p>
     <form id="inForm">
       <label>Name<input id="inName" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label>Secret code<input id="inCode" type="password" autocomplete="current-password"></label>
@@ -55,49 +56,62 @@
         <button>Add player</button>
       </form>
     </section>
-    <section><h2>Players</h2><ul id="list"></ul></section>
+    <section><h2 id="listTitle">Players</h2><p id="listNote"></p><ul id="list"></ul></section>
+    <p><button id="out" class="plain">Sign out</button></p>
   </div>
 </main>
 <script src="vendor/supabase-js-2.120.0.js"></script>
 <script>
-const db = supabase.createClient('https://fbhbepkbhllwwwadujit.supabase.co', 'sb_publishable_IQzKCgZDMUvZBg4cizskWg_lsbdSFbl', { auth: { storageKey: 'kiboroni-parent-session', detectSessionInUrl: false } });
+// opened from the game (#me): use whoever is signed in there. Opened on its own: a separate sign-in.
+const fromGame = location.hash === '#me';
+const db = supabase.createClient('https://fbhbepkbhllwwwadujit.supabase.co', 'sb_publishable_IQzKCgZDMUvZBg4cizskWg_lsbdSFbl', { auth: { storageKey: fromGame ? 'kiboroni-session' : 'kiboroni-parent-session', detectSessionInUrl: false } });
 const $ = id => document.getElementById(id), say = t => { $('msg').textContent = t || ''; };
 async function call(body) {
   const { data, error } = await db.functions.invoke('players', { body });
   if (!error) return data;
   let m = "Can't connect right now. Please try again.", status = 0;
   try { status = error.context.status; m = (await error.context.json()).error || m; } catch (_) {}
-  if (status === 401 || status === 403) { await db.auth.signOut({ scope: 'local' }); show(false); }
+  if ((status === 401 || status === 403) && !fromGame) { await db.auth.signOut({ scope: 'local' }); show(false); } // never sign the game itself out
   throw new Error(m);
 }
-function show(inside) { $('signin').hidden = inside; $('manage').hidden = !inside; }
+function show(inside) { $('signin').hidden = inside; $('manage').hidden = !inside; $('out').hidden = fromGame; if (!inside) $('card').hidden = true; }
 function showCode(r) { $('cardTitle').textContent = `${r.username}'s secret code`; $('cardCode').textContent = r.code; $('copy').textContent = 'Copy code'; $('card').hidden = false; $('card').scrollIntoView({ block: 'center' }); }
 async function run(btn, fn) { say(); btn.disabled = true; try { await fn(); } catch (e) { say(e.message); } finally { btn.disabled = false; } }
 async function refresh() {
-  const { players } = await call({ action: 'list' });
+  const { players, parent } = await call({ action: 'list' });
   show(true);
+  const names = new Map(players.map(p => [p.id, p.username]));
+  $('listTitle').textContent = parent ? 'Players' : 'Friends you added';
+  $('listNote').textContent = parent ? 'Shared games can only be started by the players you tick.' : players.length ? 'If a friend forgets their code, give them a new one here.' : 'Nobody yet. Add a friend above, then give them their name and code.';
   $('list').replaceChildren(...players.map(p => {
     const li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('strong'), s = document.createElement('small'), b = document.createElement('button');
     const save = Array.isArray(p.solo_saves) ? p.solo_saves[0] : p.solo_saves;
     n.textContent = p.username + (p.is_parent ? ' (parent)' : '');
-    s.textContent = save ? 'Last saved ' + new Date(save.updated_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'No saved progress yet';
+    s.textContent = (parent && names.has(p.added_by) && !players.find(q => q.id === p.added_by).is_parent ? `Added by ${names.get(p.added_by)}. ` : '') + (save ? 'Last saved ' + new Date(save.updated_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'No saved progress yet');
     b.className = 'plain'; b.textContent = 'New code';
     let sure = false;
     b.onclick = () => {
       if (!sure) { sure = true; b.textContent = 'Replace the old code?'; setTimeout(() => { sure = false; b.textContent = 'New code'; }, 5000); return; }
       run(b, async () => showCode(await call({ action: 'newCode', id: p.id })));
     };
-    d.append(n, s); li.append(d, b); return li;
+    d.append(n, s); li.append(d, b);
+    if (parent && !p.is_parent) {
+      const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = p.is_host;
+      c.onchange = () => run(c, async () => { try { await call({ action: 'setHost', id: p.id, on: c.checked }); } catch (e) { c.checked = !c.checked; throw e; } });
+      l.append(c, 'Can start shared games and add players'); li.append(l);
+    }
+    return li;
   }));
 }
 $('inForm').onsubmit = e => { e.preventDefault(); run(e.submitter || $('inForm').querySelector('button'), async () => {
   const { error } = await db.auth.signInWithPassword({ email: $('inName').value.trim().toLowerCase() + '@players.kirboroni.example', password: $('inCode').value.trim() });
-  if (error) throw new Error(error.status === 429 ? 'Too many tries. Wait a few minutes, then try again.' : error.status === 400 ? "That isn't the parent name and code. New players can't be made here: sign in as the parent first." : "Can't connect right now. Please try again.");
+  if (error) throw new Error(error.status === 429 ? 'Too many tries. Wait a few minutes, then try again.' : error.status === 400 ? "We can't find that name and code. To add a new player, sign in as yourself first." : "Can't connect right now. Please try again.");
   $('inCode').value = ''; await refresh();
 }); };
 $('addForm').onsubmit = e => { e.preventDefault(); run($('addForm').querySelector('button'), async () => { showCode(await call({ action: 'add', username: $('addName').value })); $('addName').value = ''; await refresh(); }); };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText($('cardCode').textContent); $('copy').textContent = 'Copied'; } catch (_) { say('Select the code and copy it.'); } };
-db.auth.getSession().then(({ data }) => data.session ? refresh().catch(e => say(e.message)) : show(false));
+$('out').onclick = async () => { await db.auth.signOut({ scope: 'local' }); say(); show(false); };
+db.auth.getSession().then(({ data }) => data.session ? refresh().catch(e => say(e.message)) : fromGame ? say('Go back to the game and sign in first.') : show(false));
 </script>
 </body>
 </html>

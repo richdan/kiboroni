@@ -350,7 +350,7 @@
         <h3>Your colour</h3>
         <div id="togColours" role="group" aria-label="Your colour"></div>
       </div>
-      <a id="acctParent" class="acct-main" href="players.html" hidden>Manage players</a>
+      <a id="acctParent" class="acct-main" href="players.html#me" hidden>Manage players</a>
       <button id="acctOut" class="acct-plain">Sign out</button>
     </div>
     <form id="acctForm">
@@ -4895,7 +4895,7 @@ addEventListener('pagehide', savePlaced);
 // Nothing here runs, or contacts anything, until someone signs in.
 // ---------------------------------------------------------------------------
 const CLOUD = { url: 'https://fbhbepkbhllwwwadujit.supabase.co', key: 'sb_publishable_IQzKCgZDMUvZBg4cizskWg_lsbdSFbl' }; // public key: the access rules protect the data
-const cloud = { on: ['richdan.github.io', 'localhost', '127.0.0.1'].includes(location.hostname), client: null, user: null, parent: false, status: '', busy: false, stopped: false };
+const cloud = { on: ['richdan.github.io', 'localhost', '127.0.0.1'].includes(location.hostname), client: null, user: null, parent: false, host: false, status: '', busy: false, stopped: false };
 const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
 const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const snapshot = () => Object.fromEntries(SAVE_KEYS.map(k => [k, localStorage.getItem('kiboroni-' + k)]).filter(e => e[1] !== null));
@@ -4967,8 +4967,8 @@ async function startCloud() { // returning player: pick up where they left off
     if (!session || session.user.id !== cloudMeta.uid) { setCloudStatus('signedout'); if (WORLD) goHome(); return; }
     cloud.user = session.user;
     if (!await syncDown()) return;
-    const { data } = await c.from('players').select('is_parent, colour').eq('id', cloud.user.id).maybeSingle();
-    cloud.parent = !!data?.is_parent; setMyColour(data?.colour);
+    const { data } = await c.from('players').select('is_parent, is_host, colour').eq('id', cloud.user.id).maybeSingle();
+    cloud.parent = !!data?.is_parent; cloud.host = !!data?.is_host; setMyColour(data?.colour);
     await syncUp();
     await startTogether();
   } catch (_) { cloud.user = null; setCloudStatus('offline'); }
@@ -5248,10 +5248,11 @@ function renderTogether() {
   tog.Box.hidden = !cloud.user; togetherBtn.hidden = !cloud.user || !!WORLD;
   if (!cloud.user) return;
   const w = room.worlds.find(x => x.world_id === room.id);
-  tog.Leave.hidden = !WORLD; tog.Start.hidden = !!WORLD;
+  tog.Leave.hidden = !WORLD; tog.Start.hidden = !!WORLD || !cloud.host;
   tog.Join.hidden = tog.List.hidden = !!WORLD && !w?.join_code; // still waiting alone? you can join your friend's game instead
   tog.Note.textContent = w?.join_code ? 'Your game is ready and waiting for a friend.'
     : WORLD ? `You're in the house you share${w?.friend ? ` with ${w.friend}` : ''}. Your coins and powers are still your own.`
+    : !cloud.host ? 'Ask your friend for their game code, type it in and press Join. Your coins and powers come with you.'
     : 'One of you starts a new game. The other types in its game code and presses Join. Your coins and powers come with you.';
   tog.Code.hidden = !(w && w.join_code); if (w?.join_code) tog.CodeText.textContent = w.join_code;
   tog.List.replaceChildren(...room.worlds.filter(x => x.friend).map(x => {
@@ -5664,7 +5665,7 @@ function renderAcct() {
   acct.Title.textContent = bring ? 'Welcome!' : cloudMeta ? `Hi, ${cloudMeta.name}!` : 'Sign in';
   acct.State.textContent = CLOUD_TEXT[cloud.status] || '';
   renderTogether();
-  acct.Parent.hidden = !cloud.parent; acct.Resume.hidden = cloud.status !== 'elsewhere';
+  acct.Parent.hidden = !cloud.user || !(cloud.parent || cloud.host); acct.Parent.textContent = cloud.parent ? 'Manage players' : 'Add a friend'; acct.Resume.hidden = cloud.status !== 'elsewhere';
 }
 function openAcct() { acct.Win.hidden = false; renderAcct(); if (!acct.Form.hidden) { if (cloudMeta) acct.User.value = cloudMeta.name; (acct.User.value ? acct.Code : acct.User).focus(); } else acct.Close.focus(); }
 function closeAcct() { if (acct.Bring.hidden) { acct.Win.hidden = true; acct.Btn.focus(); } } // the "bring progress?" question must be answered
