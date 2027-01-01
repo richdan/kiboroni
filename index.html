@@ -41,7 +41,8 @@
   #acctBtn { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; margin: 6px 6px 0 0; padding: 5px 14px 5px 10px; border: 3px solid #fff; border-radius: 999px; background: #ffc4de; color: #7a2350; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
   #acctBtn[hidden], #friendChip[hidden], #friendArrow[hidden], #chatBtn[hidden], #chatWin[hidden], #togetherBtn[hidden] { display: none; }
   #togetherBtn { background: #8ff0b8; color: #0f5a38; }
-  #chatBtn, #togetherBtn { pointer-events: auto; vertical-align: bottom; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
+  #charBtn, #chatBtn, #togetherBtn { pointer-events: auto; vertical-align: bottom; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
+  #charBtn { background: #fff0b8; color: #6b4300; }
   #chatBtn { background: #d9c8ff; color: #4a2a8a; }
   #chatWin { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(84px + env(safe-area-inset-top, 0px)); box-sizing: border-box; width: min(300px, calc(100% - 32px)); max-height: calc(100% - 100px); overflow: auto; padding: 12px 14px 14px; border-radius: 20px; background: rgba(255,255,255,.95); box-shadow: 0 8px 28px rgba(90,30,70,.28); }
   #chatWin h3 { margin: 8px 0 6px; font-size: 15px; color: #7a2350; } #chatWin h3:first-of-type { margin-top: 0; }
@@ -49,21 +50,30 @@
   #chatWin div button { min-height: 38px; padding: 4px 11px; border: 2px solid #f0b3cf; border-radius: 999px; background: #fff0f7; color: #7a2350; font: 700 15px 'Fredoka', sans-serif; cursor: pointer; }
   #chatWin div button:active { transform: scale(.95); }
   #chatClose { position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #ffe0ee; color: #7a2350; font-size: 16px; cursor: pointer; }
-  #chatBtn:focus-visible, #togetherBtn:focus-visible, #chatWin button:focus-visible { outline: 3px solid #4a2a8a; outline-offset: 2px; }
+  #charBtn:focus-visible, #chatBtn:focus-visible, #togetherBtn:focus-visible, #chatWin button:focus-visible { outline: 3px solid #4a2a8a; outline-offset: 2px; }
   @media (pointer: coarse) { #chatWin { max-height: calc(100% - 340px); } }
   #friendChip { display: inline-block; vertical-align: bottom; width: max-content; white-space: nowrap; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; background: #fff; color: #7a2350; text-shadow: none; font: 700 16px 'Fredoka', sans-serif; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
   #friendChip::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; background: var(--dot); }
   #friendArrow { position: fixed; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: #a3246a; font: 700 15px 'Fredoka', sans-serif; transform: translate(-50%, -50%); pointer-events: none; }
   #tog h3 { margin: 4px 0 8px; font-size: 18px; color: #7a2350; }
-  #togColours { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  #togColours { display: flex; flex-wrap: wrap; gap: 8px; }
   #togColours button { width: 38px; height: 38px; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #f0b3cf; cursor: pointer; }
   #togColours button[aria-pressed="true"] { box-shadow: 0 0 0 4px #7a2350; }
   #togCode strong { display: block; margin: 0 0 14px; padding: 10px; border-radius: 14px; background: #fff6cf; color: #5a2440; text-align: center; font-size: 32px; letter-spacing: 5px; -webkit-user-select: text; user-select: text; }
   #togMsg { color: #b3164f; font-weight: 700; } #togMsg:empty { display: none; }
   #acctBtn.warn { background: #ffe08a; color: #6b4300; }
-  #acctWin { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(90,30,70,.4); }
-  #acctWin[hidden], #acctWin [hidden] { display: none; }
+  #acctWin, #charWin { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(90,30,70,.4); }
+  #acctWin[hidden], #acctWin [hidden], #charWin[hidden], #charWin [hidden] { display: none; }
   .acct-panel { position: relative; box-sizing: border-box; width: min(380px, 100%); margin: auto; padding: 24px; border-radius: 24px; background: #fff; color: #7a3d5c; box-shadow: 0 16px 50px rgba(90,30,70,.35); }
+  #charWin .acct-panel { width: min(560px, 100%); }
+  #charWin h3 { margin: 18px 0 10px; font-size: 18px; color: #7a2350; }
+  #charList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  #charList button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 10px; border: 3px solid #f6d3e2; border-radius: 18px; background: #fff7fb; color: #7a2350; font: 700 16px/1.2 'Fredoka', sans-serif; cursor: pointer; }
+  #charList button[aria-pressed="true"] { border-color: #d92c78; background: #ffe4f0; }
+  #charList img { width: 100%; max-width: 130px; aspect-ratio: 1; }
+  #charList small { font-weight: 600; font-size: 13px; color: #a3246a; min-height: 1.2em; }
+  #charClose { position: absolute; right: 16px; top: 18px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #ffe0ee; color: #7a2350; font-size: 18px; cursor: pointer; }
+  #charMsg { margin: 12px 0 0; color: #b3164f; font-weight: 700; } #charMsg:empty { display: none; }
   .acct-panel h2 { margin: 0 40px 10px 0; color: #e0327f; font-size: 26px; overflow-wrap: anywhere; }
   .acct-panel p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; }
   .acct-panel label { display: block; margin-bottom: 12px; font-size: 15px; font-weight: 700; }
@@ -271,6 +281,7 @@
     <button id="torchBtn" hidden aria-pressed="false" title="Torch (T)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 6H9zM9 9h6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M12 13v2"/></svg><span>Torch off</span></button>
   </div>
   <button id="acctBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><span id="acctName">Sign in</span></button>
+  <button id="charBtn" type="button">Character</button>
   <button id="togetherBtn" type="button" hidden>Play together</button>
   <div id="friendChip" role="status" hidden></div>
   <button id="chatBtn" type="button" hidden aria-expanded="false" aria-controls="chatWin" title="Emotes and phrases (C)">Chat</button>
@@ -278,8 +289,8 @@
   <button id="helpShow" hidden aria-label="Show tips">?</button>
   <div id="help">
     <button id="helpHide" aria-label="Hide tips" title="Hide tips">✕</button>
-    <span class="desk"><b>Click / hold left mouse</b> to walk there (hops onto furniture) · <b>Right-click</b> jump<br><b>Right-drag</b> orbit camera · <b>Scroll</b> zoom · <b>Hold left</b> while falling to float<br><b>Click an object</b> to pick it up · <b>Click Kirboroni</b> to put it down (toss it while running)<br><b>WASD / Space</b> also work · <b>F</b> grab / drop · <b>X</b> fire weapon · <b>M</b> mute · <b>Shop</b> button to add things · <b>G</b> gem powers · <b>P</b> Play / Game mode · <b>T</b> torch (in the basement)</span>
-    <span class="touch"><b>Tap</b> the floor to walk · <b>Tap</b> an object to pick it up · <b>Tap Kirboroni</b> to put it down<br><b>Drag</b> to turn camera · <b>Pinch</b> to zoom · or use the <b>stick</b>, <b>Jump</b> &amp; <b>Grab</b> buttons · <b>Shop</b> to add things · <b>Gem</b> for powers · <b>Play/Game</b> button for monsters</span>
+    <span class="desk"><b>Click / hold left mouse</b> to walk there (hops onto furniture) · <b>Right-click</b> jump<br><b>Right-drag</b> orbit camera · <b>Scroll</b> zoom · <b>Hold left</b> while falling to float<br><b>Click an object</b> to pick it up · <b>Click your character</b> to put it down (toss it while running)<br><b>WASD / Space</b> also work · <b>F</b> grab / drop · <b>X</b> fire weapon · <b>M</b> mute · <b>Shop</b> button to add things · <b>G</b> gem powers · <b>P</b> Play / Game mode · <b>T</b> torch (in the basement)</span>
+    <span class="touch"><b>Tap</b> the floor to walk · <b>Tap</b> an object to pick it up · <b>Tap your character</b> to put it down<br><b>Drag</b> to turn camera · <b>Pinch</b> to zoom · or use the <b>stick</b>, <b>Jump</b> &amp; <b>Grab</b> buttons · <b>Shop</b> to add things · <b>Gem</b> for powers · <b>Play/Game</b> button for monsters</span>
     <button id="gfxBtn" type="button"></button>
   </div>
 </div>
@@ -331,6 +342,15 @@
   <h3>Colours</h3><div id="chatColours"></div>
 </div>
 <div id="friendArrow" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 4l17 8-17 8 4-8z"/></svg><span></span></div>
+<div id="charWin" hidden>
+  <div class="acct-panel" role="dialog" aria-modal="true" aria-labelledby="charTitle">
+    <button id="charClose" type="button" aria-label="Close">✕</button>
+    <h2 id="charTitle">Choose your character</h2>
+    <div id="charList"></div>
+    <div id="charColours" hidden><h3>Kirboroni's colour</h3><div id="togColours" role="group" aria-label="Kirboroni's colour"></div></div>
+    <p id="charMsg" role="alert"></p>
+  </div>
+</div>
 <div id="acctWin" hidden>
   <div class="acct-panel" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
     <button id="acctClose" aria-label="Close">✕</button>
@@ -347,8 +367,6 @@
         <form id="togJoin"><label>Friend's game code<input id="togJoinCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10"></label><button id="togJoinGo" class="acct-plain">Join</button></form>
         <button id="togLeave" type="button" class="acct-plain" hidden>Stop playing together</button>
         <p id="togMsg" role="alert"></p>
-        <h3>Your colour</h3>
-        <div id="togColours" role="group" aria-label="Your colour"></div>
       </div>
       <a id="acctParent" class="acct-main" href="players.html#me" hidden>Manage players</a>
       <button id="acctOut" class="acct-plain">Sign out</button>
@@ -407,7 +425,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // Progress that belongs to a player. A save waiting to be swapped in is written before anything reads it.
-const SAVE_KEYS = ['coins', 'owned', 'puzzles', 'cellar', 'safe', 'placed'];
+const SAVE_KEYS = ['coins', 'owned', 'puzzles', 'cellar', 'safe', 'placed', 'hero'];
 try {
   const next = JSON.parse(localStorage.getItem('kiboroni-apply'));
   if (next) {
@@ -1464,6 +1482,10 @@ function groundAt(x, z, y, r) {
 // Characters Kirboroni can transform into via the gem. ability: speed / jump multipliers, float = slow fall, push = shove harder
 const SKINS = {
   kiboroni: { name: 'Kirboroni', about: 'The original pink puffer', body: 0xff84bd, sheen: 0xffd6ea, belly: 0xffc0dc, deep: 0xff6eac, lip: 0xff9ccb, blush: 0xff4f96, glow: 0xff5fa2, ability: {} },
+  // Characters you can choose to play as, from the Character button. h = height in the world.
+  bandana: { name: 'Bandana Robot', about: 'Shiny, sturdy and always ready', body: 0xb9b9c3, glow: 0xe23a77, h: 0.8, make: sk => makeBandanaRobot(sk), ability: {} },
+  beachball: { name: 'Beach Ball Ghost', about: 'A stripy ghost who floats about', body: 0xffffff, glow: 0x4fb2ff, make: sk => makeBeachBallGhost(sk), ability: {} },
+  // Things any character can transform into with the gem
   spiky: { name: 'Spiky Puff', about: 'Soft spikes, shoves things harder', body: 0xffd24a, sheen: 0xfff3c4, belly: 0xfff1b8, deep: 0xffa53d, lip: 0xffb27a, blush: 0xff8a5a, glow: 0xff9f2a, extras: 'spikes', ability: { push: 1.8 } },
   jelly: { name: 'Jelly', about: 'Always drifts down gently', body: 0xb79cff, sheen: 0xf0e8ff, belly: 0xe0d4ff, deep: 0x9b7dff, lip: 0xd9c9ff, blush: 0xff7fc8, glow: 0xb08cff, extras: 'jelly', translucent: true, noFeet: true, noFins: true, ability: { float: true } },
   bunny: { name: 'Bunny Puff', about: 'Springy, bouncy jumps', body: 0xfff4f8, sheen: 0xffffff, belly: 0xffdbe9, deep: 0xffb8d4, lip: 0xffb3cf, blush: 0xff8fbf, glow: 0xff86bf, extras: 'bunny', noFins: true, ability: { jump: 1.2 } },
@@ -1478,6 +1500,9 @@ const SKINS = {
   beanbag: { name: 'Bean Bag', about: 'Squishy, super-bouncy jumps', body: 0xffa25a, form: { make: () => beanbag(0xffa25a), h: 0.6, eyes: [0.42, 0.58, 0.17, 0.09], mouth: [0.28, 0.63, 0.06], gem: [0.16, 0.62, 0.07] }, ability: { jump: 1.35 } },
   teddy: { name: 'Teddy Bear', about: 'Cuddly and quick on its paws', body: 0xd99a6b, form: { make: teddy, h: 0.65, eyes: [0.575, 0.14, 0.055, 0.032], mouth: [0.47, 0.18, 0.025], gem: [0.33, 0.19, 0.035] }, ability: { speed: 1.15 } },
 };
+const HEROES = ['kiboroni', 'bandana', 'beachball'];
+const savedHero = () => { try { const h = localStorage.getItem('kiboroni-hero'); return HEROES.includes(h) ? h : 'kiboroni'; } catch (_) { return 'kiboroni'; } };
+let hero = savedHero(); // who you are when you're not transformed
 // Build Kirboroni-as-an-object, with the same animated parts the puffer has (eyes blink, mouth, gem, wings attach to puff)
 function makeFurnitureForm(skin) {
   const f = skin.form;
@@ -1536,6 +1561,7 @@ function makeFurnitureForm(skin) {
 }
 function makeKirboroni(skin = SKINS.kiboroni) {
   if (skin.form) return makeFurnitureForm(skin);
+  if (skin.make) return skin.make(skin);
   const sheen = (color, sc) => new THREE.MeshPhysicalMaterial({ color, roughness: skin.metal ? 0.35 : 0.78, metalness: skin.metal ? 0.45 : 0, sheen: skin.metal ? 0 : 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(sc),
     transparent: !!skin.translucent, opacity: skin.translucent ? 0.85 : 1 });
   const pink = sheen(skin.body, skin.sheen), bellyM = sheen(skin.belly, 0xffffff), deep = sheen(skin.deep, skin.sheen);
@@ -1656,7 +1682,176 @@ function makeKirboroni(skin = SKINS.kiboroni) {
   return { root, body, puff, eyes, finL, finR, tail, feet, mouth, gem, gemMat, bodyMat: pink, skin, anim };
 }
 
-const kibo = makeKirboroni(SKINS.kiboroni);
+// ---------------------------------------------------------------------------
+// The other characters you can play as. Each returns the same animated parts as Kirboroni,
+// plus rig(): called after the usual pose, to turn fin and foot movements into arms, legs or a skirt.
+// ---------------------------------------------------------------------------
+const heroArt = {}; // textures and shapes shared by every copy of a character
+function studioLight() { // soft lights to reflect, so metal looks like metal
+  if (heroArt.env) return heroArt.env;
+  const t = canvasTex(256, 128, (g, w, h) => {
+    const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#ffffff'); sky.addColorStop(0.45, '#d9d6de'); sky.addColorStop(0.55, '#a9a2ab'); sky.addColorStop(1, '#c9a9b4');
+    g.fillStyle = sky; g.fillRect(0, 0, w, h); g.filter = 'blur(5px)'; g.fillStyle = '#ffffff';
+    for (const x of [20, 105, 190]) g.fillRect(x, 22, 34, 34);
+  });
+  t.mapping = THREE.EquirectangularReflectionMapping; return heroArt.env = t;
+}
+function heroParts(puffY) {
+  const root = new THREE.Group(), body = new THREE.Group(), puff = new THREE.Group();
+  root.add(body); body.add(puff); puff.position.y = puffY; root.scale.setScalar(0.62);
+  const stub = base => { const o = new THREE.Group(); o.userData.base = base; return o; };
+  const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
+  const gem = new THREE.Group();
+  const gemMat = new THREE.MeshPhysicalMaterial({ color: 0x3da8ff, emissive: 0x1f6fff, emissiveIntensity: 0.5, roughness: 0.08, metalness: 0.1, clearcoat: 1, flatShading: true });
+  const stone = mesh(new THREE.OctahedronGeometry(0.05, 0), gemMat); stone.scale.set(1, 1.3, 0.7); gem.add(stone);
+  return { mesh, parts: { root, body, puff, gem, gemMat, mouth: new THREE.Group(), finL: stub(0), finR: stub(0), tail: stub(0), feet: [stub(), stub()] } };
+}
+function roundTube(pts, seg, radius, sides = 12) { // a tube with rounded ends
+  const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a => new V3(...a)), false, 'catmullrom', 0.5), seg, radius, sides);
+  const c = new V3(), v = new V3(), q = g.attributes.position, len = g.parameters.path.getLength();
+  for (let i = 0; i <= seg; i++) {
+    const d = Math.min(i, seg - i) / seg * len, k = d >= radius ? 1 : Math.sqrt(Math.max(0, 1 - (1 - d / radius) ** 2));
+    if (k === 1) continue; g.parameters.path.getPointAt(i / seg, c);
+    for (let j = 0; j <= sides; j++) { const n = i * (sides + 1) + j; v.fromBufferAttribute(q, n).sub(c).multiplyScalar(k).add(c); q.setXYZ(n, v.x, v.y, v.z); }
+  }
+  g.computeVertexNormals(); return g;
+}
+function makeBandanaRobot(skin) {
+  const { mesh, parts } = heroParts(0.8), { body, puff, mouth, gem, finL, finR } = parts;
+  const brushed = heroArt.brushed ||= canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#f4f4f6'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '120,118,128'},${rnd(0.05, 0.2)})`; g.fillRect(rnd(-80, w), rnd(0, h), rnd(60, 200), 1); }
+  });
+  const ribs = heroArt.ribs ||= canvasTex(256, 8, (g, w, h) => {
+    g.fillStyle = '#f4f4f6'; g.fillRect(0, 0, w, h);
+    for (let i = 1; i < 5; i++) { const x = i / 5 * w; g.fillStyle = '#6d6a74'; g.fillRect(x - 3, 0, 5, h); g.fillStyle = '#ffffff'; g.fillRect(x + 2, 0, 5, h); }
+  });
+  const metal = map => new THREE.MeshStandardMaterial({ color: skin.body, map, metalness: 0.62, roughness: 0.36, envMap: studioLight(), envMapIntensity: 0.9 });
+  const silver = metal(brushed), ribbed = metal(ribs);
+  const clay = (color, roughness = 0.62) => new THREE.MeshStandardMaterial({ color, roughness });
+  const yellow = clay(0xffc94f), blue = clay(0x56b4e6), bandana = clay(0xea4a84, 0.8), dark = clay(0x33201c, 0.25), cream = clay(0xffeee8, 0.5);
+  const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const box = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 5, r);
+
+  // body: a rounded box, a little narrower at the shoulders
+  const torsoG = box(0.55, 0.42, 0.4, 0.09), tp = torsoG.attributes.position;
+  for (let i = 0; i < tp.count; i++) { const k = 1 - (tp.getY(i) / 0.42 + 0.5) * 0.15; tp.setX(i, tp.getX(i) * k); tp.setZ(i, tp.getZ(i) * k); }
+  torsoG.computeVertexNormals();
+  puff.add(mesh(torsoG, silver, 0, -0.23, 0), mesh(box(0.55, 0.05, 0.41, 0.024), yellow, 0, -0.425, 0), mesh(box(0.45, 0.05, 0.34, 0.024), yellow, 0, -0.01, 0));
+  // BR on the front
+  const stroke = (pts, x) => {
+    const m = mesh(roundTube(pts.map(([a, b]) => [a * 0.22, b * 0.22, 0]), 30, 0.034, 10), yellow, x, -0.345, 0.183); m.scale.z = 0.7; m.rotation.x = -0.07; puff.add(m);
+  };
+  const bowl = (y0, y1, w) => [[0, y1], [w * 0.55, y1], [w * 0.93, y1 - (y1 - y0) * 0.2], [w, (y0 + y1) / 2], [w * 0.93, y0 + (y1 - y0) * 0.2], [w * 0.55, y0], [0, y0]];
+  stroke([[0, 0], [0, 0.5], [0, 1]], -0.175); stroke(bowl(0.53, 1, 0.5), -0.175); stroke(bowl(0, 0.53, 0.6), -0.175);
+  stroke([[0, 0], [0, 0.5], [0, 1]], 0.04); stroke(bowl(0.47, 1, 0.55), 0.04); stroke([[0.28, 0.47], [0.45, 0.24], [0.62, 0]], 0.04);
+
+  // head, face and bandana
+  const head = new THREE.Group(); head.position.y = 0.01; head.rotation.z = -0.03; puff.add(head);
+  head.add(mesh(box(0.58, 0.48, 0.46, 0.11), silver, 0, 0.25, 0));
+  const band = mesh(box(0.605, 0.125, 0.485, 0.05), bandana, 0, 0.345, 0); band.rotation.z = -0.03; head.add(band);
+  const knot = new THREE.Group(); knot.position.set(0.3, 0.33, -0.02); head.add(knot);
+  const tie = mesh(SPHG, bandana); tie.scale.set(0.035, 0.045, 0.045); knot.add(tie);
+  const tails = [[0.62, 0.035], [-0.5, -0.035]].map(([a, y]) => {
+    const piv = new THREE.Group(); piv.position.y = y; piv.rotation.z = a; knot.add(piv);
+    const leaf = mesh(SPHG, bandana, 0.085); leaf.scale.set(0.09, 0.048, 0.03); piv.add(leaf); piv.userData.a = a; return piv;
+  });
+  const eyeG = heroArt.eye ||= box(0.09, 0.1, 0.03, 0.014);
+  const eyes = [-1, 1].map(side => {
+    const g = new THREE.Group(); g.position.set(side * 0.145, 0.21, 0.228); head.add(g);
+    g.add(mesh(eyeG, dark));
+    for (const [x, y, r] of [[-0.014, 0.022, 0.019], [0.02, -0.014, 0.009]]) { const s = new THREE.Mesh(SPHG, shine); s.scale.set(r, r, 0.006); s.position.set(x, y, 0.015); g.add(s); }
+    return g;
+  });
+  mouth.position.set(0, 0.095, 0.226); mouth.add(mesh(box(0.34, 0.056, 0.026, 0.012), cream)); head.add(mouth);
+  gem.position.set(0, -0.02, 0.19); puff.add(gem);
+
+  // arms bend down at rest and swing up over the front; each claw is a chunky U
+  const armG = heroArt.arm ||= new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0.07, 0.004, 0], [0.145, -0.03, 0.01], [0.19, -0.1, 0.02], [0.2, -0.18, 0.03]].map(a => new V3(...a))), 24, 0.045, 14);
+  const clawG = heroArt.claw ||= roundTube([[-0.058, -0.125, 0], [-0.062, -0.07, 0], [-0.045, -0.025, 0], [0, -0.01, 0], [0.045, -0.025, 0], [0.062, -0.07, 0], [0.058, -0.125, 0]], 40, 0.04);
+  const smooth = metal(null), ring = (r, w) => new THREE.TorusGeometry(r, w, 8, 24);
+  const arms = [1, -1].map(side => {
+    const a = new THREE.Group(); a.position.set(side * 0.25, -0.1, 0); puff.add(a);
+    const m = new THREE.Group(); m.scale.x = side; a.add(m);
+    for (const [x, r, c] of [[0, 0.056, blue], [0.026, 0.05, yellow]]) { const o = mesh(ring(r, 0.018), c, x); o.rotation.y = Math.PI / 2; m.add(o); }
+    m.add(mesh(armG, ribbed));
+    const cuff = mesh(ring(0.042, 0.014), yellow, 0.2, -0.18, 0.03); cuff.rotation.x = Math.PI / 2; m.add(cuff, mesh(clawG, smooth, 0.2, -0.215, 0.03));
+    return a;
+  });
+  const legs = [-1, 1].map(side => {
+    const l = new THREE.Group(); l.position.set(side * 0.135, 0.38, 0); body.add(l);
+    const tube = mesh(heroArt.leg ||= new THREE.TubeGeometry(new THREE.LineCurve3(new V3(0, 0, 0), new V3(0, -0.3, 0)), 1, 0.062, 16), ribbed);
+    l.add(tube, mesh(heroArt.shoe ||= box(0.2, 0.15, 0.27, 0.07), smooth, 0, -0.305, 0.03)); return l;
+  });
+  const rig = (p, walking, t) => {
+    const swing = walking ? Math.sin(p.walkPhase) : 0, air = !p.grounded;
+    arms.forEach((a, i) => {
+      const side = i ? -1 : 1, z = Math.abs((i ? finR : finL).rotation.z), up = Math.min(1, z / 0.6);
+      a.rotation.x += (-2.75 * up + swing * side * 0.6 * (1 - up) - a.rotation.x) * 0.35;
+      a.rotation.z += (side * (z > 0.6 ? (z - 1.1) * 0.8 : air ? 0.45 + Math.sin(t * 14) * 0.15 : Math.sin(t * 2.2) * 0.03) - a.rotation.z) * 0.35;
+    });
+    legs.forEach((l, i) => { const s = i ? 1 : -1; l.rotation.x += ((walking ? swing * s * 0.65 : air ? s * 0.3 : 0) - l.rotation.x) * 0.45; });
+    tails.forEach((o, i) => { o.rotation.z = o.userData.a + Math.sin(t * (walking || air ? 11 : 2.5) + i * 1.3) * (walking || air ? 0.22 : 0.06); });
+  };
+  return { ...parts, eyes, bodyMat: silver, skin, anim: null, rig, swell: 0.1, wingZ: 0.17 };
+}
+function makeBeachBallGhost(skin) {
+  const { mesh, parts } = heroParts(0.56), { puff, mouth, gem } = parts;
+  // one smooth skin from the crown, over the wavy hem, and back up underneath
+  const U = 120, OUT = 26, V = 32, wide = U + 1, LOBES = 8;
+  const stripes = heroArt.stripes ||= canvasTex(2048, 64, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    const cols = ['#ff6678', '#ffce00', '#2fdcd6', '#4fb2ff', '#a9e224', '#dd96ec'], n = 12, sw = w * 0.0155;
+    for (let i = 0; i < n; i++) { g.fillStyle = cols[(i + 3) % 6]; g.fillRect((i + 0.5) / n * w - sw / 2, 0, sw, h * (OUT + 0.5) / V); } // left to right across the front: red, yellow, teal, blue, green, purple
+  });
+  const pos = new Float32Array(wide * (V + 1) * 3), uv = new Float32Array(wide * (V + 1) * 2), idx = [];
+  for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
+    const a = (i / U - 0.5) * Math.PI * 2, lobe = (0.5 - 0.5 * Math.cos(a * LOBES)) ** 0.55, hem = -0.31 - 0.14 * lobe;
+    let r, y;
+    if (j <= 15) { const f = j / 15 * 1.8; r = 0.5 * Math.sin(f); y = 0.5 * Math.cos(f); }
+    else if (j <= OUT) { const k = (j - 15) / (OUT - 15), y0 = 0.5 * Math.cos(1.8), q = Math.max(0, (k - 0.6) / 0.4); y = y0 + (hem - y0) * (k < 0.6 ? k * 1.25 : 0.75 + 0.25 * Math.sin(q * Math.PI / 2)); r = 0.487 - 0.055 * Math.sin(Math.min(1, k / 0.6) * Math.PI / 2) + 0.022 * lobe * k - 0.07 * (1 - Math.cos(q * Math.PI / 2)); }
+    else { const k = (j - OUT) / (V - OUT); y = hem + (-0.16 - hem) * Math.sin(k * Math.PI / 2); r = 0.38 * (1 - k * k); }
+    const n = j * wide + i; pos.set([r * Math.sin(a), y, r * Math.cos(a)], n * 3); uv.set([i / U, 1 - j / V], n * 2);
+    if (i < U && j < V) idx.push(n, n + wide, n + 1, n + 1, n + wide, n + wide + 1);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const nor = geo.attributes.normal; // hide the join down the back
+  for (let j = 0; j <= V; j++) { const a = j * wide, b = a + U, n = new V3().fromBufferAttribute(nor, a).add(new V3().fromBufferAttribute(nor, b)).normalize(); nor.setXYZ(a, n.x, n.y, n.z); nor.setXYZ(b, n.x, n.y, n.z); }
+  const rest = pos.slice(), plastic = new THREE.MeshPhysicalMaterial({ color: skin.body, map: stripes, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.15, envMap: studioLight(), envMapIntensity: 0.35 });
+  puff.add(mesh(geo, plastic));
+
+  const onSkin = (o, x, y, lift = 0) => { const d = new V3(x, y, Math.sqrt(0.25 - x * x - y * y)).normalize(); o.position.copy(d).multiplyScalar(0.5 + lift); o.quaternion.setFromUnitVectors(new V3(0, 0, 1), d); puff.add(o); };
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3a1d16, roughness: 0.18 }), black = new THREE.MeshStandardMaterial({ color: 0x0b0809, roughness: 0.8 });
+  const shine = new THREE.MeshBasicMaterial({ color: 0xffffff }), glint = new THREE.MeshBasicMaterial({ color: 0xcdbfc0 });
+  const eyes = [-1, 1].map(side => {
+    const outer = new THREE.Group(), g = new THREE.Group(); outer.add(g);
+    const e = mesh(SPHG, dark); e.scale.set(0.077, 0.097, 0.028); g.add(e);
+    const s = new THREE.Mesh(SPHG, shine); s.scale.set(0.029, 0.039, 0.008); s.position.set(-0.017, 0.04, 0.022); s.rotation.z = -0.5; g.add(s);
+    const d = new THREE.Mesh(SPHG, glint); d.scale.set(0.011, 0.009, 0.006); d.position.set(-0.038, -0.008, 0.023); g.add(d);
+    onSkin(outer, side * 0.19, 0.1); return g;
+  });
+  const o = mesh(SPHG, black); o.scale.set(0.062, 0.073, 0.016); mouth.add(o); onSkin(mouth, 0, -0.01);
+  onSkin(gem, 0, -0.2, 0.012);
+
+  const p3 = geo.attributes.position;
+  const rig = (p, walking, t) => {
+    const go = Math.min(1, Math.hypot(p.vel.x, p.vel.z) / 3), wave = 0.012 + go * 0.02 + (p.grounded ? 0 : 0.02);
+    puff.position.y = 0.56 + Math.sin(t * 2.4) * 0.03; puff.rotation.x = go * 0.1; // it floats, never walks
+    puff.rotation.z = p.emote?.i === 0 ? Math.sin(t * 12) * 0.22 : 0; // no arms, so it waves with its whole self
+    for (let j = 15; j <= V; j++) { // ripple the skirt
+      const k = Math.min(1, (j - 15) / 10) * (j > OUT ? Math.max(0, 1 - (j - OUT) / 5) : 1);
+      for (let i = 0; i <= U; i++) {
+        const n = (j * wide + i) * 3, a = (i / U) * Math.PI * 2;
+        p3.array[n + 1] = rest[n + 1] + Math.sin(a * 3 + t * (3 + go * 5)) * wave * k;
+        p3.array[n + 2] = rest[n + 2] - go * 0.07 * k * k; // trails behind when it moves
+      }
+    }
+    p3.needsUpdate = true;
+  };
+  return { ...parts, eyes, bodyMat: plastic, skin, anim: null, rig, swell: 0.28 };
+}
+
+const kibo = makeKirboroni(SKINS[hero]);
 const hoverNdc = new THREE.Vector2(2, 2);
 const powers = new Set();
 const mods = { speed: 1, jump: 1, size: 1 };
@@ -1843,7 +2038,7 @@ function updatePlayer(dt, t) {
   mods.jump = (powers.has('jump') ? 1.45 : 1) * (ab.jump || 1);
   mods.size = powers.has('giant') ? 1.6 : powers.has('tiny') ? 0.6 : 1;
   player.sizeK += (mods.size - player.sizeK) * Math.min(1, dt * 6);
-  const formH = kibo.skin.form ? kibo.skin.form.h : 0.66; // furniture forms are taller or shorter than the puffer
+  const formH = kibo.skin.form?.h || kibo.skin.h || 0.66; // furniture forms are taller or shorter than the puffer
   player.r = 0.3 * player.sizeK; player.h = (formH + 0.02) * player.sizeK; HEAD = formH * player.sizeK;
   const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
   if (keys.KeyQ) cam.yaw += dt * 1.8;
@@ -1972,7 +2167,7 @@ function poseKirboroni(k, p, dt, t, floating, holding, rainbow) {
   p.chomp = Math.max(0, (p.chomp || 0) - dt * 3);
   p.yum = Math.max(0, (p.yum || 0) - dt * 1.2);
   k.mouth.scale.setScalar(1 + Math.abs(Math.sin(p.chomp * 14)) * p.chomp * 0.9);
-  const inf = 1 + p.inflate * 0.28 + p.yum * 0.14 + (walking ? 0 : Math.sin(t * 2.2) * 0.012);
+  const inf = 1 + p.inflate * (k.swell ?? 0.28) + p.yum * 0.14 + (walking ? 0 : Math.sin(t * 2.2) * 0.012);
   k.puff.scale.setScalar(inf);
 
   k.feet.forEach((f, i) => {
@@ -2009,6 +2204,7 @@ function poseKirboroni(k, p, dt, t, floating, holding, rainbow) {
   if (rainbow) k.bodyMat.color.setHSL((t * 0.3) % 1, 0.85, 0.7);
   k.gem.rotation.z = Math.sin(t * 2.2) * 0.12 - (walking ? Math.sin(ph) * 0.15 : 0);
   if (p.emote) emotePose(k, p, dt);
+  if (k.rig) k.rig(p, walking, t);
 }
 
 let held = null;
@@ -2103,7 +2299,7 @@ function updateHeld(dt) {
   if (!held) return;
   const p = held, o = p.obj;
   const k = kibo.root.scale.y;
-  holdTarget.set(player.pos.x, player.pos.y + HEAD * (1 + player.inflate * 0.28) + kibo.body.position.y * k + p.base + 0.02, player.pos.z);
+  holdTarget.set(player.pos.x, player.pos.y + HEAD * (1 + player.inflate * (kibo.swell ?? 0.28)) + kibo.body.position.y * k + p.base + 0.02, player.pos.z);
   p.liftT = Math.min(1, p.liftT + dt / 0.18);
   const e = 1 - Math.pow(1 - p.liftT, 3);
   o.position.lerpVectors(p.from, holdTarget, e);
@@ -2857,7 +3053,7 @@ function renderHolo() {
       return b;
     }));
   } else {
-    holoGridEl.replaceChildren(...Object.entries(SKINS).map(([id, sk]) => {
+    holoGridEl.replaceChildren(...Object.entries(SKINS).filter(([id]) => id === hero || !HEROES.includes(id)).map(([id, sk]) => {
       if (!charThumbs[id]) charThumbs[id] = thumbnail({ make: () => makeKirboroni(sk).root });
       const cur = kibo.skin === sk;
       return card('skin', id, cur, `<img alt="" src="${charThumbs[id]}">`, sk.name, sk.about, cur ? 'CURRENT' : 'TRANSFORM', () => setCharacter(id));
@@ -2903,7 +3099,7 @@ function setCharacter(id) {
   fresh.root.position.copy(old.position); fresh.root.rotation.copy(old.rotation);
   scene.remove(old);
   old.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); });
-  Object.assign(kibo, fresh);
+  Object.assign(kibo, { rig: null, swell: null, wingZ: 0 }, fresh);
   kibo.root.traverse(o => { o.userData.isKibo = true; });
   scene.add(kibo.root);
   if (powers.has('rainbow')) kibo.bodyMat.color.set(sk.body);
@@ -2918,6 +3114,43 @@ function setCharacter(id) {
   sfx.transform();
   renderHolo();
 }
+// Choosing who you play as. auto: the game picked, because a friend was already that character.
+let heroPicked = false;
+function setHero(id, auto = false) {
+  const was = hero; hero = id;
+  if (!auto) { heroPicked = true; try { localStorage.setItem('kiboroni-hero', id); } catch (_) {} }
+  if (!auto || kibo.skin === SKINS[was]) setCharacter(id);
+  renderHolo(); renderChars();
+}
+const charWin = document.getElementById('charWin'), charBtn = document.getElementById('charBtn'), charList = document.getElementById('charList');
+function renderChars() {
+  if (charWin.hidden) return;
+  const f = room.friend;
+  if (!charList.children.length) for (const id of HEROES) {
+    const b = document.createElement('button'), img = document.createElement('img'), n = document.createElement('span'), m = document.createElement('small');
+    b.type = 'button'; b.dataset.id = id; img.alt = ''; n.textContent = SKINS[id].name; b.append(img, n, m);
+    b.onclick = () => { if (id !== hero || kibo.skin !== SKINS[id]) setHero(id); };
+    charList.append(b);
+  }
+  for (const b of charList.children) {
+    const id = b.dataset.id, img = b.firstChild;
+    b.setAttribute('aria-pressed', String(id === hero));
+    b.lastChild.textContent = id === hero ? 'You' : f?.hero === id ? room.name : '';
+    if (img.dataset.drawn !== (charThumbs[id] || '-')) {
+      if (charThumbs[id]) { img.src = img.dataset.drawn = charThumbs[id]; }
+      else { img.src = NO_PIC; lazyThumb(img, () => img.dataset.drawn = charThumbs[id] ||= thumbnail({ make: () => makeKirboroni(SKINS[id]).root })); }
+    }
+  }
+  document.getElementById('charColours').hidden = hero !== 'kiboroni' || !cloud.user;
+}
+function closeChars() { charWin.hidden = true; charBtn.focus(); }
+for (const ev of ['pointerdown', 'keydown', 'keyup']) charWin.addEventListener(ev, e => {
+  e.stopPropagation();
+  if ((ev === 'keydown' && e.key === 'Escape') || (ev === 'pointerdown' && e.target === charWin)) closeChars();
+});
+charBtn.addEventListener('pointerdown', e => e.stopPropagation());
+charBtn.addEventListener('click', () => { if (holo.open) toggleHolo(false); closeShop(); document.getElementById('charMsg').textContent = ''; charWin.hidden = false; renderChars(); document.getElementById('charClose').focus(); });
+document.getElementById('charClose').addEventListener('click', closeChars);
 
 function burstAround(color, n) {
   const c = new V3(player.pos.x, player.pos.y + 0.35 * player.sizeK, player.pos.z);
@@ -3542,7 +3775,7 @@ const wings = new THREE.Group();
 }
 function updateWings(t) {
   const on = powers.has('fly');
-  if (on && wings.parent !== kibo.puff) kibo.puff.add(wings);
+  if (on && wings.parent !== kibo.puff) { kibo.puff.add(wings); wings.position.z = kibo.wingZ || 0; }
   if (!on && wings.parent) wings.parent.remove(wings);
   if (!on) return;
   const air = !player.grounded;
@@ -5031,13 +5264,14 @@ function setMyColour(c) {
   Object.assign(SKINS.kiboroni, COLOURS[c], { colour: c });
   delete charThumbs.kiboroni;
   if (kibo.skin === SKINS.kiboroni) wearSkin(kibo, SKINS.kiboroni);
+  renderChars();
 }
 // swap the model a puffer is wearing, keeping where it is
 function wearSkin(k, skin) {
   const old = k.root, fresh = makeKirboroni(skin);
   fresh.root.position.copy(old.position); fresh.root.rotation.copy(old.rotation); fresh.root.scale.copy(old.scale);
   scene.remove(old); old.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); });
-  Object.assign(k, fresh); scene.add(k.root);
+  Object.assign(k, { rig: null, swell: null, wingZ: 0 }, fresh); scene.add(k.root);
   if (k === kibo) { k.root.traverse(o => { o.userData.isKibo = true; }); if (powers.has('rainbow')) k.bodyMat.color.set(skin.body); }
 }
 
@@ -5046,11 +5280,11 @@ const room = { id: null, channel: null, ok: false, friend: null, name: '', colou
 const f1 = v => Math.round(v * 100) / 100;
 const nowS = () => performance.now() / 1000;
 function myState() {
-  const skin = Object.keys(SKINS).find(k => SKINS[k] === kibo.skin) || 'kiboroni';
+  const skin = Object.keys(SKINS).find(k => SKINS[k] === kibo.skin) || hero;
   const floating = !player.grounded && player.inflate > 0.3;
   return [f1(player.pos.x), f1(player.pos.y), f1(player.pos.z), f1(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))), level,
     (player.grounded ? 1 : 0) | (floating ? 2 : 0) | (player.ko > 0 ? 4 : 0) | (powers.has('rainbow') ? 8 : 0) | (held ? 16 : 0) | (level === 1 && ghostPz.lit ? 32 : 0)
-      | (battle.lead ? 64 : 0) | (myPause() ? 128 : 0) | (document.hidden ? 256 : 0) | (level === 1 && crystalPz?.lit ? 512 : 0) | (level === 1 && torch.on ? 1024 : 0), f1(player.sizeK), skin,
+      | (battle.lead ? 64 : 0) | (myPause() ? 128 : 0) | (document.hidden ? 256 : 0) | (level === 1 && crystalPz?.lit ? 512 : 0) | (level === 1 && torch.on ? 1024 : 0) | HEROES.indexOf(hero) << 11, f1(player.sizeK), skin,
     ...sharedState(), fightState(), outShots.slice()];
 }
 const crystalPz = LEVELS[1].puzzles.find(z => z.id === 'crystal');
@@ -5104,20 +5338,22 @@ function nameSprite(name) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, sizeAttenuation: false }));
   s.scale.set(0.24, 0.045, 1); s.renderOrder = 19; scene.add(s); return s;
 }
+const greet = re => netSend('e', { k: 'mode', on: battle.on, age: Math.round(performance.now()), h: HEROES.indexOf(hero), re }); // here's who I am, and how long I've been here
 function hearState({ payload }) {
   if (!payload || payload.u === cloud.user?.id || !goodState(payload.s)) return;
   if (payload.u !== room.uid) { refreshRoom(); return; } // a friend who has only just joined
   const s = payload.s, t = nowS();
   let f = room.friend;
   if (!f) {
-    f = room.friend = { k: makeKirboroni(friendSkin(s[7])), skin: s[7], buf: [], label: nameSprite(room.name), level: s[4],
+    f = room.friend = { k: makeKirboroni(friendSkin(s[7])), hero: 'kiboroni', skin: s[7], buf: [], label: nameSprite(room.name), level: s[4],
       p: { pos: new V3(s[0], s[1], s[2]), vel: new V3(), vy: 0, yaw: s[3], grounded: true, sizeK: s[6], ko: 0, walkPhase: 0, squash: 0, squashV: 0, inflate: 0, blinkT: 2 } };
     scene.add(f.k.root);
     showBanner(`${room.name} is here!`); sfx.fanfare(true);
     room.last = ''; sendWholeWorld(); // tell them where we are, and how our house looks, straight away
-    netSend('e', { k: 'mode', on: battle.on, age: Math.round(performance.now()) });
+    greet();
   }
   if (f.skin !== s[7]) { f.skin = s[7]; wearSkin(f.k, friendSkin(s[7])); f.p.squashV += 9; }
+  const h = HEROES[(s[5] >> 11) & 7] || 'kiboroni'; if (f.hero !== h) { f.hero = h; renderChars(); }
   if (f.level !== s[4]) { f.level = s[4]; f.buf.length = 0; f.p.pos.set(s[0], s[1], s[2]); }
   // after a pause, start the move from now: otherwise it would drift slowly across the gap
   const lastB = f.buf[f.buf.length - 1];
@@ -5127,7 +5363,7 @@ function hearState({ payload }) {
 }
 function dropFriend(text) {
   const f = room.friend; if (!f) return;
-  room.friend = null; world.dirty = !!WORLD; // whatever they last did gets saved from here
+  room.friend = null; renderChars(); world.dirty = !!WORLD; // whatever they last did gets saved from here
   for (const p of props) if (p === f.hold?.p || (p.remote && !p.remote.final)) { p.held = false; p.asleep = p.grounded = false; netClaim(p); } // let go of what they were carrying
   scene.remove(f.k.root); f.k.root.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); });
   if (f.boom) scene.remove(f.boom.m);
@@ -5170,7 +5406,7 @@ function updateFriend(dt, t) {
   }
   const here = f.level === level;
   f.k.root.visible = f.label.visible = here;
-  f.label.position.set(p.pos.x, p.pos.y + 0.95 * p.sizeK, p.pos.z);
+  f.label.position.set(p.pos.x, p.pos.y + Math.max(0.95, (f.k.skin.h || 0) + 0.28) * p.sizeK, p.pos.z);
   if (f.torch && !f.beam) { f.beam = torchBeam.clone(); f.lamp = handTorch.clone(); scene.add(f.beam, f.lamp); }
   if (f.beam) {
     const z = p.sizeK, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
@@ -5197,7 +5433,7 @@ function renderFriendChip() {
   const code = room.worlds.find(w => w.world_id === room.id)?.join_code;
   const f = room.friend, text = f ? `${room.name}: ${f.level === 1 ? 'basement' : 'house'}` : code ? `Game code: ${code}` : room.ok ? `Waiting for ${room.name || 'a friend'}` : 'Connecting…';
   if (friendChip.textContent !== text) friendChip.textContent = text;
-  friendChip.style.setProperty('--dot', f ? '#' + COLOURS[room.colour].body.toString(16).padStart(6, '0') : '#c9b3bf');
+  friendChip.style.setProperty('--dot', f ? '#' + (f.hero === 'kiboroni' ? COLOURS[room.colour].body : SKINS[f.hero].glow).toString(16).padStart(6, '0') : '#c9b3bf');
   if (friendArrow.lastElementChild.textContent !== room.name) friendArrow.lastElementChild.textContent = room.name;
 }
 
@@ -5238,7 +5474,8 @@ function enterRoom(w) {
   renderFriendChip(); renderTogether();
 }
 function sayBye() { if (room.ok) room.channel.send({ type: 'broadcast', event: 'bye', payload: { u: cloud.user.id } }); }
-addEventListener('pagehide', sayBye);
+addEventListener('pagehide', () => { sayBye(); room.ok = false; }); // nothing more after goodbye
+addEventListener('pageshow', e => { if (e.persisted && WORLD) location.reload(); });
 
 const tog = Object.fromEntries(['', 'Colours', 'List', 'Code', 'CodeText', 'Start', 'Join', 'JoinCode', 'JoinGo', 'Msg', 'Leave', 'Note'].map(k => [k || 'Box', document.getElementById('tog' + k)]));
 const togetherBtn = document.getElementById('togetherBtn');
@@ -5265,9 +5502,9 @@ for (const [c, v] of Object.entries(COLOURS)) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.title = v.label; b.setAttribute('aria-label', v.label);
   b.style.background = '#' + v.body.toString(16).padStart(6, '0');
   b.onclick = async () => {
-    const was = SKINS.kiboroni.colour; setMyColour(c); renderTogether(); tog.Msg.textContent = '';
+    const was = SKINS.kiboroni.colour; setMyColour(c); renderTogether(); document.getElementById('charMsg').textContent = '';
     const { error } = await cloud.client.from('players').update({ colour: c }).eq('id', cloud.user.id);
-    if (error) { setMyColour(was); renderTogether(); tog.Msg.textContent = "That colour couldn't be saved. Try again."; return; }
+    if (error) { setMyColour(was); renderTogether(); document.getElementById('charMsg').textContent = "That colour couldn't be saved. Try again."; return; }
     if (room.ok) room.channel.send({ type: 'broadcast', event: 'colour', payload: { u: cloud.user.id } });
   };
   tog.Colours.append(b);
@@ -5569,6 +5806,14 @@ function hearFightEvent(d) {
   if (d.k === 'wave' && room.friend?.level === level && nums([d.x, d.z], 2, 100)) shockwave({ x: d.x, z: d.z }, true);
   if (d.k === 'won' && room.friend?.level === level) { battle.bossWins++; showBanner('You beat King Grumblob together!'); sfx.fanfare(true); }
   if (d.k === 'snack' && nums(d.p, 3, 400) && goodId(d.i) && !nets.has(d.i)) makeSnack(d.f, new V3(...d.p), d.i);
+  if (d.k === 'mode' && Number.isFinite(d.age)) {
+    const gap = d.age - performance.now(), theyWereFirst = Math.abs(gap) < 1000 ? cloud.user.id > room.uid : gap > 0, same = HEROES[d.h] === hero;
+    if (!theyWereFirst) { if (!d.re && (same || d.on !== battle.on)) greet(1); } // they've just come back, and may have missed my hello
+    else if (same && !heroPicked) { // two of the same character: whoever arrived last becomes someone else
+      const was = SKINS[hero].name; setHero(HEROES.find(x => x !== hero), true);
+      showBanner(`${room.name} is ${was}, so you're ${SKINS[hero].name}!`);
+    }
+  }
   if (d.k === 'mode' && typeof d.on === 'boolean' && d.on !== battle.on && !(d.age && d.age < performance.now())) { // when we meet, whoever was here first decides
     setMode(d.on, false); showBanner(d.on ? `Game mode with ${room.name}: monsters incoming!` : `${room.name} switched to Play mode`); sfx.fanfare(false);
   }
@@ -5709,7 +5954,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
+window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
 </script>
 </body>
 </html>

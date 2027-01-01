@@ -22,8 +22,9 @@ Then visit http://localhost:8123.
 | Jump | Right-click | Space | JUMP button |
 | Float | Hold left button while falling | Hold Space | Hold JUMP |
 | Pick up | Click an object | F | Tap an object, or GRAB |
-| Put down / toss | Click Kirboroni | F | Tap Kirboroni, or GRAB |
+| Put down / toss | Click your character | F | Tap your character, or GRAB |
 | Camera | Right-drag, scroll to zoom | Q / E | Drag, pinch to zoom |
+| Choose a character | Character button | | Character button |
 | Gem screen (power-ups, transform) | Blue gem button | G | Blue gem button |
 | Add furniture / toys | Shop button, then click to place | R rotate, Esc cancel | Shop button, drag, then Place |
 | Remove an added item | Trash button above it | | Trash button above it |
