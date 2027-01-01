@@ -34,6 +34,7 @@
   <p id="msg" role="alert"></p>
   <section id="signin" hidden>
     <h2>Parent sign-in</h2>
+    <p>Sign in here first with the parent name and code. You can add players after that.</p>
     <form id="inForm">
       <label>Name<input id="inName" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
       <label>Secret code<input id="inCode" type="password" autocomplete="current-password"></label>
@@ -91,7 +92,7 @@ async function refresh() {
 }
 $('inForm').onsubmit = e => { e.preventDefault(); run(e.submitter || $('inForm').querySelector('button'), async () => {
   const { error } = await db.auth.signInWithPassword({ email: $('inName').value.trim().toLowerCase() + '@players.kirboroni.example', password: $('inCode').value.trim() });
-  if (error) throw new Error(error.status === 429 ? 'Too many tries. Wait a few minutes, then try again.' : error.status === 400 ? "That name and code don't match." : "Can't connect right now. Please try again.");
+  if (error) throw new Error(error.status === 429 ? 'Too many tries. Wait a few minutes, then try again.' : error.status === 400 ? "That isn't the parent name and code. New players can't be made here: sign in as the parent first." : "Can't connect right now. Please try again.");
   $('inCode').value = ''; await refresh();
 }); };
 $('addForm').onsubmit = e => { e.preventDefault(); run($('addForm').querySelector('button'), async () => { showCode(await call({ action: 'add', username: $('addName').value })); $('addName').value = ''; await refresh(); }); };

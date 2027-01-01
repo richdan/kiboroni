@@ -4909,7 +4909,7 @@ async function signIn(name, code) {
   const { data, error } = await c.auth.signInWithPassword({ email: name + '@players.kirboroni.example', password: code });
   if (error) {
     if (error.status === 429) throw new Error('Too many tries. Wait a few minutes, then try again.');
-    if (error.status === 400) throw new Error("That name and code don't match. Check them and try again.");
+    if (error.status === 400) throw new Error("We can't find a player with that name and code. Check them, or ask a parent to add you first.");
     throw new Error("Can't connect right now. Check the internet and try again.");
   }
   cloud.user = data.user;
