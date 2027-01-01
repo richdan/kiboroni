@@ -1,0 +1,17 @@
+project_id = "kirboroni"
+
+[auth]
+site_url = "https://richdan.github.io/kiboroni/"
+additional_redirect_urls = ["http://localhost:8123/"]
+# Invited players only: accounts are made on the parent page, never by signing up.
+enable_signup = false
+enable_anonymous_sign_ins = false
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[functions.players]
+# The function checks the caller itself (it must be a signed-in parent).
+verify_jwt = false

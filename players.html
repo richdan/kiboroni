@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kirboroni players</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 32px 16px; background: #ffe9f3; color: #5a2440; font: 500 17px/1.5 'Fredoka', system-ui, sans-serif; }
+  main { max-width: 620px; margin: auto; }
+  h1 { margin: 0; color: #d92c78; font-size: 32px; }
+  h2 { font-size: 21px; margin: 0 0 12px; }
+  section { margin-top: 20px; padding: 20px; border-radius: 20px; background: #fff; }
+  [hidden] { display: none !important; }
+  form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  label { flex: 1 1 200px; font-weight: 700; font-size: 15px; }
+  input { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px 12px; border: 2px solid #f0b3cf; border-radius: 12px; font: inherit; color: inherit; }
+  button { padding: 10px 18px; border: 0; border-radius: 999px; background: #d92c78; color: #fff; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; }
+  button.plain { background: #fde4ef; color: #8a2358; }
+  button:disabled { opacity: .6; }
+  :focus-visible { outline: 3px solid #1f8fe0; outline-offset: 2px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 0; border-top: 1px solid #f6d3e2; }
+  li div { flex: 1 1 200px; } li strong { overflow-wrap: anywhere; } li small { display: block; color: #8a5a72; }
+  #card { background: #fff6cf; } #card code { display: block; margin: 8px 0; font: 700 24px ui-monospace, monospace; overflow-wrap: anywhere; }
+  #msg { color: #b3164f; font-weight: 700; } #msg:empty { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kirboroni players</h1>
+  <p><a href="./">Back to the game</a></p>
+  <p id="msg" role="alert"></p>
+  <section id="signin" hidden>
+    <h2>Parent sign-in</h2>
+    <form id="inForm">
+      <label>Name<input id="inName" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label>Secret code<input id="inCode" type="password" autocomplete="current-password"></label>
+      <button>Sign in</button>
+    </form>
+  </section>
+  <section id="card" hidden>
+    <h2 id="cardTitle"></h2>
+    <code id="cardCode"></code>
+    <p>Write this down now. It won't be shown again.</p>
+    <button id="copy" class="plain">Copy code</button>
+  </section>
+  <div id="manage" hidden>
+    <section>
+      <h2>Add a player</h2>
+      <form id="addForm">
+        <label>Player name (not their full real name)<input id="addName" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16"></label>
+        <button>Add player</button>
+      </form>
+    </section>
+    <section><h2>Players</h2><ul id="list"></ul></section>
+  </div>
+</main>
+<script src="vendor/supabase-js-2.120.0.js"></script>
+<script>
+const db = supabase.createClient('https://fbhbepkbhllwwwadujit.supabase.co', 'sb_publishable_IQzKCgZDMUvZBg4cizskWg_lsbdSFbl', { auth: { storageKey: 'kiboroni-parent-session', detectSessionInUrl: false } });
+const $ = id => document.getElementById(id), say = t => { $('msg').textContent = t || ''; };
+async function call(body) {
+  const { data, error } = await db.functions.invoke('players', { body });
+  if (!error) return data;
+  let m = "Can't connect right now. Please try again.", status = 0;
+  try { status = error.context.status; m = (await error.context.json()).error || m; } catch (_) {}
+  if (status === 401 || status === 403) { await db.auth.signOut({ scope: 'local' }); show(false); }
+  throw new Error(m);
+}
+function show(inside) { $('signin').hidden = inside; $('manage').hidden = !inside; }
+function showCode(r) { $('cardTitle').textContent = `${r.username}'s secret code`; $('cardCode').textContent = r.code; $('copy').textContent = 'Copy code'; $('card').hidden = false; $('card').scrollIntoView({ block: 'center' }); }
+async function run(btn, fn) { say(); btn.disabled = true; try { await fn(); } catch (e) { say(e.message); } finally { btn.disabled = false; } }
+async function refresh() {
+  const { players } = await call({ action: 'list' });
+  show(true);
+  $('list').replaceChildren(...players.map(p => {
+    const li = document.createElement('li'), d = document.createElement('div'), n = document.createElement('strong'), s = document.createElement('small'), b = document.createElement('button');
+    const save = Array.isArray(p.solo_saves) ? p.solo_saves[0] : p.solo_saves;
+    n.textContent = p.username + (p.is_parent ? ' (parent)' : '');
+    s.textContent = save ? 'Last saved ' + new Date(save.updated_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'No saved progress yet';
+    b.className = 'plain'; b.textContent = 'New code';
+    let sure = false;
+    b.onclick = () => {
+      if (!sure) { sure = true; b.textContent = 'Replace the old code?'; setTimeout(() => { sure = false; b.textContent = 'New code'; }, 5000); return; }
+      run(b, async () => showCode(await call({ action: 'newCode', id: p.id })));
+    };
+    d.append(n, s); li.append(d, b); return li;
+  }));
+}
+$('inForm').onsubmit = e => { e.preventDefault(); run(e.submitter || $('inForm').querySelector('button'), async () => {
+  const { error } = await db.auth.signInWithPassword({ email: $('inName').value.trim().toLowerCase() + '@players.kirboroni.example', password: $('inCode').value.trim() });
+  if (error) throw new Error(error.status === 429 ? 'Too many tries. Wait a few minutes, then try again.' : error.status === 400 ? "That name and code don't match." : "Can't connect right now. Please try again.");
+  $('inCode').value = ''; await refresh();
+}); };
+$('addForm').onsubmit = e => { e.preventDefault(); run($('addForm').querySelector('button'), async () => { showCode(await call({ action: 'add', username: $('addName').value })); $('addName').value = ''; await refresh(); }); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('cardCode').textContent); $('copy').textContent = 'Copied'; } catch (_) { say('Select the code and copy it.'); } };
+db.auth.getSession().then(({ data }) => data.session ? refresh().catch(e => say(e.message)) : show(false));
+</script>
+</body>
+</html>

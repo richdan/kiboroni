@@ -37,6 +37,44 @@
   #puzzleBtn:hover { transform: translateY(-1px); }
   #puzzleBtn:focus-visible { outline: 3px solid #1f5f8f; outline-offset: 2px; }
   #puzzleTimer { margin-top: 6px; width: fit-content; padding: 4px 12px; border-radius: 999px; background: rgba(255,90,138,.92); color: #fff; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; text-shadow: none; border: 2px solid #fff; }
+  /* account button and window */
+  #acctBtn { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; margin: 6px 6px 0 0; padding: 5px 14px 5px 10px; border: 3px solid #fff; border-radius: 999px; background: #ffc4de; color: #7a2350; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
+  #acctBtn[hidden], #friendChip[hidden], #friendArrow[hidden], #chatBtn[hidden], #chatWin[hidden] { display: none; }
+  #chatBtn { pointer-events: auto; vertical-align: bottom; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; background: #d9c8ff; color: #4a2a8a; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
+  #chatWin { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(84px + env(safe-area-inset-top, 0px)); box-sizing: border-box; width: min(300px, calc(100% - 32px)); max-height: calc(100% - 100px); overflow: auto; padding: 12px 14px 14px; border-radius: 20px; background: rgba(255,255,255,.95); box-shadow: 0 8px 28px rgba(90,30,70,.28); }
+  #chatWin h3 { margin: 8px 0 6px; font-size: 15px; color: #7a2350; } #chatWin h3:first-of-type { margin-top: 0; }
+  #chatWin div { display: flex; flex-wrap: wrap; gap: 6px; }
+  #chatWin div button { min-height: 38px; padding: 4px 11px; border: 2px solid #f0b3cf; border-radius: 999px; background: #fff0f7; color: #7a2350; font: 700 15px 'Fredoka', sans-serif; cursor: pointer; }
+  #chatWin div button:active { transform: scale(.95); }
+  #chatClose { position: absolute; right: 8px; top: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #ffe0ee; color: #7a2350; font-size: 16px; cursor: pointer; }
+  #chatBtn:focus-visible, #chatWin button:focus-visible { outline: 3px solid #4a2a8a; outline-offset: 2px; }
+  @media (pointer: coarse) { #chatWin { max-height: calc(100% - 340px); } }
+  #friendChip { display: inline-block; vertical-align: bottom; width: max-content; white-space: nowrap; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; background: #fff; color: #7a2350; text-shadow: none; font: 700 16px 'Fredoka', sans-serif; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
+  #friendChip::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; background: var(--dot); }
+  #friendArrow { position: fixed; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: #a3246a; font: 700 15px 'Fredoka', sans-serif; transform: translate(-50%, -50%); pointer-events: none; }
+  #tog h3 { margin: 4px 0 8px; font-size: 18px; color: #7a2350; }
+  #togColours { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  #togColours button { width: 38px; height: 38px; padding: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #f0b3cf; cursor: pointer; }
+  #togColours button[aria-pressed="true"] { box-shadow: 0 0 0 4px #7a2350; }
+  #togCode strong { display: block; margin: 0 0 14px; padding: 10px; border-radius: 14px; background: #fff6cf; color: #5a2440; text-align: center; font-size: 32px; letter-spacing: 5px; -webkit-user-select: text; user-select: text; }
+  #togMsg { color: #b3164f; font-weight: 700; } #togMsg:empty { display: none; }
+  #acctBtn.warn { background: #ffe08a; color: #6b4300; }
+  #acctWin { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(90,30,70,.4); }
+  #acctWin[hidden], #acctWin [hidden] { display: none; }
+  .acct-panel { position: relative; box-sizing: border-box; width: min(380px, 100%); margin: auto; padding: 24px; border-radius: 24px; background: #fff; color: #7a3d5c; box-shadow: 0 16px 50px rgba(90,30,70,.35); }
+  .acct-panel h2 { margin: 0 40px 10px 0; color: #e0327f; font-size: 26px; overflow-wrap: anywhere; }
+  .acct-panel p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; }
+  .acct-panel label { display: block; margin-bottom: 12px; font-size: 15px; font-weight: 700; }
+  .acct-panel input { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px 12px; border: 2px solid #f0b3cf; border-radius: 12px; font: 500 18px 'Fredoka', sans-serif; color: #5a2440; -webkit-user-select: text; user-select: text; }
+  #acctMsg:empty { display: none; }
+  #acctMsg { color: #b3164f; font-weight: 700; }
+  .acct-main, .acct-plain { display: block; box-sizing: border-box; width: 100%; padding: 12px; margin-bottom: 10px; border: 0; border-radius: 999px; font: 700 18px 'Fredoka', sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+  .acct-main { background: #d92c78; color: #fff; }
+  .acct-plain { background: #fde4ef; color: #8a2358; }
+  .acct-main:disabled { opacity: .6; }
+  .acct-panel .acct-note { margin: 4px 0 0; font-size: 14px; }
+  #acctClose { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fde4ef; color: #8a2358; font-size: 18px; cursor: pointer; }
+  #acctBtn:focus-visible, .acct-panel :focus-visible { outline: 3px solid #1f8fe0; outline-offset: 2px; }
   /* puzzle info card (opens from a puzzle marker) */
   #puzzleCard { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(84px + env(safe-area-inset-top, 0px)); z-index: 12; width: min(400px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 16px 12px; border-radius: 20px; background: rgba(255,255,255,.96); border: 3px solid #fff; box-shadow: 0 8px 26px rgba(40,90,150,.28); color: #3d2a4a; font-size: 15px; line-height: 1.35; animation: pcIn .25s ease-out; pointer-events: auto; }
   @keyframes pcIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
@@ -99,9 +137,9 @@
   #modeBtn .mode-label { font: 700 9px 'Fredoka', sans-serif; letter-spacing: .6px; line-height: 1; margin-top: 1px; }
   #modeIcon svg { display: block; }
   #helpHide:focus-visible, #helpShow:focus-visible, #modeBtn:focus-visible { outline: 3px solid #4cb7ff; outline-offset: 2px; }
-  @media (pointer: coarse) {
-    #hud { right: calc(244px + env(safe-area-inset-right, 0px)); }
-    #hud h1 { font-size: 30px; line-height: 1.05; }
+  @media (pointer: coarse), (max-width: 600px) {
+    #hud { right: calc(16px + env(safe-area-inset-right, 0px)); }
+    #hud h1 { font-size: 30px; line-height: 1.05; margin-right: 228px; } /* only the title shares its row with the round buttons */
     #hud h1 .byline { display: block; font-size: 12px; }
     html #mute { width: 46px; height: 46px; top: calc(13px + env(safe-area-inset-top, 0px)); }
     html #shopBtn, html #gemBtn, html #modeBtn { width: 48px; height: 48px; }
@@ -226,6 +264,9 @@
     <div id="keyChip" hidden role="status" title="You have the key card"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h4"/></svg><span>Key card</span></div>
     <button id="torchBtn" hidden aria-pressed="false" title="Torch (T)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 6H9zM9 9h6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M12 13v2"/></svg><span>Torch off</span></button>
   </div>
+  <button id="acctBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><span id="acctName">Sign in</span></button>
+  <div id="friendChip" role="status" hidden></div>
+  <button id="chatBtn" type="button" hidden aria-expanded="false" aria-controls="chatWin" title="Emotes and phrases (C)">Chat</button>
   <div id="puzzleTimer" hidden></div>
   <button id="helpShow" hidden aria-label="Show tips">?</button>
   <div id="help">
@@ -275,6 +316,50 @@
   </div>
 </div>
 <div id="trashLayer"></div>
+<div id="chatWin" role="region" aria-label="Emotes and phrases" hidden>
+  <button id="chatClose" type="button" aria-label="Close">✕</button>
+  <h3>Emotes</h3><div id="chatEmotes"></div>
+  <h3>Say</h3><div id="chatPhrases"></div>
+  <h3>Colours</h3><div id="chatColours"></div>
+</div>
+<div id="friendArrow" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 4l17 8-17 8 4-8z"/></svg><span></span></div>
+<div id="acctWin" hidden>
+  <div class="acct-panel" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+    <button id="acctClose" aria-label="Close">✕</button>
+    <h2 id="acctTitle">Sign in</h2>
+    <div id="acctInfo" hidden>
+      <p id="acctState" role="status"></p>
+      <button id="acctResume" class="acct-main" hidden>Carry on here</button>
+      <div id="tog" hidden>
+        <h3>Your colour</h3>
+        <div id="togColours" role="group" aria-label="Your colour"></div>
+        <h3>Play together</h3>
+        <p id="togNote"></p>
+        <div id="togCode" hidden><p>Tell your friend this game code:</p><strong id="togCodeText"></strong></div>
+        <div id="togList"></div>
+        <button id="togStart" type="button" class="acct-main">Start a new game</button>
+        <form id="togJoin"><label>Friend's game code<input id="togJoinCode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10"></label><button id="togJoinGo" class="acct-plain">Join</button></form>
+        <button id="togLeave" type="button" class="acct-plain" hidden>Stop playing together</button>
+        <p id="togMsg" role="alert"></p>
+      </div>
+      <a id="acctParent" class="acct-main" href="players.html" hidden>Manage players</a>
+      <button id="acctOut" class="acct-plain">Sign out</button>
+    </div>
+    <form id="acctForm">
+      <p>Sign in to save your progress and carry on from any device.</p>
+      <label>Player name<input id="acctUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16"></label>
+      <label>Secret code<input id="acctCode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"></label>
+      <p id="acctMsg" role="alert"></p>
+      <button id="acctGo" class="acct-main">Sign in</button>
+      <p class="acct-note">No account? Ask the parent who looks after the game.</p>
+    </form>
+    <div id="acctBring" hidden>
+      <p id="acctBringText"></p>
+      <button id="acctYes" class="acct-main">Yes, move it</button>
+      <button id="acctNo" class="acct-plain">No, start fresh</button>
+    </div>
+  </div>
+</div>
 <div id="battleHud">
   <div id="bossBar" hidden><span id="bossName">King Grumblob</span><div class="bar"><i id="bossFill"></i></div></div>
   <div class="bh-row">
@@ -312,6 +397,54 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// Progress that belongs to a player. A save waiting to be swapped in is written before anything reads it.
+const SAVE_KEYS = ['coins', 'owned', 'puzzles', 'cellar', 'safe', 'placed'];
+try {
+  const next = JSON.parse(localStorage.getItem('kiboroni-apply'));
+  if (next) {
+    for (const k of SAVE_KEYS) { const v = next.data[k]; if (typeof v === 'string') localStorage.setItem('kiboroni-' + k, v); else localStorage.removeItem('kiboroni-' + k); }
+    if (next.meta) localStorage.setItem('kiboroni-cloud', JSON.stringify(next.meta)); else localStorage.removeItem('kiboroni-cloud');
+    localStorage.removeItem('kiboroni-apply');
+  }
+} catch (_) {}
+
+// The shared house, when playing in one. Everything in it is a record with a version (v) and who wrote it (w).
+// The newest version always wins, so live messages, reconnecting and the online save can all simply be merged.
+const WORLD = (() => { try { return ['richdan.github.io', 'localhost', '127.0.0.1'].includes(location.hostname) && localStorage.getItem('kiboroni-cloud') && sessionStorage.getItem('kiboroni-room') || null; } catch (_) { return null; } })();
+const newWorld = () => ({ items: new Map(), puzzles: new Set(), cellar: false, paid: new Map() });
+const newer = (a, b) => a.v > b.v || (a.v === b.v && a.w > b.w);
+const goodId = id => typeof id === 'string' && /^[\w.-]{1,40}$/.test(id) && id !== '__proto__';
+const nums = (a, n, max) => Array.isArray(a) && a.length === n && a.every(v => Number.isFinite(v) && Math.abs(v) <= max);
+function cleanItem(r) { // nothing from outside is trusted until it has been through here
+  if (!r || !Number.isInteger(r.v) || r.v < 1 || r.v > 1e9 || !goodId(r.w)) return null;
+  if (r.g) return { v: r.v, w: r.w, g: 1, ...(r.s ? { s: 1 } : {}) };
+  if (!nums(r.p, 3, 400) || !nums(r.q, 4, 1.01) || Math.abs(Math.hypot(...r.q) - 1) > 0.05) return null;
+  const out = { v: r.v, w: r.w, p: r.p, q: r.q };
+  if (typeof r.n === 'string' && r.n.length <= 60) { out.n = r.n; out.c = Number.isFinite(r.c) ? Math.min(1e5, Math.max(0, r.c)) : 0; out.b = goodId(r.b) ? r.b : ''; }
+  return out;
+}
+function mergeWorld(into, inc) { // returns what changed
+  const ch = { items: [], puzzles: [], cellar: false, paid: false };
+  if (!inc || typeof inc !== 'object') return ch;
+  for (const [id, raw] of Object.entries(inc.items || {})) {
+    const r = goodId(id) && cleanItem(raw), old = into.items.get(id);
+    if (r && (!old || newer(r, old))) { into.items.set(id, r); ch.items.push([id, r, old]); }
+  }
+  for (const id of Array.isArray(inc.puzzles) ? inc.puzzles : []) if (goodId(id) && !into.puzzles.has(id)) { into.puzzles.add(id); ch.puzzles.push(id); }
+  if (inc.cellar === true && !into.cellar) into.cellar = ch.cellar = true;
+  for (const [u, ids] of Object.entries(inc.paid || {})) {
+    if (!goodId(u) || !Array.isArray(ids)) continue;
+    if (!into.paid.has(u)) into.paid.set(u, new Set());
+    for (const id of ids) if (goodId(id) && !into.paid.get(u).has(id)) { into.paid.get(u).add(id); ch.paid = true; }
+  }
+  return ch;
+}
+const worldMeta = w => ({ puzzles: [...w.puzzles], cellar: w.cellar, paid: Object.fromEntries([...w.paid].map(([u, s]) => [u, [...s]])) });
+const worldJSON = w => ({ items: Object.fromEntries([...w.items].filter(([id]) => !id.startsWith('s_'))), // snacks dropped by monsters aren't kept
+  ...worldMeta(w) });
+const world = newWorld();
+if (WORLD) { try { mergeWorld(world, JSON.parse(localStorage.getItem('kiboroni-world-' + WORLD))); } catch (_) {} }
 
 // ---------------------------------------------------------------------------
 // Renderer / scene
@@ -907,7 +1040,8 @@ place(sofa(0x8fd3ff, 1.25), -8.3, -3.1, Math.PI / 2);
 // the cellar door hides under the bookshelf; once it has been unlocked the bookshelf stays pushed aside
 const CELLAR = { x: -9.55, z: -5.8 };
 let cellarOpen = false;
-try { cellarOpen = localStorage.getItem('kiboroni-cellar') === '1'; } catch (_) {}
+if (WORLD) cellarOpen = world.cellar;
+else try { cellarOpen = localStorage.getItem('kiboroni-cellar') === '1'; } catch (_) {}
 const houseBookshelf = cellarOpen ? place(bookshelf(), -8.85, -6.6, 0) : place(bookshelf(), -9.6, -5.8, Math.PI / 2);
 place(floorLamp(), -9.2, -0.2);
 place(plant(1.1), -1.8, -6.4);
@@ -1769,33 +1903,35 @@ function updatePlayer(dt, t) {
   } else mm.opacity += (0 - mm.opacity) * Math.min(1, dt * 8);
   marker.visible = mm.opacity > 0.02;
 
-  // ---- animation ----
-  const speed = Math.hypot(player.vel.x, player.vel.z);
-  const k = kibo;
-  k.root.position.copy(player.pos);
-  k.root.rotation.y = player.yaw;
-  k.root.scale.setScalar(0.62 * player.sizeK);
+  poseKirboroni(kibo, player, dt, t, floating, !!held, powers.has('rainbow'));
+}
+// Draws a puffer (k) the way its player (p) is moving. Used for you and for a friend playing with you.
+function poseKirboroni(k, p, dt, t, floating, holding, rainbow) {
+  const speed = Math.hypot(p.vel.x, p.vel.z);
+  k.root.position.copy(p.pos);
+  k.root.rotation.y = p.yaw;
+  k.root.scale.setScalar(0.62 * p.sizeK);
 
   // squash spring
-  player.squashV += (-player.squash * 120 - player.squashV * 12) * dt;
-  player.squash += player.squashV * dt;
-  const sq = clamp(player.squash, -0.35, 0.4);
-  const air = player.grounded ? 0 : clamp(player.vy * 0.015, -0.08, 0.1);
+  p.squashV += (-p.squash * 120 - p.squashV * 12) * dt;
+  p.squash += p.squashV * dt;
+  const sq = clamp(p.squash, -0.35, 0.4);
+  const air = p.grounded ? 0 : clamp(p.vy * 0.015, -0.08, 0.1);
   k.body.scale.set(1 + sq * 0.6 - air * 0.5, 1 - sq + air, 1 + sq * 0.6 - air * 0.5);
-  if (player.ko > 0) k.body.scale.set(1.35, 0.5, 1.35); // squashed flat and dizzy
+  if (p.ko > 0) k.body.scale.set(1.35, 0.5, 1.35); // squashed flat and dizzy
 
-  const walking = player.grounded && speed > 0.4;
-  player.walkPhase += dt * (walking ? speed * 3.4 : 0);
-  const ph = player.walkPhase;
+  const walking = p.grounded && speed > 0.4;
+  p.walkPhase += dt * (walking ? speed * 3.4 : 0);
+  const ph = p.walkPhase;
   const bob = walking ? Math.abs(Math.sin(ph)) * 0.07 : Math.sin(t * 2.2) * 0.012;
   k.body.position.y = bob;
   k.body.rotation.x = walking ? 0.12 * (speed / SPEED) : 0;
   k.body.rotation.z = walking ? Math.sin(ph) * 0.07 : 0;
 
-  player.chomp = Math.max(0, (player.chomp || 0) - dt * 3);
-  player.yum = Math.max(0, (player.yum || 0) - dt * 1.2);
-  k.mouth.scale.setScalar(1 + Math.abs(Math.sin(player.chomp * 14)) * player.chomp * 0.9);
-  const inf = 1 + player.inflate * 0.28 + player.yum * 0.14 + (walking ? 0 : Math.sin(t * 2.2) * 0.012);
+  p.chomp = Math.max(0, (p.chomp || 0) - dt * 3);
+  p.yum = Math.max(0, (p.yum || 0) - dt * 1.2);
+  k.mouth.scale.setScalar(1 + Math.abs(Math.sin(p.chomp * 14)) * p.chomp * 0.9);
+  const inf = 1 + p.inflate * 0.28 + p.yum * 0.14 + (walking ? 0 : Math.sin(t * 2.2) * 0.012);
   k.puff.scale.setScalar(inf);
 
   k.feet.forEach((f, i) => {
@@ -1804,33 +1940,34 @@ function updatePlayer(dt, t) {
       f.position.z = 0.06 + Math.sin(ph + (i ? Math.PI : 0)) * 0.16;
       f.position.y = 0.08 + Math.max(0, Math.cos(ph + (i ? Math.PI : 0))) * 0.08;
       f.rotation.x = -Math.sin(ph + (i ? Math.PI : 0)) * 0.4;
-    } else if (!player.grounded) {
-      f.position.z = 0.02; f.position.y = 0.04 - player.inflate * 0.05; f.rotation.x = 0.5;
+    } else if (!p.grounded) {
+      f.position.z = 0.02; f.position.y = 0.04 - p.inflate * 0.05; f.rotation.x = 0.5;
     } else {
       f.position.z += (0.06 - f.position.z) * 0.3; f.position.y += (0.08 - f.position.y) * 0.3; f.rotation.x *= 0.7;
     }
     f.position.x = s * 0.2;
   });
 
-  const flapSpeed = floating ? 30 : !player.grounded ? 18 : walking ? 12 : 3;
-  const flapAmt = floating ? 0.55 : !player.grounded ? 0.4 : walking ? 0.3 : 0.15;
+  const flapSpeed = floating ? 30 : !p.grounded ? 18 : walking ? 12 : 3;
+  const flapAmt = floating ? 0.55 : !p.grounded ? 0.4 : walking ? 0.3 : 0.15;
   const flap = Math.sin(t * flapSpeed) * flapAmt;
-  player.holdK = (player.holdK || 0) + ((held ? 1 : 0) - (player.holdK || 0)) * Math.min(1, dt * 10);
-  k.finL.rotation.y = k.finL.userData.base + flap * (1 - player.holdK * 0.6);
-  k.finR.rotation.y = k.finR.userData.base - flap * (1 - player.holdK * 0.6);
-  k.finL.rotation.z = -player.holdK * 1.1;
-  k.finR.rotation.z = player.holdK * 1.1;
+  p.holdK = (p.holdK || 0) + ((holding ? 1 : 0) - (p.holdK || 0)) * Math.min(1, dt * 10);
+  k.finL.rotation.y = k.finL.userData.base + flap * (1 - p.holdK * 0.6);
+  k.finR.rotation.y = k.finR.userData.base - flap * (1 - p.holdK * 0.6);
+  k.finL.rotation.z = -p.holdK * 1.1;
+  k.finR.rotation.z = p.holdK * 1.1;
   k.tail.rotation.y = k.tail.userData.base + Math.sin(t * flapSpeed * 0.7) * flapAmt * 0.8;
 
   // blink
-  player.blinkT -= dt;
+  p.blinkT -= dt;
   let eyeS = 1;
-  if (player.blinkT < 0.12) eyeS = Math.max(0.1, Math.abs(player.blinkT - 0.06) / 0.06);
-  if (player.blinkT < 0) player.blinkT = rnd(2, 5);
+  if (p.blinkT < 0.12) eyeS = Math.max(0.1, Math.abs(p.blinkT - 0.06) / 0.06);
+  if (p.blinkT < 0) p.blinkT = rnd(2, 5);
   k.eyes.forEach(e => e.scale.y = eyeS);
   if (k.anim) k.anim(t, speed / SPEED);
-  if (powers.has('rainbow')) k.bodyMat.color.setHSL((t * 0.3) % 1, 0.85, 0.7);
+  if (rainbow) k.bodyMat.color.setHSL((t * 0.3) % 1, 0.85, 0.7);
   k.gem.rotation.z = Math.sin(t * 2.2) * 0.12 - (walking ? Math.sin(ph) * 0.15 : 0);
+  if (p.emote) emotePose(k, p, dt);
 }
 
 let held = null;
@@ -1853,7 +1990,7 @@ function grabOrDrop(specific) {
   const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
   let best = null, bestS = Infinity, bestHeavy = null;
   for (const p of props) {
-    if (specific && p !== specific) continue;
+    if (p.held || (specific && p !== specific)) continue;
     const r = reachable(p);
     if (!r.ok) continue;
     const s = r.d - p.r - (r.dx * fx + r.dz * fz) / Math.max(r.d, 1e-3) * 0.3; // prefer things in front
@@ -1874,13 +2011,17 @@ function grabOrDrop(specific) {
 }
 // Super Strength: furniture becomes a carryable object until it is put down and settles
 function liftHeavy(g) {
+  const p = loosen(g);
+  props.forEach(q => { if (!q.held && !q.remote) q.asleep = false; }); // anything resting on it drops
+  pickUp(p);
+  sfx.heave();
+}
+function loosen(g) {
   for (let i = colliders.length - 1; i >= 0; i--) if (colliders[i].owner === g) colliders.splice(i, 1);
   g.traverse(o => { if (o.isMesh && o.userData.solid) o.userData.wasSolid = true; });
   const p = registerProp(g, { bounce: 0.08 });
   p.heavy = true;
-  props.forEach(q => { if (!q.held) q.asleep = false; }); // anything resting on it drops
-  pickUp(p);
-  sfx.heave();
+  return p;
 }
 function solidify(p) {
   const i = props.indexOf(p); if (i >= 0) props.splice(i, 1);
@@ -1895,6 +2036,8 @@ function solidify(p) {
   });
 }
 function pickUp(p) {
+  if (p.held) return; // a friend is carrying it
+  netClaim(p);
   if (p.food) { if (!p.eaten) { p.eaten = true; eatFood(p); } return; } // grabbing a snack eats it
   held = p; p.held = true; p.asleep = false; p.vel.set(0, 0, 0);
   p.liftT = 0; p.from = p.obj.position.clone();
@@ -1947,8 +2090,9 @@ function updateProps(dt) {
       o.position.x += nx * (minD - d); o.position.z += nz * (minD - d);
       const push = Math.max(1.2, player.vel.x * nx + player.vel.z * nz) * (p.rolls ? 1.4 : 0.9) * (kibo.skin.ability.push || 1) * (powers.has('shield') ? 1.5 : 1);
       p.vel.x = nx * push + player.vel.x * 0.3; p.vel.z = nz * push + player.vel.z * 0.3;
-      p.asleep = false;
+      p.asleep = false; netClaim(p);
     }
+    if (p.remote) { driveRemote(p, dt); continue; }
     if (p.asleep) continue;
     const ox = o.position.x, oz = o.position.z;
     tmpP.x = ox + p.vel.x * dt; tmpP.z = oz + p.vel.z * dt;
@@ -1980,7 +2124,7 @@ function updateProps(dt) {
       axTmp.set(mvz, 0, -mvx).normalize();
       o.quaternion.premultiply(qTmp.setFromAxisAngle(axTmp, dist / p.r));
     } else if (!p.grounded) o.rotation.y += p.spin * dt;
-    if (p.grounded && Math.hypot(p.vel.x, p.vel.z) < (p.heavy ? 0.2 : 0.03)) { p.vel.set(0, 0, 0); p.asleep = true; if (p.heavy) settled.push(p); }
+    if (p.grounded && Math.hypot(p.vel.x, p.vel.z) < (p.heavy ? 0.2 : 0.03)) { p.vel.set(0, 0, 0); p.asleep = true; netSettle(p); if (p.heavy) settled.push(p); }
   }
 }
 
@@ -2475,10 +2619,21 @@ function commitPlacing() {
   const { item, ghost } = placing;
   const price = SHOP_PRICES[item.name] ?? 0;
   if (!spendCoins(price)) { showBanner(`You need ${price - coinCount} more coins`); sfx.drop(); endPlacing(); return; }
+  const entry = addShopItem(item, ghost.position, placing.rot, price), { obj } = entry;
+  savePlaced(); netPlaced(entry);
+  obj.userData.fullScale = obj.scale.clone();
+  obj.scale.multiplyScalar(0.01);
+  spawnAnims.push({ obj, t: 0 });
+  sfx.grab();
+  for (let i = 0; i < 4; i++) setTimeout(() => sfx.pop(rnd(0.05, 0.12)), 60 + i * 70);
+  endPlacing();
+}
+// put a shop item into the world (newly bought, or restored from a save)
+function addShopItem(item, pos, rot, paid, id = Math.random().toString(36).slice(2, 10)) {
   const obj = item.make();
-  obj.position.copy(ghost.position); obj.rotation.y = placing.rot;
+  obj.position.copy(pos); obj.rotation.y = rot;
   scene.add(obj); obj.updateMatrixWorld(true);
-  const entry = { obj, item, cols: [], prop: null, top: new THREE.Box3().setFromObject(obj).max.y - obj.position.y, linger: 0, paid: price };
+  const entry = { id, obj, item, buyer: world.items.get(id)?.b, cols: [], prop: null, top: new THREE.Box3().setFromObject(obj).max.y - obj.position.y, linger: 0, paid };
   if (item.kind === 'prop' || item.kind === 'food') entry.prop = registerProp(obj, item.opts || {});
   if (item.kind === 'food') { entry.prop.food = true; entry.prop.foodColor = obj.userData.food; entry.prop.foodName = item.name; }
   else if (item.kind === 'solid') {
@@ -2492,12 +2647,8 @@ function commitPlacing() {
   }
   if (item.kind === 'solid') heavies.add(obj);
   addPlaced(entry);
-  obj.userData.fullScale = obj.scale.clone();
-  obj.scale.multiplyScalar(0.01);
-  spawnAnims.push({ obj, t: 0 });
-  sfx.grab();
-  for (let i = 0; i < 4; i++) setTimeout(() => sfx.pop(rnd(0.05, 0.12)), 60 + i * 70);
-  endPlacing();
+  if (WORLD) netAdd(id, obj);
+  return entry;
 }
 function updateSpawnAnims(dt) {
   for (let i = spawnAnims.length - 1; i >= 0; i--) {
@@ -2637,7 +2788,7 @@ function renderHolo() {
     const hs = document.createElement('span');
     const nDone = L.puzzles.filter(p => solvedPuzzles.has(p.id)).length;
     hs.textContent = level === 0
-      ? (hasKeycard() ? `${nDone}/${L.puzzles.length} solved · You have the key card! The cellar door is under the bookshelf.` : `${nDone}/${L.puzzles.length} solved · Solve them all to earn the key card to the cellar.`)
+      ? (hasKeycard() ? `${nDone}/${L.puzzles.length} solved · You have the key card! The cellar door is under the bookshelf.` : `${nDone}/${L.puzzles.length} solved · ${WORLD ? 'The two-player puzzles are a bonus. Solve the rest' : 'Solve them all'} to earn the key card to the cellar.`)
       : `${nDone}/${L.puzzles.length} solved` + (torch.owned ? '' : ' · Find the torch by the stairs first!');
     head.append(hb, hs);
     holoGridEl.replaceChildren(head, ...LEVELS[level].puzzles.map(pz => {
@@ -2645,7 +2796,7 @@ function renderHolo() {
       const b = document.createElement('div');
       b.className = 'puzzle' + (done ? ' on' : '');
       b.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${done ? TICK : PIECE}</svg></span><span class="nm"></span><span class="stars"></span><span class="ab"></span><span class="st"></span>`;
-      b.querySelector('.nm').textContent = pz.name;
+      b.querySelector('.nm').textContent = pz.duo ? `${pz.name} (2 players)` : pz.name;
       const stars = b.querySelector('.stars'); stars.textContent = '★'.repeat(pz.stars) + '☆'.repeat(3 - pz.stars);
       stars.setAttribute('aria-label', ['', 'Easy', 'Medium', 'Hard'][pz.stars]);
       const ab = b.querySelector('.ab');
@@ -2826,6 +2977,7 @@ function updatePowers(dt, t) {
 let snacksEaten = 0;
 const eatAnims = [];
 function eatFood(p) {
+  netGone(p.obj);
   const i = props.indexOf(p); if (i >= 0) props.splice(i, 1);
   if (held === p) held = null;
   if (mouse.grabProp === p) { mouse.grabProp = null; mouse.target = null; }
@@ -2866,7 +3018,7 @@ function yumLabel(text, at = null, color = null) {
 // ---------------------------------------------------------------------------
 // Monsters: cute, silly enemies that pop up and chase Kirboroni
 // ---------------------------------------------------------------------------
-const battle = { on: false, hearts: 5, maxHearts: 5, invuln: 0, spawnT: 5, defeated: 0, sinceBoss: 0, bossDue: false, bossWins: 0, shake: 0 };
+const battle = { on: false, lead: true, hearts: 5, maxHearts: 5, invuln: 0, spawnT: 5, defeated: 0, sinceBoss: 0, bossDue: false, bossWins: 0, shake: 0 };
 const BOSS_AFTER = 8;
 const enemies = [];
 player.ko = 0;
@@ -2947,6 +3099,7 @@ function freeSpot(r, minDist) {
   for (let tries = 0; tries < 40; tries++) {
     const x = rnd(HOUSE.x1 + 1, HOUSE.x2 - 1), z = rnd(HOUSE.z1 + 1, HOUSE.z2 - 1);
     if (Math.hypot(x - player.pos.x, z - player.pos.z) < minDist) continue;
+    const fp = room.friend?.p.pos; if (fp && Math.hypot(x - fp.x, z - fp.z) < minDist) continue;
     let ok = true;
     for (const c of colliders) {
       const cx = clamp(x, c.minX, c.maxX), cz = clamp(z, c.minZ, c.maxZ);
@@ -2956,10 +3109,10 @@ function freeSpot(r, minDist) {
   }
   return null;
 }
-function spawnEnemy(kind, at = null) {
+function spawnEnemy(kind, at = null, id = 'm' + netMe().slice(0, 4) + '-' + monsterN++) {
   const e = kind === 'boss' ? makeKingGrumblob() : kind === 'blob' ? makeGrumblob() : kind === 'sock' ? makeSockMonster() : makeDustBunny();
   const pos = at || freeSpot(e.r, e.boss ? 5 : 4); if (!pos) return null;
-  Object.assign(e, { pos, vel: new V3(), yaw: Math.atan2(player.pos.x - pos.x, player.pos.z - pos.z), t: rnd(0, 5), seed: rnd(0, 10), maxHp: e.hp, flash: 0, state: 'spawn', k: 0, hopY: 0, jumpT: 4, jump: null, minions: false, hitCool: 0 });
+  Object.assign(e, { id, pos, vel: new V3(), yaw: Math.atan2(player.pos.x - pos.x, player.pos.z - pos.z), t: rnd(0, 5), seed: rnd(0, 10), maxHp: e.hp, flash: 0, state: 'spawn', k: 0, hopY: 0, jumpT: 4, jump: null, minions: false, hitCool: 0 });
   e.baseScale = e.root.scale.x;
   e.root.traverse(o => { o.userData.enemy = e; });
   e.root.position.copy(pos); e.root.scale.setScalar(0.001);
@@ -2971,11 +3124,14 @@ function spawnEnemy(kind, at = null) {
 }
 function hitEnemy(e, dmg, dir) {
   if (e.state === 'dying') return;
-  e.hp -= dmg; e.flash = 1;
-  if (dir) { const l = Math.hypot(dir.x, dir.z) || 1; e.vel.x += dir.x / l * (e.boss ? 1.5 : 5); e.vel.z += dir.z / l * (e.boss ? 1.5 : 5); }
+  e.flash = 1;
+  if (!battle.lead) netSend('e', { k: 'hit', i: e.id, n: dmg, v: dir ? [f1(clamp(dir.x, -99, 99)), f1(clamp(dir.z, -99, 99))] : 0 }); // the leader takes it from here
+  else e.hp -= dmg;
+  if (dir && battle.lead) { const l = Math.hypot(dir.x, dir.z) || 1; e.vel.x += dir.x / l * (e.boss ? 1.5 : 5); e.vel.z += dir.z / l * (e.boss ? 1.5 : 5); }
   sfx.squeak(e.pitch);
   const top = e.pos.clone(); top.y += e.h + 0.2;
   if (Math.random() < 0.5) yumLabel(['Bonk!', 'Boop!', 'Eep!', 'Oof!', 'Squish!'][Math.floor(rnd(0, 5))], top, '#8a5cf0');
+  if (!battle.lead) return;
   if (e.boss && !e.minions && e.hp <= e.maxHp / 2) { // the King calls for backup
     e.minions = true;
     [-1, 1].forEach(sd => spawnEnemy('bunny', e.pos.clone().add(new V3(sd * 1.2, 0, 0.6))));
@@ -3008,7 +3164,7 @@ function defeatEnemy(e, counted) {
   if (e.boss) {
     battle.bossWins++; battle.sinceBoss = 0;
     document.getElementById('bossBar').hidden = true;
-    showBanner('You beat King Grumblob!'); sfx.fanfare(true);
+    showBanner(room.friend?.level === level ? 'You beat King Grumblob together!' : 'You beat King Grumblob!'); sfx.fanfare(true); netSend('e', { k: 'won' });
     for (let i = 0; i < 3; i++) dropSnack(e.pos);
     enemies.forEach(o => { if (o !== e && o.state !== 'dying') defeatEnemy(o, false); });
   } else {
@@ -3022,14 +3178,20 @@ function defeatEnemy(e, counted) {
   renderBattle();
 }
 function dropSnack(at) {
-  const foods = SHOP.find(t => t.tab === 'Food').items;
-  const item = foods[Math.floor(rnd(0, foods.length))];
+  const f = Math.floor(rnd(0, SHOP.find(t => t.tab === 'Food').items.length)), pos = new V3(at.x + rnd(-0.3, 0.3), 0.4, at.z + rnd(-0.3, 0.3));
+  const id = WORLD && 's_' + Math.random().toString(36).slice(2, 10);
+  const p = makeSnack(f, pos, id);
+  p.asleep = p.grounded = false; p.vel.set(rnd(-1.5, 1.5), 4, rnd(-1.5, 1.5));
+  if (id) { netSend('e', { k: 'snack', f, p: [r3(pos.x), r3(pos.y), r3(pos.z)], i: id }); netClaim(p); }
+}
+function makeSnack(f, pos, id) {
+  const foods = SHOP.find(t => t.tab === 'Food').items, item = foods[Math.abs(Math.floor(+f || 0)) % foods.length];
   const obj = item.make();
-  obj.position.set(at.x + rnd(-0.3, 0.3), 0.4, at.z + rnd(-0.3, 0.3));
-  scene.add(obj);
+  obj.position.copy(pos); scene.add(obj);
   const p = registerProp(obj);
-  Object.assign(p, { food: true, foodColor: obj.userData.food, foodName: item.name, asleep: false, grounded: false });
-  p.vel.set(rnd(-1.5, 1.5), 4, rnd(-1.5, 1.5));
+  Object.assign(p, { food: true, foodColor: obj.userData.food, foodName: item.name });
+  if (id) netAdd(id, obj);
+  return p;
 }
 function hurtPlayer(fromX, fromZ) {
   if (battle.invuln > 0 || player.ko > 0) return;
@@ -3093,8 +3255,8 @@ function setMode(game, announce = true) {
   renderBattle();
   try { localStorage.setItem('kiboroni-mode', game ? 'game' : 'play'); } catch (_) {}
 }
-document.getElementById('modeBtn').addEventListener('click', () => setMode(!battle.on));
-addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && shopEl.hidden && !holo.open) setMode(!battle.on); });
+document.getElementById('modeBtn').addEventListener('click', switchMode);
+addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && shopEl.hidden && !holo.open) switchMode(); });
 
 // collapsible tips box (starts collapsed on touch screens)
 {
@@ -3110,7 +3272,8 @@ addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && shopEl.
 // boss slam shockwave + dizzy stars
 const waveMat = new THREE.MeshBasicMaterial({ color: 0xb79cff, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
 const waves = [];
-function shockwave(at) {
+function shockwave(at, theirs) {
+  if (!theirs) netSend('e', { k: 'wave', x: f1(at.x), z: f1(at.z) });
   const m = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48), waveMat.clone()); m.rotation.x = -Math.PI / 2; m.position.set(at.x, 0.05, at.z); scene.add(m);
   waves.push({ m, t: 0, hit: false });
   battle.shake = 1; sfx.slam();
@@ -3130,6 +3293,7 @@ const dizzy = new THREE.Group();
 }
 const pupilLook = new V3();
 function updateBattle(dt, t) {
+  battle.lead = leadsFight();
   // invulnerability blink + knock-out
   battle.invuln = Math.max(0, battle.invuln - dt);
   kibo.root.visible = !(battle.invuln > 0 && player.ko <= 0 && Math.floor(t * 14) % 2 === 0);
@@ -3140,9 +3304,12 @@ function updateBattle(dt, t) {
     dizzy.children.forEach((s, i) => { const a = t * 4 + i * 2.09; s.position.set(Math.cos(a) * 0.32, Math.sin(t * 6 + i) * 0.04, Math.sin(a) * 0.32); s.rotation.y = t * 3; });
     if (player.ko <= 0) {
       battle.hearts = battle.maxHearts; battle.invuln = 2.5;
-      enemies.forEach(e => { if (e.state !== 'dying') defeatEnemy(e, false); });
-      battle.bossDue = battle.bossDue || battle.sinceBoss >= BOSS_AFTER;
-      battle.spawnT = 3;
+      const f = room.friend, fighting = f && f.level === level && !f.away && f.p.ko <= 0; // a friend kept the fight going
+      if (battle.lead && !fighting) {
+        enemies.forEach(e => { if (e.state !== 'dying') defeatEnemy(e, false); });
+        battle.bossDue = battle.bossDue || battle.sinceBoss >= BOSS_AFTER;
+        battle.spawnT = 3;
+      }
       showBanner('Back on your fins!'); renderBattle();
     }
   }
@@ -3153,9 +3320,10 @@ function updateBattle(dt, t) {
     if (!w.hit && player.grounded && Math.abs(d - R) < 0.4) { w.hit = true; hurtPlayer(w.m.position.x, w.m.position.z); }
     if (w.t >= 1) { scene.remove(w.m); w.m.material.dispose(); waves.splice(i, 1); }
   }
-  const paused = holo.open || !shopEl.hidden || !!placing;
+  const lead = battle.lead, targets = fightTargets(), fr = room.friend;
+  const resting = myPause(), paused = resting && !(fr && fr.level === level && !fr.away && !fr.busy); // menus only stop the monsters if nobody else is fighting
   // spawning
-  if (battle.on && !paused && player.ko <= 0) {
+  if (lead && battle.on && !paused && targets.length) {
     battle.spawnT -= dt;
     const bossAlive = enemies.some(e => e.boss && e.state !== 'dying');
     const normal = enemies.filter(e => !e.boss && e.state !== 'dying').length;
@@ -3191,10 +3359,12 @@ function updateBattle(dt, t) {
     if (paused) continue;
     e.t += dt;
     e.hitCool = Math.max(0, e.hitCool - dt);
-    const dx = player.pos.x - e.pos.x, dz = player.pos.z - e.pos.z, dist = Math.hypot(dx, dz) || 1;
+    if (!lead) followMonster(e, dt);
+    const chase = nearestTo(e, targets), dx = chase.x - e.pos.x, dz = chase.z - e.pos.z, dist = Math.hypot(dx, dz) || 1;
     const nx = dx / dist, nz = dz / dist;
     let wx = 0, wz = 0, hop = 0;
-    const cheering = player.ko > 0 || !battle.on;
+    const cheering = !targets.length || !battle.on;
+    if (lead) {
     e.retreat = Math.max(0, (e.retreat || 0) - dt);
     if (e.state === 'chase' && !cheering && e.retreat > 0) {
       wx = -nx * e.speed * 0.6; wz = -nz * e.speed * 0.6; // backs off, giggling
@@ -3245,18 +3415,19 @@ function updateBattle(dt, t) {
     const sp = Math.hypot(e.vel.x, e.vel.z);
     if (sp > 0.3) e.yaw = lerpAngle(e.yaw, Math.atan2(e.vel.x, e.vel.z), Math.min(1, dt * 8));
     else e.yaw = lerpAngle(e.yaw, Math.atan2(nx, nz), Math.min(1, dt * 4));
+    } else hop = e.hopY;
     e.root.position.copy(e.pos); e.root.rotation.y = e.yaw;
     if (e.state === 'chase') { const sq = e.kind === 'blob' || e.boss ? Math.max(0, 0.12 - hop) : 0; e.body.scale.set(1 + sq, 1 - sq, 1 + sq); }
     // googly eyes follow Kirboroni and jiggle
     e.pupils.forEach((p, k) => {
-      p.parent.worldToLocal(pupilLook.set(player.pos.x, player.pos.y + 0.3, player.pos.z));
+      p.parent.worldToLocal(pupilLook.set(chase.x, chase.y + 0.3, chase.z));
       pupilLook.z = 0; pupilLook.clampLength(0, 0.025 / e.baseScale);
       p.position.x = pupilLook.x + Math.sin(e.t * 25 + k) * 0.004; p.position.y = pupilLook.y * 0.6 + Math.cos(e.t * 23 + k) * 0.004;
     });
-    if (e.state !== 'chase' || cheering) continue;
+    if (e.state !== 'chase' || !battle.on || player.ko > 0 || resting) continue;
     // thrown or knocked objects bonk monsters
     for (const p of props) {
-      if (p.held || p.asleep || p.food) continue;
+      if (p.held || p.asleep || p.food || p.remote) continue;
       const ps = Math.hypot(p.vel.x, p.vel.y, p.vel.z);
       if (ps < 3 || (p.bonkT || 0) > t) continue;
       const o = p.obj.position, cy = o.y - p.base + p.h / 2;
@@ -3266,18 +3437,20 @@ function updateBattle(dt, t) {
     }
     if (e.state === 'dying') continue;
     // touching Kirboroni: stomp from above, or a bonk for him
-    const pd = Math.hypot(player.pos.x - e.pos.x, player.pos.z - e.pos.z);
+    const px = player.pos.x - e.pos.x, pz = player.pos.z - e.pos.z, pd = Math.hypot(px, pz), ux = px / (pd || 1), uz = pz / (pd || 1);
+    const tag = shield => { if (!lead) netSend('e', { k: 'tag', i: e.id, s: shield ? 1 : 0, x: f1(ux), z: f1(uz) }); };
     if (pd < e.r + player.r * 0.9 && player.pos.y < e.pos.y + e.h && player.pos.y + player.h > e.pos.y) {
       if (player.vy < 0 && player.pos.y > e.pos.y + e.h * 0.5) {
         hitEnemy(e, e.boss ? 2 : 3, null);
         player.vy = 7.5; player.grounded = false; player.squashV -= 6;
         sfx.boing(); yumLabel('Boing!');
       } else if (powers.has('shield')) {
-        if (e.hitCool <= 0) { e.vel.x -= nx * 7; e.vel.z -= nz * 7; e.hitCool = 0.4; sfx.tick(0.1); }
+        if (e.hitCool <= 0) { e.vel.x -= ux * 7; e.vel.z -= uz * 7; tag(true); e.hitCool = 0.4; sfx.tick(0.1); }
       } else {
+        if (battle.invuln <= 0) tag(false);
         hurtPlayer(e.pos.x, e.pos.z);
         enemies.forEach(o => { if (!o.boss && Math.hypot(o.pos.x - player.pos.x, o.pos.z - player.pos.z) < 3) o.retreat = 1.6; });
-        e.vel.x -= nx * 3; e.vel.z -= nz * 3;
+        e.vel.x -= ux * 3; e.vel.z -= uz * 3;
         if (Math.random() < 0.6) yumLabel(['Hehe!', 'Gotcha!', 'Tag!', 'Boop!'][Math.floor(rnd(0, 4))], e.pos.clone().add(new V3(0, e.h + 0.2, 0)), '#8a5cf0');
       }
     }
@@ -3322,19 +3495,20 @@ let fireCool = 0, boom = null;
 const muzzle = new V3();
 function facing() { return new V3(Math.sin(player.yaw), 0, Math.cos(player.yaw)); }
 function knock(p, v, k) { // weapons shove loose objects
-  const m = p.heavy ? 0.12 : 1;
+  const m = p.heavy ? 0.12 : 1; netClaim(p);
   p.vel.x += v.x * k * m; p.vel.z += v.z * k * m; p.vel.y = Math.max(p.vel.y, 2.2 * m);
   p.asleep = false; p.grounded = false; p.spin = rnd(-6, 6);
 }
 function fireGumball() {
   const r = 0.075 * player.sizeK;
-  const m = new THREE.Mesh(gumGeo, C(GUM_COLORS[Math.floor(rnd(0, GUM_COLORS.length))], { roughness: 0.2 }));
+  const col = Math.floor(rnd(0, GUM_COLORS.length)), m = new THREE.Mesh(gumGeo, C(GUM_COLORS[col], { roughness: 0.2 }));
   m.castShadow = true; m.scale.setScalar(r);
   kibo.mouth.getWorldPosition(muzzle); m.position.copy(muzzle);
   const f = facing();
   const vel = f.multiplyScalar(10).add(new V3(rnd(-0.6, 0.6), 1.6 + rnd(-0.4, 0.4), rnd(-0.6, 0.6))).addScaledVector(player.vel, 0.5);
   scene.add(m);
   gums.push({ m, vel, r, age: 0, bounces: 0 });
+  if (room.friend && outShots.length < 12) outShots.push([0, ...[...m.position.toArray(), ...vel.toArray(), r].map(f1), col]);
   if (gums.length > 140) { const g = gums.shift(); scene.remove(g.m); }
   player.squashV -= 2; sfx.gum();
 }
@@ -3342,6 +3516,7 @@ function updateGums(dt) {
   for (let i = gums.length - 1; i >= 0; i--) {
     const g = gums[i], m = g.m;
     g.age += dt;
+    const WB = boundsAt(m.position); // shots stay on the level they were fired on
     g.vel.y -= GRAV * 0.55 * dt;
     m.position.y += g.vel.y * dt;
     tmpP.x = m.position.x + g.vel.x * dt; tmpP.z = m.position.z + g.vel.z * dt;
@@ -3349,9 +3524,9 @@ function updateGums(dt) {
       const vn = g.vel.x * nx + g.vel.z * nz;
       if (vn < 0) { g.vel.x -= 1.7 * vn * nx; g.vel.z -= 1.7 * vn * nz; if (-vn > 2) sfx.tick(g.r); }
     });
-    if (tmpP.x < HOUSE.x1 + 0.2 || tmpP.x > HOUSE.x2 - 0.2) g.vel.x *= -0.7;
-    if (tmpP.z < HOUSE.z1 + 0.2 || tmpP.z > HOUSE.z2 - 0.2) g.vel.z *= -0.7;
-    m.position.x = clamp(tmpP.x, HOUSE.x1 + 0.2, HOUSE.x2 - 0.2); m.position.z = clamp(tmpP.z, HOUSE.z1 + 0.2, HOUSE.z2 - 0.2);
+    if (tmpP.x < WB.x1 + 0.2 || tmpP.x > WB.x2 - 0.2) g.vel.x *= -0.7;
+    if (tmpP.z < WB.z1 + 0.2 || tmpP.z > WB.z2 - 0.2) g.vel.z *= -0.7;
+    m.position.x = clamp(tmpP.x, WB.x1 + 0.2, WB.x2 - 0.2); m.position.z = clamp(tmpP.z, WB.z1 + 0.2, WB.z2 - 0.2);
     const ground = groundAt(m.position.x, m.position.z, m.position.y - g.r, g.r * 0.5);
     if (m.position.y - g.r < ground) {
       m.position.y = ground + g.r;
@@ -3359,7 +3534,7 @@ function updateGums(dt) {
       g.vel.x *= 0.88; g.vel.z *= 0.88;
     }
     // bonk loose objects
-    for (const p of props) {
+    if (!g.show) for (const p of props) {
       if (p.held) continue;
       const o = p.obj.position, cy = o.y - p.base + p.h / 2;
       const dx = m.position.x - o.x, dz = m.position.z - o.z, dy = m.position.y - cy;
@@ -3370,7 +3545,7 @@ function updateGums(dt) {
         sfx.tick(g.r);
       }
     }
-    if (hitEnemiesAt(m.position, g.r, 1, g.vel)) { scene.remove(m); gums.splice(i, 1); continue; }
+    if (!g.show && hitEnemiesAt(m.position, g.r, 1, g.vel)) { scene.remove(m); gums.splice(i, 1); continue; }
     if (g.age > 6) { const k = (g.age - 6) / 0.4; m.scale.setScalar(g.r * Math.max(0.01, 1 - k)); if (k >= 1) { scene.remove(m); gums.splice(i, 1); } }
   }
 }
@@ -3388,32 +3563,39 @@ function throwBoomerang() {
   kibo.mouth.getWorldPosition(muzzle); m.position.copy(muzzle);
   const f = facing(), side = new V3(f.z, 0, -f.x);
   scene.add(m);
+  if (room.friend) outShots.push([1, ...[...m.position.toArray(), f.x, 0, f.z, player.sizeK].map(f1), 0]);
   boom = { m, f, side, t: 0, back: false, vel: f.clone().multiplyScalar(11), hit: new Set(), whoosh: 0 };
   player.squashV -= 3; sfx.whoosh();
 }
-function updateBoomerang(dt) {
-  if (!boom) return;
-  const b = boom, m = b.m;
+function flyBoomerang(b, dt, home) { // returns true once it's back at the thrower's mouth
+  const m = b.m;
   b.t += dt;
   m.rotation.y += dt * 26;
-  kibo.mouth.getWorldPosition(muzzle);
   if (!b.back) {
     // fly out, slowing and curving to one side
     const k = b.t / 0.6;
     b.vel.copy(b.f).multiplyScalar(11 * Math.max(0.15, 1 - k)).addScaledVector(b.side, 4 * Math.sin(Math.PI * Math.min(1, k)));
     if (k >= 1) b.back = true;
   } else {
-    // home back to Kirboroni wherever he is
-    const want = muzzle.clone().sub(m.position); const d = want.length();
+    // home back to the thrower wherever they are
+    const want = home.clone().sub(m.position); const d = want.length();
     want.multiplyScalar(11 / Math.max(d, 0.001));
     b.vel.lerp(want, Math.min(1, dt * 5));
-    if (d < 0.45 || b.t > 8) { scene.remove(m); boom = null; sfx.grab(); player.squashV += 3; return; }
+    if (d < 0.45 || b.t > 8) { scene.remove(m); return true; }
   }
   m.position.addScaledVector(b.vel, dt);
-  m.position.y += ((b.back ? muzzle.y : muzzle.y + 0.1) - m.position.y) * Math.min(1, dt * 3);
+  m.position.y += ((b.back ? home.y : home.y + 0.1) - m.position.y) * Math.min(1, dt * 3);
   tmpP.x = m.position.x; tmpP.z = m.position.z;
   resolveCircle(tmpP, 0.2, m.position.y - 0.05, 0.1, () => { if (!b.back) { b.back = true; sfx.tick(0.1); } });
-  m.position.x = clamp(tmpP.x, HOUSE.x1 + 0.3, HOUSE.x2 - 0.3); m.position.z = clamp(tmpP.z, HOUSE.z1 + 0.3, HOUSE.z2 - 0.3);
+  const WB = boundsAt(home);
+  m.position.x = clamp(tmpP.x, WB.x1 + 0.3, WB.x2 - 0.3); m.position.z = clamp(tmpP.z, WB.z1 + 0.3, WB.z2 - 0.3);
+  return false;
+}
+function updateBoomerang(dt) {
+  if (!boom) return;
+  const b = boom, m = b.m;
+  kibo.mouth.getWorldPosition(muzzle);
+  if (flyBoomerang(b, dt, muzzle)) { boom = null; sfx.grab(); player.squashV += 3; return; }
   for (const p of props) {
     if (p.held || b.hit.has(p)) continue;
     const o = p.obj.position, cy = o.y - p.base + p.h / 2;
@@ -3458,7 +3640,7 @@ function addPlaced(entry) {
 }
 function removePlaced(entry) {
   const i = placed.indexOf(entry); if (i < 0) return;
-  placed.splice(i, 1); entry.el.remove();
+  placed.splice(i, 1); entry.el.remove(); savePlaced(); netGone(entry.obj, true);
   for (let j = colliders.length - 1; j >= 0; j--) if (colliders[j].owner === entry.obj) colliders.splice(j, 1);
   heavies.delete(entry.obj);
   const pr = entry.obj.userData.prop; // a carryable item, or furniture currently lifted with Super Strength
@@ -3472,7 +3654,8 @@ function removePlaced(entry) {
   for (let k = 0; k < 6; k++) spawnBubble(k % 2 === 0, c.clone().add(new V3(rnd(-0.3, 0.3), rnd(0, 0.3), rnd(-0.3, 0.3))), new V3(rnd(-0.8, 0.8), rnd(0.6, 1.2), rnd(-0.8, 0.8)));
   removeAnims.push({ obj: entry.obj, t: 0, s0: (entry.obj.userData.fullScale || entry.obj.scale).clone() });
   sfx.drop();
-  const back = Math.floor((entry.paid || 0) / 2); // sell it back for half
+  const theirs = WORLD && world.items.size && entry.buyer && entry.buyer !== netMe(); // the coins go back to whoever bought it
+  const back = theirs ? 0 : Math.floor((entry.paid || 0) / 2); // sell it back for half
   if (back > 0) { addCoins(back); showBanner(`+${back} coins back`); }
 }
 const trashV = new V3();
@@ -3657,6 +3840,7 @@ sfx.coin = () => {
 function collectCoin(coin) {
   coin.active = false; coin.m.visible = false;
   coin.timer = rnd(COIN_RESPAWN[0], COIN_RESPAWN[1]);
+  netSend('e', { k: 'coin', i: coins.indexOf(coin), t: coin.timer });
   addCoins(1);
   sfx.coin();
   const p = coin.m.position;
@@ -3694,7 +3878,8 @@ function updateCoins(dt, t) {
 // a new player starts with (or with coins they can collect around the house).
 // ---------------------------------------------------------------------------
 const solvedPuzzles = new Set();
-try { (JSON.parse(localStorage.getItem('kiboroni-puzzles')) || []).forEach(id => solvedPuzzles.add(id)); } catch (_) {}
+if (WORLD) world.puzzles.forEach(id => solvedPuzzles.add(id));
+else try { (JSON.parse(localStorage.getItem('kiboroni-puzzles')) || []).forEach(id => solvedPuzzles.add(id)); } catch (_) {}
 const flyCoins = [];
 function coinShower(at, n = 10) { // little gold coins burst out of whatever was solved
   for (let i = 0; i < n; i++) {
@@ -3712,18 +3897,19 @@ function updateFlyCoins(dt) {
     if (k >= 1) { scene.remove(f.m); flyCoins.splice(i, 1); if (i % 3 === 0) sfx.coin(); }
   }
 }
-function solvePuzzle(pz, at) {
+function solvePuzzle(pz, at, by) { // by: the friend who solved it, in a shared house
   if (solvedPuzzles.has(pz.id)) return;
   solvedPuzzles.add(pz.id);
-  try { localStorage.setItem('kiboroni-puzzles', JSON.stringify([...solvedPuzzles])); } catch (_) {}
-  addCoins(pz.reward);
+  if (WORLD) { world.puzzles.add(pz.id); outMeta = true; }
+  else try { localStorage.setItem('kiboroni-puzzles', JSON.stringify([...solvedPuzzles])); } catch (_) {}
+  if (!WORLD || payOnce(pz.id)) addCoins(pz.reward);
   sfx.fanfare(true); sfx.coin();
-  showBanner(`Puzzle solved: ${pz.name}! +${pz.reward} coins`);
+  showBanner(`${pz.duo ? 'You two solved' : by ? by + ' solved' : 'Puzzle solved:'} ${pz.name}! +${pz.reward} coins`);
   coinShower(at, Math.min(18, 6 + Math.round(pz.reward / 25)));
   for (let i = 0; i < 16; i++) spark(at, i % 2 ? 0xffd23a : 0xffffff, new V3(rnd(-2, 2), rnd(1.5, 3.5), rnd(-2, 2)), rnd(0.5, 0.9), rnd(0.04, 0.07), true);
   renderPuzzleBtn();
   if (holo.open) renderHolo();
-  if (pz.level === 0 && hasKeycard()) onKeycardEarned();
+  if (pz.level === 0 && !pz.duo && hasKeycard()) onKeycardEarned();
 }
 const nearXZ = (a, x, z, r) => (a.x - x) ** 2 + (a.z - z) ** 2 < r * r;
 const propOf = obj => props.find(p => p.obj === obj);
@@ -3804,6 +3990,7 @@ function fuseObj() {
 }
 // take a snack prop out of play without Kirboroni eating it (Teddy and the mouse use this)
 function takeFood(p) {
+  netGone(p.obj);
   p.eaten = true;
   const i = props.indexOf(p); if (i >= 0) props.splice(i, 1);
   if (held === p) held = null;
@@ -3812,6 +3999,7 @@ function takeFood(p) {
   const si = spawnAnims.findIndex(a => a.obj === p.obj); if (si >= 0) spawnAnims.splice(si, 1);
 }
 function safeCode() {
+  if (WORLD) return [0, 9, 14].map(i => 1 + parseInt(WORLD.replace(/-/g, '').slice(i, i + 5), 16) % 9); // the same for both players
   let c = null;
   try { c = JSON.parse(localStorage.getItem('kiboroni-safe')); } catch (_) {}
   if (!Array.isArray(c) || c.length !== 3) {
@@ -3827,21 +4015,22 @@ function digitTex(n) {
     g.shadowColor = '#7dff9a'; g.shadowBlur = 18; g.fillStyle = '#c8ffd2'; g.fillText(String(n), w / 2, h / 2 + 4);
   });
 }
+function fuseIn(pz) { if (pz.fitted < 3) basement.fuseSlots[pz.fitted++].visible = true; }
 const BASEMENT_PUZZLES = [
   { id: 'fuses', name: 'Lights Out', stars: 1, reward: 70,
     setup(pz) {
       pz.fitted = 0;
       if (solvedPuzzles.has(pz.id)) { pz.fitted = 3; basement.fuseSlots.forEach(f => { f.visible = true; }); basement.fuseLed.material.color.set(0x5fdc6a); return; }
-      FUSE_SPOTS.forEach(([x, z]) => { const g = fuseObj(); g.position.set(x, 0, z); scene.add(g); registerProp(g); });
+      FUSE_SPOTS.forEach(([x, z], i) => { if (WORLD && world.items.get('f' + i)?.g) { fuseIn(pz); return; } const g = fuseObj(); g.userData.nid = 'f' + i; g.position.set(x, 0, z); scene.add(g); registerProp(g); });
     },
     update(pz) {
       if (solvedPuzzles.has(pz.id)) return;
       const fb = basement.fuseBox;
       for (const p of props) {
         if (!p.obj.userData.fuse || p.held || !nearXZ(p.obj.position, fb.x, fb.z, 1.3) || p.obj.position.y > 0.4) continue;
-        const i = props.indexOf(p); props.splice(i, 1); scene.remove(p.obj);
+        const i = props.indexOf(p); props.splice(i, 1); scene.remove(p.obj); netGone(p.obj);
         if (mouse.grabProp === p) { mouse.grabProp = null; mouse.target = null; }
-        basement.fuseSlots[pz.fitted].visible = true; pz.fitted++;
+        fuseIn(pz);
         sfx.power();
         const at = new V3(fb.x, 1.4, fb.z + 0.4);
         for (let k = 0; k < 10; k++) spark(at, k % 2 ? 0x8be38b : 0xffffff, new V3(rnd(-1, 1), rnd(0.3, 1.5), rnd(-1, 0.2)), 0.5, 0.035);
@@ -3889,20 +4078,25 @@ const BASEMENT_PUZZLES = [
     update(pz, dt, t) {
       const g = basement.ghost;
       if (solvedPuzzles.has(pz.id)) { g.visible = false; return; }
-      const lit = beamOn(g.position, 7, 0.45);
+      const fr = room.friend?.level === 1 ? room.friend : null, follow = fr && room.uid < cloud.user.id && fr.ghost;
+      const mineLit = pz.lit = beamOn(g.position, 7, 0.45), lit = mineLit || !!fr?.lit, from = mineLit || !fr ? player.pos : fr.p.pos;
       pz.wt -= dt;
       if (pz.wt <= 0) { pz.wanderTo.set(rnd(BASE.x1 + 1, BASE.x2 - 1), 0, rnd(BASE.z1 + 1, BASE.z2 - 1)); pz.wt = rnd(3, 6); }
       let vx = pz.wanderTo.x - g.position.x, vz = pz.wanderTo.z - g.position.z;
       let l = Math.hypot(vx, vz) || 1, sp = 0.8;
       if (lit) { // caught in the light: it shivers and tries to float away
-        vx = g.position.x - player.pos.x; vz = g.position.z - player.pos.z; l = Math.hypot(vx, vz) || 1; sp = 1.9;
+        vx = g.position.x - from.x; vz = g.position.z - from.z; l = Math.hypot(vx, vz) || 1; sp = 1.9;
         pz.catch += dt;
         if (!pz.seen) { pz.seen = true; sfx.boo(); }
       } else { pz.catch = Math.max(0, pz.catch - dt * 0.3); pz.seen = false; }
       g.position.x = clamp(g.position.x + vx / l * sp * dt, BASE.x1 + 0.6, BASE.x2 - 0.6);
       g.position.z = clamp(g.position.z + vz / l * sp * dt, BASE.z1 + 0.6, BASE.z2 - 0.6);
+      if (follow) {
+        const gk = Math.min(1, dt * 8);
+        g.position.x += (fr.ghost[0] - g.position.x) * gk; g.position.z += (fr.ghost[1] - g.position.z) * gk; pz.catch = Math.min(2.99, fr.ghost[2]);
+      }
       g.position.y = 0.4 + Math.sin(t * 2) * 0.12;
-      const face = lit ? Math.atan2(player.pos.x - g.position.x, player.pos.z - g.position.z) : Math.atan2(vx, vz);
+      const face = lit ? Math.atan2(from.x - g.position.x, from.z - g.position.z) : Math.atan2(vx, vz);
       g.rotation.y += Math.atan2(Math.sin(face - g.rotation.y), Math.cos(face - g.rotation.y)) * Math.min(1, dt * 4);
       g.rotation.z = lit ? Math.sin(t * 40) * 0.05 : Math.sin(t * 1.5) * 0.08;
       const near = Math.hypot(player.pos.x - g.position.x, player.pos.z - g.position.z);
@@ -3928,6 +4122,113 @@ const BASEMENT_PUZZLES = [
     },
     panel(pz) { return safeKeypad(pz); } },
 ];
+// --- puzzles for two: only in a shared house, and never needed for the key card ---
+const PADS = [[2.9, -3], [-6.5, 4]], TILES = { x: 6.3, z: 3.6, gap: 0.6 }, BOARD = { x: -1, z: -4.6 }, CRYSTAL = { x: -1.8, z: BZ };
+const CODE_COLOURS = [['Red', 0xf04a5a], ['Blue', 0x3f9cf5], ['Green', 0x4fbf5f], ['Yellow', 0xffc928]];
+const hexOf = c => '#' + c.toString(16).padStart(6, '0');
+const buddy = l => room.friend?.level === l && !room.friend.away ? room.friend : null; // my friend, if they're on this level
+const onSpot = (pos, x, z, r) => pos.y < 0.45 && nearXZ(pos, x, z, r);
+function glowPad(color, r, x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0.045, z);
+  const m = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.25, roughness: 0.4 });
+  const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, 0.05, 36), m); d.receiveShadow = true; g.add(d);
+  g.userData.mat = m; scene.add(g); return g;
+}
+const DUO_HOUSE = [
+  { id: 'pads', duo: true, name: 'Teamwork Pads', stars: 1, reward: 60, room: 'Kitchen + Bedroom',
+    goal: 'Both stand on a glowing pad at the same time.',
+    steps: ['There\'s one pad in the kitchen and one in the bedroom.', 'Each stand on a different pad.', 'Stay there together for 3 seconds.'],
+    tip: 'Press Chat and use "Ready?" so you both know when to go.',
+    where(pz, v) { const [x, z] = PADS[onSpot(player.pos, ...PADS[0], 0.6) ? 1 : 0]; v.set(x, 1.1, z); },
+    status: pz => !buddy(0) ? 'You need your friend in the house for this one.' : pz.on[0] && pz.on[1] ? `Hold it… ${Math.ceil(3 - pz.k * 3)}` : pz.on[0] || pz.on[1] ? 'One pad is down. Now the other one!' : '',
+    setup(pz) { pz.k = 0; pz.on = [false, false]; pz.pads = PADS.map(([x, z]) => glowPad(0xff8fd0, 0.55, x, z)); },
+    update(pz, dt, t) {
+      const done = solvedPuzzles.has(pz.id), f = buddy(0), was = pz.on[0] + pz.on[1];
+      pz.on = PADS.map(([x, z]) => onSpot(player.pos, x, z, 0.6) || !!(f && onSpot(f.p.pos, x, z, 0.6)));
+      pz.pads.forEach((g, i) => { g.visible = !done; g.position.y = pz.on[i] ? 0.03 : 0.045; g.userData.mat.emissiveIntensity = pz.on[i] ? 0.9 : 0.25 + Math.sin(t * 4) * 0.12; });
+      if (done) return;
+      if (pz.on[0] + pz.on[1] > was) sfx.boing();
+      const both = f && pz.on[0] && pz.on[1]; pz.k = both ? pz.k + dt / 3 : 0;
+      if (pz.k >= 1) solvePuzzle(pz, player.pos.clone().add(new V3(0, 0.6, 0)));
+    } },
+  { id: 'colours', duo: true, name: 'Colour Code', stars: 3, reward: 250, room: 'Living room + Playroom',
+    goal: 'One reads the secret colours, the other steps on them.',
+    steps: ['One of you stands by the four colour tiles in the playroom.', 'The other goes to the colour board in the living room. It shows five colours, one at a time.', 'Send the colours with the Chat button.', 'Step on the tiles in that order.'],
+    tip: 'Stuck? "Again, please!" asks your friend to repeat it. Leaving the tiles changes the code.',
+    where(pz, v) { if (room.friend?.code) v.set(BOARD.x, 1.95, BOARD.z); else v.set(TILES.x, 1.3, TILES.z); },
+    status: pz => !buddy(0) ? 'You need your friend in the house for this one.' : pz.code ? `Colours right so far: ${pz.step}/5. Your friend can see the code on the board.` : room.friend.code ? 'Your friend is at the tiles. Read them the colours on the board!' : '',
+    setup(pz) {
+      pz.tiles = CODE_COLOURS.map(([name, col], i) => {
+        const g = glowPad(col, 0.42, TILES.x + (i % 2 ? 1 : -1) * TILES.gap, TILES.z + (i < 2 ? -1 : 1) * TILES.gap);
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.2), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(256, 72, (c, w, h) => { c.font = "700 52px 'Fredoka', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = i === 3 ? '#5a3a00' : '#fff'; c.fillText(name, w / 2, h / 2); }) }));
+        lab.rotation.x = -Math.PI / 2; lab.position.y = 0.03; g.add(lab); return g;
+      });
+      const b = pz.board = new THREE.Group(); b.position.set(BOARD.x, 0, BOARD.z); scene.add(b);
+      const wood = C(0xb98a62); [-0.45, 0.45].forEach(x => b.add(RB(0.07, 0.9, 0.07, 0.02, wood, x, 0.45, 0, NS))); b.add(RB(1.24, 0.84, 0.08, 0.05, wood, 0, 1.15, 0, NS));
+      pz.cv = document.createElement('canvas'); pz.cv.width = 384; pz.cv.height = 256; pz.tex = new THREE.CanvasTexture(pz.cv); pz.tex.colorSpace = THREE.SRGBColorSpace;
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.72), new THREE.MeshBasicMaterial({ map: pz.tex })); face.position.set(0, 1.15, 0.046); b.add(face);
+      pz.code = null; pz.step = 0; pz.last = -1; pz.stay = 0; pz.tell = 0; pz.flash = [0, 0, 0, 0]; pz.drawn = '';
+    },
+    draw(pz, col, text, small) {
+      const key = col + text + small; if (pz.drawn === key) return; pz.drawn = key;
+      const c = pz.cv.getContext('2d'); c.fillStyle = '#3a2a4a'; c.fillRect(0, 0, 384, 256); c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (col) { c.fillStyle = col; c.beginPath(); c.arc(192, 92, 66, 0, 7); c.fill(); }
+      c.fillStyle = '#fff'; c.font = `700 ${col ? 44 : 34}px 'Fredoka', sans-serif`; c.fillText(text, 192, col ? 190 : 105); c.font = "600 24px 'Fredoka', sans-serif"; c.fillText(small, 192, col ? 232 : 155); pz.tex.needsUpdate = true;
+    },
+    update(pz, dt, t) {
+      const done = solvedPuzzles.has(pz.id), f = buddy(0);
+      pz.board.visible = !done;
+      pz.tiles.forEach((g, i) => { g.visible = !done; pz.flash[i] = Math.max(0, pz.flash[i] - dt * 2); g.userData.mat.emissiveIntensity = 0.2 + pz.flash[i]; });
+      if (done) return;
+      // the player at the tiles gets a fresh code, which only their friend can see
+      const at = f && onSpot(player.pos, TILES.x, TILES.z, 1.9);
+      if (at && !pz.code) { pz.code = []; while (pz.code.length < 5) { const c = Math.floor(Math.random() * 4); if (c !== pz.code[pz.code.length - 1]) pz.code.push(c); } pz.step = 0; pz.tell = 0; }
+      if (!at && pz.code) { pz.code = null; netSend('e', { k: 'code', c: 0 }); }
+      if (pz.code && (pz.tell -= dt) <= 0) { pz.tell = 3; netSend('e', { k: 'code', c: pz.code }); }
+      const on = pz.code && player.grounded ? pz.tiles.findIndex(g => onSpot(player.pos, g.position.x, g.position.z, 0.45)) : -1;
+      pz.stay = on === pz.cur ? pz.stay + dt : 0; pz.cur = on;
+      if (on < 0) pz.last = -1;
+      else if (on !== pz.last && pz.stay > 0.25) { // stopped on a tile, not just running over it
+        pz.last = on; pz.flash[on] = 1;
+        if (pz.code[pz.step] === on) { pz.step++; blip(440 + pz.step * 110, 460 + pz.step * 110, 0.15, 0.2, 'triangle'); }
+        else { if (pz.step) showBanner('Oops! Start the colours again'); pz.step = pz.code[0] === on ? 1 : 0; sfx.drop(); }
+        if (pz.step >= 5) { netSend('e', { k: 'code', c: 0 }); solvePuzzle(pz, player.pos.clone().add(new V3(0, 0.6, 0))); return; }
+      }
+      const code = f?.code;
+      if (!code) pz.draw(pz, '', f ? 'Colour board' : 'Two players', f ? 'Someone stand by the tiles!' : 'Play this with a friend');
+      else if (!nearXZ(player.pos, BOARD.x, BOARD.z, 2.8)) pz.draw(pz, '', 'Come closer', 'to read the colours');
+      else { const n = Math.floor(t / 1.2) % 6; if (n === 5) pz.draw(pz, '', 'That\'s all five', 'Starting again…'); else pz.draw(pz, hexOf(CODE_COLOURS[code[n]][1]), CODE_COLOURS[code[n]][0], `${n + 1} of 5`); }
+    } },
+];
+const DUO_BASEMENT = [
+  { id: 'crystal', duo: true, name: 'Moon Crystal', stars: 2, reward: 200, room: 'Basement',
+    goal: 'Wake the crystal with two torches at once.',
+    steps: ['You both need a torch. It\'s free: look on the crate by the stairs.', 'Stand on opposite sides of the crystal.', 'Both shine your torch on it for 3 seconds.'],
+    tip: 'If only one side lights up, one of you needs to move round.',
+    where(pz, v) { v.set(CRYSTAL.x, 1.75, CRYSTAL.z); },
+    status(pz) {
+      const f = buddy(1); if (!f) return 'You need your friend in the basement for this one.';
+      if (pz.lit && f.crystal) return pz.opposite ? `Keep shining… ${Math.ceil(3 - pz.k * 3)}` : 'Both torches are on it! Now stand on opposite sides.';
+      return pz.lit ? 'Your light is on it. Now your friend\'s!' : f.crystal ? 'Your friend\'s light is on it. Now yours!' : '';
+    },
+    setup(pz) {
+      const g = pz.g = new THREE.Group(); g.position.set(CRYSTAL.x, 0, CRYSTAL.z); scene.add(g);
+      g.add(CYL(0.3, 0.38, 0.22, C(0x6a6078), 0, 0.11, 0, NS, 8));
+      pz.mat = new THREE.MeshStandardMaterial({ color: 0xaecbff, emissive: 0x7fa8ff, emissiveIntensity: 0.15, roughness: 0.15, transparent: true, opacity: 0.92, flatShading: true });
+      pz.gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), pz.mat); pz.gem.scale.y = 1.7; pz.gem.position.y = 0.78; g.add(pz.gem);
+      pz.k = solvedPuzzles.has(pz.id) ? 1 : 0;
+    },
+    update(pz, dt, t) {
+      const done = solvedPuzzles.has(pz.id), f = buddy(1);
+      pz.lit = !done && beamOn(CRYSTAL, 6, 0.4) > 0;
+      const a = Math.atan2(player.pos.x - CRYSTAL.x, player.pos.z - CRYSTAL.z), b = f ? Math.atan2(f.p.pos.x - CRYSTAL.x, f.p.pos.z - CRYSTAL.z) : a;
+      pz.opposite = Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) > 1.6;
+      if (!done) pz.k = clamp(pz.k + (pz.lit && f?.crystal && pz.opposite ? dt / 3 : -dt * 0.6), 0, 1); else pz.k = 1;
+      pz.gem.rotation.y += dt * (0.5 + pz.k * 4); pz.gem.position.y = 0.78 + Math.sin(t * 1.6) * 0.04;
+      pz.mat.emissiveIntensity = 0.15 + (pz.lit ? 0.25 : 0) + (f?.crystal && !done ? 0.25 : 0) + pz.k * 1.4;
+      if (!done && pz.k >= 1) solvePuzzle(pz, new V3(CRYSTAL.x, 1, CRYSTAL.z));
+    } },
+];
 const LEVELS = [{ name: 'The House', puzzles: [
   { id: 'duck', name: 'Lost Duckling', stars: 1, reward: 30,
     clue: 'The rubber duck has wandered off! Last seen splashing by the kitchen sink. Carry a rubber duck to the pink bath mat in the playroom.',
@@ -3948,10 +4249,7 @@ const LEVELS = [{ name: 'The House', puzzles: [
         if (!p.food || p.held || p.eaten || p.foodName !== TEDDY_WANTS) continue;
         const o = p.obj.position;
         if (nearXZ(o, ted.x, ted.z, 0.95) && Math.abs(o.y - ted.y) < 0.6) {
-          p.eaten = true; // Teddy eats it
-          const i = props.indexOf(p); if (i >= 0) props.splice(i, 1);
-          const ei = placed.findIndex(e => e.obj === p.obj); if (ei >= 0) { placed[ei].el.remove(); placed.splice(ei, 1); }
-          const si = spawnAnims.findIndex(a => a.obj === p.obj); if (si >= 0) spawnAnims.splice(si, 1);
+          takeFood(p); // Teddy eats it
           scene.remove(p.obj); sfx.munch();
           for (let k = 0; k < 10; k++) spark(ted.clone().add(new V3(0, 0.5, 0)), k % 2 ? 0xffb3d1 : 0xffffff, new V3(rnd(-1, 1), rnd(0.5, 1.6), rnd(-1, 1)), 0.5, 0.035);
           if (pz.bubble) { scene.remove(pz.bubble); pz.bubble = null; }
@@ -3984,7 +4282,8 @@ const LEVELS = [{ name: 'The House', puzzles: [
       pz.timer = 0; pz.running = false; pz.resetT = 0;
       if (solvedPuzzles.has(pz.id)) pz.items.forEach(b => { b.up = false; b.m.visible = false; });
     },
-    pop(pz, b) {
+    pop(pz, b, theirs) {
+      if (!theirs) netSend('e', { k: 'pop', i: pz.items.indexOf(b) });
       b.up = false; b.m.visible = false; sfx.pop(0.14); sfx.squeak(1.6);
       for (let k = 0; k < 10; k++) spark(b.m.position, k % 2 ? b.m.children[0].material.color.getHex() : 0xffffff, new V3(rnd(-1.5, 1.5), rnd(-0.5, 1.5), rnd(-1.5, 1.5)), 0.45, 0.04);
       if (!pz.running) { pz.running = true; pz.timer = BALLOON_TIME; }
@@ -4002,7 +4301,7 @@ const LEVELS = [{ name: 'The House', puzzles: [
         const p = b.m.position;
         let hit = p.distanceTo(ph) < 0.24 + player.r + 0.05;
         if (!hit) for (const q of bubbles) if (q.mesh.position.distanceTo(p) < 0.24 + q.size) { hit = true; break; }
-        if (!hit) for (const g of gums) if (g.m.position.distanceTo(p) < 0.26 + (g.r || 0.06)) { hit = true; break; }
+        if (!hit) for (const g of gums) if (!g.show && g.m.position.distanceTo(p) < 0.26 + (g.r || 0.06)) { hit = true; break; }
         if (!hit && boom && boom.m.position.distanceTo(p) < 0.4) hit = true;
         if (hit) pz.pop(pz, b);
       }
@@ -4012,7 +4311,7 @@ const LEVELS = [{ name: 'The House', puzzles: [
         puzzleTimerEl.hidden = false;
         puzzleTimerEl.textContent = `Balloon Pop: ${left} left · ${Math.max(0, Math.ceil(pz.timer))}s`;
         if (pz.timer <= 0) { // out of time: they all come back
-          pz.running = false; pz.resetT = 2.5; puzzleTimerEl.hidden = true;
+          pz.running = false; pz.resetT = 2.5; puzzleTimerEl.hidden = true; netSend('e', { k: 'slow' });
           showBanner('Too slow! The balloons are back. Try again'); sfx.fanfare(false);
         }
       }
@@ -4031,6 +4330,8 @@ const LEVELS = [{ name: 'The House', puzzles: [
       }
     } },
 ] }, { name: 'The Basement', puzzles: BASEMENT_PUZZLES }];
+if (WORLD) { LEVELS[0].puzzles.push(...DUO_HOUSE); LEVELS[1].puzzles.push(...DUO_BASEMENT); }
+const mainPuzzles = l => LEVELS[l].puzzles.filter(p => !p.duo); // the ones that count towards the key card
 // What each puzzle is about, shown on the info card (click a puzzle's marker) and in the gem screen's Puzzles tab.
 // where(pz, v) puts the floating marker; status(pz) is a live progress line.
 const heldDuck = () => props.find(p => p.held && p.obj.userData.duck);
@@ -4181,7 +4482,7 @@ function showPuzzleCard(pz) {
   const place = pz.kind === 'place', info = place ? pz.info() : pz;
   pcard.sig = place ? JSON.stringify(info) : '';
   pcardEl.classList.toggle('place', place);
-  document.querySelector('#puzzleCard .pc-kicker').textContent = place ? pz.kicker : 'Puzzle';
+  document.querySelector('#puzzleCard .pc-kicker').textContent = place ? pz.kicker : pz.duo ? 'Two-player puzzle' : 'Puzzle';
   document.getElementById('pcName').textContent = pz.name;
   document.getElementById('pcGoal').textContent = info.goal;
   document.getElementById('pcSteps').replaceChildren(...info.steps.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
@@ -4207,7 +4508,7 @@ let level = 0;
 // ---------------------------------------------------------------------------
 // Key card, cellar door, the basement's darkness, the torch and travelling between levels
 // ---------------------------------------------------------------------------
-const hasKeycard = () => LEVELS[0].puzzles.every(p => solvedPuzzles.has(p.id));
+const hasKeycard = () => mainPuzzles(0).every(p => solvedPuzzles.has(p.id));
 const cellar = { open: cellarOpen ? 1 : 0, armed: true, warnT: 0, keyT: 0 };
 function onKeycardEarned() {
   cellar.keyT = 3.4;
@@ -4333,7 +4634,7 @@ function goToLevel(n, pos, yaw) {
     enemies.forEach(e => scene.remove(e.root)); enemies.length = 0; // monsters stay behind
     waves.forEach(w => scene.remove(w.m)); waves.length = 0;
     document.getElementById('bossBar').hidden = true;
-    battle.spawnT = 3.5;
+    battle.spawnT = 3.5; if (room.friend?.level === n) battle.lead = false; // join the fight already going on there
     player.pos.copy(pos); player.vel.set(0, 0, 0); player.vy = 0; player.yaw = yaw;
     cam.yaw = yaw + Math.PI; cam.target.set(pos.x, pos.y + 0.45, pos.z);
     mouse.target = null;
@@ -4363,14 +4664,14 @@ function updateCellar(dt) {
     if (hasKeycard()) {
       if (cellar.keyT <= 0) {
         cellarOpen = true; cellar.armed = false;
-        try { localStorage.setItem('kiboroni-cellar', '1'); } catch (_) {}
+        if (WORLD) { world.cellar = true; outMeta = true; } else try { localStorage.setItem('kiboroni-cellar', '1'); } catch (_) {}
         sfx.keycard(); setTimeout(() => sfx.creak(), 350);
         showBanner('Key card accepted! The cellar door creaks open…');
         pcard.pz = null;
       }
     } else if (cellar.warnT <= 0) {
       cellar.warnT = 5; sfx.drop();
-      const left = LEVELS[0].puzzles.filter(p => !solvedPuzzles.has(p.id)).length;
+      const left = mainPuzzles(0).filter(p => !solvedPuzzles.has(p.id)).length;
       showBanner(`Locked! Solve ${left} more house puzzle${left === 1 ? '' : 's'} to earn the key card`);
     }
   }
@@ -4390,8 +4691,8 @@ const PLACE_CARDS = [
     info() {
       if (cellarOpen) return { goal: 'Steps lead down into the dark basement.', steps: ['Stand on the open door to climb down.', 'It\'s dark down there: look for a torch.'] };
       if (hasKeycard()) return { goal: 'Your key card opens this door!', steps: ['Make sure the bookshelf is out of the way (Super Strength lifts it).', 'Stand on the cellar door to use your key card.', 'Step onto it again to go down.'] };
-      const done = LEVELS[0].puzzles.filter(p => solvedPuzzles.has(p.id)).length, n = LEVELS[0].puzzles.length;
-      return { goal: 'A locked door in the floor. It needs a key card.', steps: ['Solve every puzzle in the house.', 'Then you\'ll earn the key card that opens this door.'], status: `House puzzles solved: ${done}/${n}` };
+      const done = mainPuzzles(0).filter(p => solvedPuzzles.has(p.id)).length, n = mainPuzzles(0).length;
+      return { goal: 'A locked door in the floor. It needs a key card.', steps: [WORLD ? 'Solve every puzzle in the house (not counting the two-player ones).' : 'Solve every puzzle in the house.', 'Then you\'ll earn the key card that opens this door.'], status: `House puzzles solved: ${done}/${n}` };
     } },
   { id: 'torchPickup', kind: 'place', kicker: 'Found something', name: 'A Torch', level: 1, range: 2.6,
     show: () => !torch.owned,
@@ -4484,10 +4785,843 @@ function frame() {
   updateWeapons(dt);
   updateCoins(dt, t);
   updatePuzzles(dt, t);
+  updateFriend(dt, t);
+  updateChat(dt);
   clouds.forEach((c, i) => { c.position.x += dt * 0.3; if (c.position.x > 55) c.position.x = -55; c.position.y += Math.sin(t * 0.3 + i) * 0.002; });
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
+// ---------------------------------------------------------------------------
+// Placed shop items are saved, so furniture you bought is still there next time
+// ---------------------------------------------------------------------------
+const r3 = v => Math.round(v * 1000) / 1000;
+function savePlaced() {
+  if (WORLD) return; // the shared house keeps its own records
+  const list = placed.map(e => {
+    const o = e.obj, pr = o.userData.prop;
+    if (!e.saved || !(pr && pr.held)) e.saved = { id: e.id, n: e.item.name, x: r3(o.position.x), y: r3(o.position.y), z: r3(o.position.z), r: r3(o.rotation.y), p: e.paid || 0 };
+    return e.saved;
+  });
+  try {
+    const s = JSON.stringify(list);
+    if (s !== (localStorage.getItem('kiboroni-placed') || '[]')) localStorage.setItem('kiboroni-placed', s);
+  } catch (_) {}
+}
+if (!WORLD) {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem('kiboroni-placed')) || []; } catch (_) {}
+  const items = new Map(SHOP.flatMap(t => t.items).map(i => [i.name, i]));
+  for (const s of Array.isArray(list) ? list : []) {
+    const item = items.get(s?.n);
+    if (!item || ![s.x, s.y, s.z, s.r].every(Number.isFinite)) continue;
+    addShopItem(item, new V3(s.x, s.y, s.z), s.r, Math.max(0, +s.p || 0), s.id);
+  }
+}
+setInterval(savePlaced, 2000);
+addEventListener('pagehide', savePlaced);
+
+// ---------------------------------------------------------------------------
+// Accounts: a username and secret code keep your progress online, on any device.
+// Everything still saves in this browser first; a signed-in player's copy is then sent to Supabase.
+// Nothing here runs, or contacts anything, until someone signs in.
+// ---------------------------------------------------------------------------
+const CLOUD = { url: 'https://fbhbepkbhllwwwadujit.supabase.co', key: 'sb_publishable_IQzKCgZDMUvZBg4cizskWg_lsbdSFbl' }; // public key: the access rules protect the data
+const cloud = { on: ['richdan.github.io', 'localhost', '127.0.0.1'].includes(location.hostname), client: null, user: null, parent: false, status: '', busy: false, stopped: false };
+const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
+const writeJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const snapshot = () => Object.fromEntries(SAVE_KEYS.map(k => [k, localStorage.getItem('kiboroni-' + k)]).filter(e => e[1] !== null));
+const sameSave = (a, b) => SAVE_KEYS.every(k => (a?.[k] ?? null) === (b?.[k] ?? null));
+let cloudMeta = readJSON('kiboroni-cloud'); // { uid, name, rev, base }: whose progress this browser holds, and the last copy known to be online
+const hasProgress = s => (+s.coins || 0) > 0 || ['owned', 'puzzles', 'placed'].some(k => s[k] && s[k] !== '[]');
+
+// Swap in a different save: it's written at the very start of the next page load, before the game reads anything.
+function switchSave(data, meta) { cloud.stopped = true; writeJSON('kiboroni-apply', { data, meta }); location.reload(); }
+
+// This device and another both changed since the last sync: keep what each of them did.
+function mergeSaves(base, mine, theirs) {
+  const arr = (s, k) => { try { const v = JSON.parse(s?.[k]); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+  const out = { ...mine, ...theirs };
+  out.coins = String(Math.max(0, (+theirs.coins || 0) + (+mine.coins || 0) - (+base?.coins || 0)));
+  for (const k of ['owned', 'puzzles']) out[k] = JSON.stringify([...new Set([...arr(theirs, k), ...arr(mine, k)])]);
+  const was = new Set(arr(base, 'placed').map(i => i.id)), here = new Set(arr(mine, 'placed').map(i => i.id)), there = new Set(arr(theirs, 'placed').map(i => i.id));
+  out.placed = JSON.stringify([
+    ...arr(theirs, 'placed').filter(i => !was.has(i.id) || here.has(i.id)),
+    ...arr(mine, 'placed').filter(i => !was.has(i.id) && !there.has(i.id))]);
+  if (mine.cellar === '1') out.cellar = '1';
+  return out;
+}
+
+async function cloudClient() {
+  if (cloud.client) return cloud.client;
+  if (!window.supabase) await new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = 'vendor/supabase-js-2.120.0.js';
+    s.onload = ok; s.onerror = () => { s.remove(); no(new Error('offline')); }; document.head.append(s);
+  });
+  return cloud.client = window.supabase.createClient(CLOUD.url, CLOUD.key, { auth: { storageKey: 'kiboroni-session', detectSessionInUrl: false } });
+}
+async function fetchSave() {
+  const { data, error } = await cloud.client.from('solo_saves').select('data, rev').eq('player_id', cloud.user.id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+// Bring this browser and the online save into step. Returns false if the page is about to reload.
+async function syncDown() {
+  const online = await fetchSave(), mine = snapshot();
+  if (!online || online.rev === cloudMeta.rev) return true;
+  const data = sameSave(mine, cloudMeta.base) ? online.data : mergeSaves(cloudMeta.base, mine, online.data);
+  if (sameSave(data, mine)) { cloudMeta = { ...cloudMeta, rev: online.rev, base: online.data }; writeJSON('kiboroni-cloud', cloudMeta); return true; }
+  switchSave(data, { ...cloudMeta, rev: online.rev, base: online.data });
+  return false;
+}
+async function syncUp() {
+  if (!cloud.user || cloudMeta?.uid !== cloud.user.id || cloud.busy || cloud.stopped) return; // only ever save a player's own progress
+  savePlaced();
+  const mine = snapshot();
+  if (cloudMeta.rev && sameSave(mine, cloudMeta.base)) { if (cloud.status !== 'saved') setCloudStatus('saved'); return; }
+  cloud.busy = true;
+  try {
+    const t = cloud.client.from('solo_saves');
+    const { data, error } = cloudMeta.rev
+      ? await t.update({ data: mine }).eq('player_id', cloud.user.id).eq('rev', cloudMeta.rev).select('rev')
+      : await t.insert({ player_id: cloud.user.id, data: mine }).select('rev');
+    if (error && error.code !== '23505') throw error;
+    if (error || !data.length) { cloud.stopped = true; setCloudStatus('elsewhere'); return; } // another device saved since
+    cloudMeta = { ...cloudMeta, rev: data[0].rev, base: mine }; writeJSON('kiboroni-cloud', cloudMeta);
+    setCloudStatus('saved');
+  } catch (_) { setCloudStatus('offline'); } finally { cloud.busy = false; }
+}
+async function startCloud() { // returning player: pick up where they left off
+  setCloudStatus('connecting');
+  try {
+    const c = await cloudClient();
+    const { data: { session } } = await c.auth.getSession();
+    if (!session || session.user.id !== cloudMeta.uid) { setCloudStatus('signedout'); if (WORLD) goHome(); return; }
+    cloud.user = session.user;
+    if (!await syncDown()) return;
+    const { data } = await c.from('players').select('is_parent, colour').eq('id', cloud.user.id).maybeSingle();
+    cloud.parent = !!data?.is_parent; setMyColour(data?.colour);
+    await syncUp();
+    await startTogether();
+  } catch (_) { cloud.user = null; setCloudStatus('offline'); }
+}
+async function signIn(name, code) {
+  const c = await cloudClient();
+  const { data, error } = await c.auth.signInWithPassword({ email: name + '@players.kirboroni.example', password: code });
+  if (error) {
+    if (error.status === 429) throw new Error('Too many tries. Wait a few minutes, then try again.');
+    if (error.status === 400) throw new Error("That name and code don't match. Check them and try again.");
+    throw new Error("Can't connect right now. Check the internet and try again.");
+  }
+  cloud.user = data.user;
+  const uid = data.user.id;
+  if (cloudMeta && cloudMeta.uid === uid) { location.reload(); return; } // same player signing back in
+  savePlaced();
+  const here = snapshot(), online = await fetchSave();
+  const stash = readJSON('kiboroni-stash-' + uid); // changes this player made here that never got online
+  const enter = (data, rev, base) => switchSave(data, { uid, name, rev, base });
+  if (cloudMeta) stashAccount(); else writeJSON('kiboroni-guest', here);
+  if (stash) { localStorage.removeItem('kiboroni-stash-' + uid); enter(stash.data, stash.rev, stash.base); }
+  else if (online) enter(online.data, online.rev, online.data);
+  else if (!cloudMeta && hasProgress(here)) askBring(name, () => { localStorage.removeItem('kiboroni-guest'); enter(here, 0, null); }, () => enter({}, 0, null));
+  else enter({}, 0, null);
+}
+function stashAccount() {
+  const mine = snapshot();
+  if (!sameSave(mine, cloudMeta.base)) writeJSON('kiboroni-stash-' + cloudMeta.uid, { data: mine, rev: cloudMeta.rev, base: cloudMeta.base });
+}
+async function signOut() {
+  if (WORLD) {
+    sayBye(); room.ok = false; await saveWorld(); if (world.dirty) await saveWorld();
+    try { sessionStorage.removeItem('kiboroni-room'); } catch (_) {}
+    if (!world.dirty) localStorage.removeItem('kiboroni-world-' + WORLD);
+  }
+  await syncUp();
+  savePlaced(); stashAccount();
+  try { if (cloud.client) await cloud.client.auth.signOut({ scope: 'local' }); } catch (_) {}
+  const guest = readJSON('kiboroni-guest') || {}; localStorage.removeItem('kiboroni-guest');
+  switchSave(guest, null);
+}
+
+// ---------------------------------------------------------------------------
+// Playing together: two signed-in players share a private live channel. Each sends where they
+// are about 8 times a second (only while something changes) and draws the other one smoothly.
+// ---------------------------------------------------------------------------
+const COLOURS = {
+  pink: { label: 'Pink', body: 0xff84bd, sheen: 0xffd6ea, belly: 0xffc0dc, deep: 0xff6eac, lip: 0xff9ccb, blush: 0xff4f96, glow: 0xff5fa2 },
+  sky: { label: 'Sky blue', body: 0x6fc3ff, sheen: 0xdff2ff, belly: 0xc3e8ff, deep: 0x3fa2f0, lip: 0x9bd6ff, blush: 0xff8fbf, glow: 0x3fa2f0 },
+  mint: { label: 'Mint', body: 0x7be0bd, sheen: 0xe2fff4, belly: 0xc8f7e6, deep: 0x3fbf94, lip: 0xa6eed4, blush: 0xff8fb0, glow: 0x3fbf94 },
+  sunny: { label: 'Yellow', body: 0xffd85c, sheen: 0xfff6cf, belly: 0xfff0b5, deep: 0xf5b02e, lip: 0xffe08f, blush: 0xff8a5a, glow: 0xf5a02a },
+  lilac: { label: 'Purple', body: 0xb48cf5, sheen: 0xeee3ff, belly: 0xdcc9ff, deep: 0x8d5fe0, lip: 0xcfb3ff, blush: 0xff7fc8, glow: 0x9a6bf0 },
+  peach: { label: 'Orange', body: 0xff9d5c, sheen: 0xffe6d3, belly: 0xffd2b0, deep: 0xf0762f, lip: 0xffbd90, blush: 0xff5f5f, glow: 0xf0762f },
+  cherry: { label: 'Red', body: 0xf25a6a, sheen: 0xffd3d8, belly: 0xffb3bb, deep: 0xd0344a, lip: 0xff8f9b, blush: 0xc22a48, glow: 0xd0344a },
+};
+const colourOf = c => Object.hasOwn(COLOURS, c) ? c : 'pink';
+function setMyColour(c) {
+  c = colourOf(c);
+  if (SKINS.kiboroni.colour === c) return;
+  Object.assign(SKINS.kiboroni, COLOURS[c], { colour: c });
+  delete charThumbs.kiboroni;
+  if (kibo.skin === SKINS.kiboroni) wearSkin(kibo, SKINS.kiboroni);
+}
+// swap the model a puffer is wearing, keeping where it is
+function wearSkin(k, skin) {
+  const old = k.root, fresh = makeKirboroni(skin);
+  fresh.root.position.copy(old.position); fresh.root.rotation.copy(old.rotation); fresh.root.scale.copy(old.scale);
+  scene.remove(old); old.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); });
+  Object.assign(k, fresh); scene.add(k.root);
+  if (k === kibo) { k.root.traverse(o => { o.userData.isKibo = true; }); if (powers.has('rainbow')) k.bodyMat.color.set(skin.body); }
+}
+
+const SEND_MS = 125, DELAY = 0.2, GONE_S = 9;
+const room = { id: null, channel: null, ok: false, friend: null, name: '', colour: 'pink', uid: null, last: '', lastSent: 0, worlds: [] };
+const f1 = v => Math.round(v * 100) / 100;
+const nowS = () => performance.now() / 1000;
+function myState() {
+  const skin = Object.keys(SKINS).find(k => SKINS[k] === kibo.skin) || 'kiboroni';
+  const floating = !player.grounded && player.inflate > 0.3;
+  return [f1(player.pos.x), f1(player.pos.y), f1(player.pos.z), f1(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))), level,
+    (player.grounded ? 1 : 0) | (floating ? 2 : 0) | (player.ko > 0 ? 4 : 0) | (powers.has('rainbow') ? 8 : 0) | (held ? 16 : 0) | (level === 1 && ghostPz.lit ? 32 : 0)
+      | (battle.lead ? 64 : 0) | (myPause() ? 128 : 0) | (document.hidden ? 256 : 0) | (level === 1 && crystalPz?.lit ? 512 : 0) | (level === 1 && torch.on ? 1024 : 0), f1(player.sizeK), skin,
+    ...sharedState(), fightState(), outShots.slice()];
+}
+const crystalPz = LEVELS[1].puzzles.find(z => z.id === 'crystal');
+const ghostPz = LEVELS[1].puzzles.find(z => z.id === 'ghost');
+function sharedState() { // what I'm carrying, where the ghost is (if I'm in charge of it), and anything I've set moving
+  if (!WORLD) return [0, 0, []];
+  const moving = [];
+  for (const p of props) {
+    const n = p.obj.userData.net; if (!n || p.held || p.remote || p.asleep) continue;
+    if (!n.mine && n.rest.distanceTo(p.obj.position) > 0.03) netClaim(p);
+    if (n.mine && moving.length < 12) { const [a, q] = netPQ(p.obj); moving.push([n.id, n.v, ...a, ...q]); }
+  }
+  const h = held?.obj.userData.net, g = basement.ghost.position;
+  const lead = level === 1 && room.friend?.level === 1 && cloud.user.id < room.uid && !solvedPuzzles.has('ghost');
+  return [h ? [h.id, h.v, f1(held.obj.position.y - player.pos.y), f1(held.yawOff || 0)] : 0, lead ? [f1(g.x), f1(g.z), f1(ghostPz.catch)] : 0, moving];
+}
+function hearShared(f, s, u) {
+  f.leads = !!(s[5] & 64); f.busy = !!(s[5] & 128); f.away = !!(s[5] & 256); f.crystal = !!(s[5] & 512); f.torch = !!(s[5] & 1024); hearFight(f, s[11]); hearShots(f, s[12]);
+  f.lit = !!(s[5] & 32); f.ghost = s[9] || null;
+  const w = u.slice(0, 8), h = s[8], n = h && nets.get(h[0]);
+  if (f.hold && f.hold.n !== n) { const p = f.hold.p; f.hold = null; if (p.held && held !== p) { p.held = false; p.remote = { p: p.obj.position.clone(), q: p.obj.quaternion.clone(), t: 0 }; } }
+  if (n && netYield(n, h[1], w)) {
+    const p = looseProp(n);
+    if (p && !f.hold) { p.held = true; p.remote = null; p.liftT = 0; p.from = n.obj.position.clone(); f.hold = { n, p }; }
+    if (p) { f.hold.y = h[2]; f.hold.yaw = h[3]; }
+  }
+  for (const m of s[10]) {
+    const k = nets.get(m[0]); if (!k || !netYield(k, m[1], w)) continue;
+    const p = looseProp(k); if (!p) continue;
+    p.held = false; p.asleep = false; p.remote = { p: new V3(m[2], m[3], m[4]), q: new THREE.Quaternion(m[5], m[6], m[7], m[8]).normalize(), t: 0 };
+  }
+}
+const goodState = s => Array.isArray(s) && s.length === 13 && (!s[11] || (Array.isArray(s[11]) && nums(s[11].slice(0, 3), 3, 1e6) && Array.isArray(s[11][3]) && s[11][3].length <= 12 && s[11][3].every(m => Array.isArray(m) && goodId(m[0]) && [0, 1, 2, 3].includes(m[1]) && nums(m.slice(2), 5, 1000)))) && Array.isArray(s[12]) && s[12].length <= 13 && s[12].every(m => nums(m, 9, 400)) && (!s[8] || (goodId(s[8][0]) && nums(s[8].slice(1), 3, 1e9))) && (!s[9] || nums(s[9], 3, 400)) && Array.isArray(s[10]) && s[10].length <= 12 && s[10].every(m => Array.isArray(m) && goodId(m[0]) && Number.isInteger(m[1]) && nums(m.slice(2), 7, 400)) && s.slice(0, 7).every(Number.isFinite) && Math.abs(s[0]) < 100 && Math.abs(s[1]) < 50 && Math.abs(s[2]) < 400 && s[6] > 0.1 && s[6] < 5 && Object.hasOwn(SKINS, s[7]);
+function sendState() {
+  netFlush();
+  if (!room.ok || travel.busy) return;
+  const s = myState(), text = JSON.stringify(s), t = nowS();
+  // nobody listening, or nothing changed: just a little "still here" now and then
+  if ((text === room.last || !room.friend) && t - room.lastSent < 2.5) return;
+  room.last = text; room.lastSent = t; outShots.length = 0;
+  room.channel.send({ type: 'broadcast', event: 's', payload: { u: cloud.user.id, s } });
+}
+setInterval(sendState, SEND_MS);
+
+function friendSkin(id) { return id === 'kiboroni' ? { ...SKINS.kiboroni, ...COLOURS[room.colour] } : SKINS[id]; }
+function nameSprite(name) {
+  const tex = canvasTex(512, 96, (g, w, h) => {
+    g.font = "700 56px 'Fredoka', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = 14; g.strokeStyle = '#7a2350'; g.strokeText(name, w / 2, h / 2, w - 24); g.fillStyle = '#fff'; g.fillText(name, w / 2, h / 2, w - 24);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, sizeAttenuation: false }));
+  s.scale.set(0.24, 0.045, 1); s.renderOrder = 19; scene.add(s); return s;
+}
+function hearState({ payload }) {
+  if (!payload || payload.u === cloud.user?.id || !goodState(payload.s)) return;
+  if (payload.u !== room.uid) { refreshRoom(); return; } // a friend who has only just joined
+  const s = payload.s, t = nowS();
+  let f = room.friend;
+  if (!f) {
+    f = room.friend = { k: makeKirboroni(friendSkin(s[7])), skin: s[7], buf: [], label: nameSprite(room.name), level: s[4],
+      p: { pos: new V3(s[0], s[1], s[2]), vel: new V3(), vy: 0, yaw: s[3], grounded: true, sizeK: s[6], ko: 0, walkPhase: 0, squash: 0, squashV: 0, inflate: 0, blinkT: 2 } };
+    scene.add(f.k.root);
+    showBanner(`${room.name} is here!`); sfx.fanfare(true);
+    room.last = ''; sendWholeWorld(); // tell them where we are, and how our house looks, straight away
+    netSend('e', { k: 'mode', on: battle.on, age: Math.round(performance.now()) });
+  }
+  if (f.skin !== s[7]) { f.skin = s[7]; wearSkin(f.k, friendSkin(s[7])); f.p.squashV += 9; }
+  if (f.level !== s[4]) { f.level = s[4]; f.buf.length = 0; f.p.pos.set(s[0], s[1], s[2]); }
+  // after a pause, start the move from now: otherwise it would drift slowly across the gap
+  const lastB = f.buf[f.buf.length - 1];
+  if (lastB && t - lastB.t > 0.4) f.buf.push({ t: t - SEND_MS / 1000, s: lastB.s });
+  f.buf.push({ t, s }); if (f.buf.length > 20) f.buf.shift();
+  f.heard = t; hearShared(f, s, payload.u); renderFriendChip();
+}
+function dropFriend(text) {
+  const f = room.friend; if (!f) return;
+  room.friend = null; world.dirty = !!WORLD; // whatever they last did gets saved from here
+  for (const p of props) if (p === f.hold?.p || (p.remote && !p.remote.final)) { p.held = false; p.asleep = p.grounded = false; netClaim(p); } // let go of what they were carrying
+  scene.remove(f.k.root); f.k.root.traverse(o => { if (o.isMesh && o.material) o.material.dispose(); });
+  if (f.boom) scene.remove(f.boom.m);
+  if (f.beam) scene.remove(f.beam, f.lamp);
+  hush(f.say);
+  scene.remove(f.label); f.label.material.map.dispose(); f.label.material.dispose();
+  if (text) showBanner(text);
+  renderFriendChip(); friendArrow.hidden = true;
+}
+const friendArrow = document.getElementById('friendArrow'), fv = new V3();
+function updateFriend(dt, t) {
+  const f = room.friend; if (!f) return;
+  const now = nowS();
+  if (now - f.heard > GONE_S) { dropFriend(`${room.name} has gone for now`); return; }
+  const at = now - DELAY, b = f.buf, p = f.p;
+  while (b.length > 2 && b[1].t <= at) b.shift();
+  const a = b[0], c = b[1] || a, k = c.t > a.t ? clamp((at - a.t) / (c.t - a.t), 0, 1) : 1;
+  const px = p.pos.x, py = p.pos.y, pz = p.pos.z, far = Math.hypot(c.s[0] - a.s[0], c.s[2] - a.s[2]) > 4;
+  const m = far ? 1 : k;
+  p.pos.set(a.s[0] + (c.s[0] - a.s[0]) * m, a.s[1] + (c.s[1] - a.s[1]) * m, a.s[2] + (c.s[2] - a.s[2]) * m);
+  p.yaw = a.s[3] + Math.atan2(Math.sin(c.s[3] - a.s[3]), Math.cos(c.s[3] - a.s[3])) * m;
+  if (dt > 0 && Math.hypot(p.pos.x - px, p.pos.z - pz) < 2) { // smoothed, so the feet don't flicker between messages
+    const e = Math.min(1, dt * 12);
+    p.vel.x += ((p.pos.x - px) / dt - p.vel.x) * e; p.vel.z += ((p.pos.z - pz) / dt - p.vel.z) * e; p.vy += ((p.pos.y - py) / dt - p.vy) * e;
+  }
+  const flags = (k < 1 ? a : c).s[5], grounded = !!(flags & 1), floating = !!(flags & 2);
+  if (grounded && !p.grounded) p.squashV += 5;
+  p.grounded = grounded; p.ko = flags & 4 ? 1 : 0;
+  p.sizeK += (c.s[6] - p.sizeK) * Math.min(1, dt * 8);
+  p.inflate += ((floating ? 1 : 0) - p.inflate) * Math.min(1, dt * 8);
+  if (f.rainbow && !(flags & 8)) f.k.bodyMat.color.set(f.k.skin.body);
+  f.rainbow = !!(flags & 8);
+  poseKirboroni(f.k, p, dt, t, floating, !!(flags & 16), f.rainbow);
+  if (f.boom) { f.k.mouth.getWorldPosition(muzzle); if (flyBoomerang(f.boom, dt, muzzle)) f.boom = null; }
+  if (f.hold) {
+    const h = f.hold.p, o = h.obj; h.liftT = Math.min(1, h.liftT + dt / 0.18);
+    fv.set(p.pos.x, p.pos.y + f.hold.y, p.pos.z);
+    if (h.liftT < 1) o.position.lerpVectors(h.from, fv, h.liftT); else o.position.copy(fv);
+    if (!h.rolls) o.rotation.set(0, p.yaw + f.hold.yaw, 0);
+  }
+  const here = f.level === level;
+  f.k.root.visible = f.label.visible = here;
+  f.label.position.set(p.pos.x, p.pos.y + 0.95 * p.sizeK, p.pos.z);
+  if (f.torch && !f.beam) { f.beam = torchBeam.clone(); f.lamp = handTorch.clone(); scene.add(f.beam, f.lamp); }
+  if (f.beam) {
+    const z = p.sizeK, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    f.beam.visible = f.lamp.visible = here && f.torch;
+    f.lamp.position.set(p.pos.x + fx * 0.34 * z + fz * 0.12 * z, p.pos.y + 0.34 * z, p.pos.z + fz * 0.34 * z - fx * 0.12 * z); f.lamp.rotation.set(0, p.yaw - Math.PI / 2, 0);
+    f.beam.position.set(p.pos.x + fx * 0.4 * z, p.pos.y + 0.45 * z, p.pos.z + fz * 0.4 * z); f.beam.lookAt(p.pos.x + fx * 6, p.pos.y - 0.6, p.pos.z + fz * 6);
+  }
+  // off the edge of the screen: an arrow points the way
+  fv.set(p.pos.x, p.pos.y + 0.4, p.pos.z).project(camera);
+  const behind = fv.z > 1, off = here && !holo.open && shopEl.hidden && (behind || Math.abs(fv.x) > 0.98 || Math.abs(fv.y) > 0.98);
+  friendArrow.hidden = !off;
+  if (off) {
+    let x = behind ? -fv.x : fv.x, y = behind ? -fv.y : fv.y; const s = Math.max(Math.abs(x), Math.abs(y), 0.001); x /= s; y /= s;
+    const w = friendArrow.offsetWidth / 2 + 12;
+    friendArrow.style.left = clamp((x + 1) / 2 * innerWidth, w, innerWidth - w) + 'px';
+    friendArrow.style.top = clamp((1 - y) / 2 * innerHeight, 180, innerHeight - 150) + "px";
+    friendArrow.firstElementChild.style.transform = `rotate(${Math.atan2(-y * innerHeight, x * innerWidth)}rad)`;
+  }
+}
+
+const friendChip = document.getElementById('friendChip');
+function renderFriendChip() {
+  friendChip.hidden = !room.id; if (!room.id) return;
+  const f = room.friend, text = f ? `${room.name}: ${f.level === 1 ? 'basement' : 'house'}` : room.ok ? `Waiting for ${room.name || 'a friend'}` : 'Connecting…';
+  if (friendChip.textContent !== text) friendChip.textContent = text;
+  friendChip.style.setProperty('--dot', f ? '#' + COLOURS[room.colour].body.toString(16).padStart(6, '0') : '#c9b3bf');
+  if (friendArrow.lastElementChild.textContent !== room.name) friendArrow.lastElementChild.textContent = room.name;
+}
+
+// --- shared games ---
+async function loadWorlds() {
+  const { data, error } = await cloud.client.rpc('my_worlds');
+  if (error) throw error;
+  return room.worlds = data;
+}
+async function refreshRoom() { // who is the other player in this game?
+  if (room.refreshing) return; room.refreshing = true;
+  try { const w = (await loadWorlds()).find(x => x.world_id === room.id); if (w) meetFriend(w); renderTogether(); } catch (_) {}
+  setTimeout(() => { room.refreshing = false; }, 3000);
+}
+function meetFriend(w) { room.uid = w.friend_id; room.name = w.friend || ''; room.colour = colourOf(w.friend_colour); renderFriendChip(); }
+function enterRoom(w) {
+  room.id = w.world_id; meetFriend(w);
+  const ch = room.channel = cloud.client.channel('world:' + room.id, { config: { private: true, broadcast: { self: false } } });
+  ch.on('broadcast', { event: 's' }, m => { if (room.channel === ch) hearState(m); })
+    .on('broadcast', { event: 'w' }, m => { if (room.channel === ch) hearWorld(m); })
+    .on('broadcast', { event: 'e' }, m => { if (room.channel === ch) hearEvent(m); })
+    .on('broadcast', { event: 'colour' }, async ({ payload }) => {
+      if (room.channel !== ch || payload?.u !== room.uid) return;
+      room.refreshing = false; await refreshRoom();
+      if (room.friend) wearSkin(room.friend.k, friendSkin(room.friend.skin));
+    })
+    .on('broadcast', { event: 'bye' }, ({ payload }) => { if (room.channel === ch && payload?.u === room.uid) dropFriend(`${room.name} has stopped playing`); })
+    .subscribe(status => {
+      if (room.channel !== ch) return;
+      room.ok = status === 'SUBSCRIBED'; room.last = ''; room.lastSent = 0;
+      if (room.ok && room.joined) { // back after a dropped connection: swap everything that was missed
+        if (room.friend) sendWholeWorld();
+        loadWorldData().catch(() => {});
+      }
+      room.joined ||= room.ok;
+      renderFriendChip();
+    });
+  renderFriendChip(); renderTogether();
+}
+function sayBye() { if (room.ok) room.channel.send({ type: 'broadcast', event: 'bye', payload: { u: cloud.user.id } }); }
+addEventListener('pagehide', sayBye);
+
+const tog = Object.fromEntries(['', 'Colours', 'List', 'Code', 'CodeText', 'Start', 'Join', 'JoinCode', 'JoinGo', 'Msg', 'Leave', 'Note'].map(k => [k || 'Box', document.getElementById('tog' + k)]));
+function renderTogether() {
+  tog.Box.hidden = !cloud.user;
+  if (!cloud.user) return;
+  const w = room.worlds.find(x => x.world_id === room.id);
+  tog.Leave.hidden = !WORLD; tog.Start.hidden = tog.Join.hidden = tog.List.hidden = !!WORLD;
+  tog.Note.textContent = WORLD ? `You're in the house you share${w?.friend ? ` with ${w.friend}` : ''}. Your coins and powers are still your own.` : 'A shared house has its own furniture and puzzles. Your coins and powers come with you.';
+  tog.Code.hidden = !(w && w.join_code); if (w?.join_code) tog.CodeText.textContent = w.join_code;
+  tog.List.replaceChildren(...room.worlds.filter(x => x.friend).map(x => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'acct-main'; b.textContent = `Play with ${x.friend}`;
+    b.onclick = () => togetherTry(b, () => goToWorld(x)); return b;
+  }));
+  for (const b of tog.Colours.children) b.setAttribute('aria-pressed', String(b.dataset.c === SKINS.kiboroni.colour));
+}
+for (const [c, v] of Object.entries(COLOURS)) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.title = v.label; b.setAttribute('aria-label', v.label);
+  b.style.background = '#' + v.body.toString(16).padStart(6, '0');
+  b.onclick = async () => {
+    const was = SKINS.kiboroni.colour; setMyColour(c); renderTogether(); tog.Msg.textContent = '';
+    const { error } = await cloud.client.from('players').update({ colour: c }).eq('id', cloud.user.id);
+    if (error) { setMyColour(was); renderTogether(); tog.Msg.textContent = "That colour couldn't be saved. Try again."; return; }
+    if (room.ok) room.channel.send({ type: 'broadcast', event: 'colour', payload: { u: cloud.user.id } });
+  };
+  tog.Colours.append(b);
+}
+async function togetherTry(btn, fn) {
+  btn.disabled = true; tog.Msg.textContent = '';
+  try { await fn(); } catch (_) { tog.Msg.textContent = "Can't connect right now. Check the internet and try again."; } finally { btn.disabled = false; }
+}
+tog.Start.onclick = () => togetherTry(tog.Start, async () => {
+  const { data: id, error } = await cloud.client.rpc('create_world'); if (error) throw error;
+  await goToWorld((await loadWorlds()).find(w => w.world_id === id));
+});
+tog.Join.onsubmit = e => { e.preventDefault(); togetherTry(tog.JoinGo, async () => {
+  const code = tog.JoinCode.value.replace(/[^a-z0-9]/gi, '').toUpperCase();
+  if (code.length !== 6) { tog.Msg.textContent = 'The game code has 6 letters and numbers.'; return; }
+  const had = new Set(room.worlds.filter(w => w.friend).map(w => w.world_id));
+  const { data: id, error } = await cloud.client.rpc('join_world', { code }); if (error) throw error;
+  if (!id) { tog.Msg.textContent = "That code doesn't work. Check it with your friend."; return; }
+  const w = (await loadWorlds()).find(x => x.world_id === id); tog.JoinCode.value = '';
+  if (had.has(id)) { tog.Msg.textContent = `You and ${w.friend} already have a game. Both press the "Play with" button instead.`; renderTogether(); return; }
+  await goToWorld(w);
+}); };
+tog.Leave.onclick = leaveWorld;
+async function startTogether() { // signed in: load games, and rejoin the one we were in before a reload
+  await loadWorlds(); renderTogether();
+  if (!WORLD || room.id) return;
+  const w = room.worlds.find(x => x.world_id === WORLD); if (!w) { goHome(); return; }
+  room.name = w.friend || '';
+  await loadWorldData(); payOwed(); enterRoom(w);
+}
+
+// ---------------------------------------------------------------------------
+// The shared house: whoever touches an object last is in charge of it until it comes to rest.
+// Their game works out how it moves; the other game just follows. Solo play never uses any of this.
+// ---------------------------------------------------------------------------
+const nets = new Map(); // object id -> { id, obj, v, w, mine, rest }
+const outItems = new Set(); let outMeta = false;
+const netMe = () => (cloudMeta?.uid || '').slice(0, 8);
+function netAdd(id, obj) {
+  const r = world.items.get(id);
+  const n = { id, obj, v: r ? r.v : 0, w: r ? r.w : '', mine: false, rest: obj.position.clone() };
+  obj.userData.net = n; nets.set(id, n); return n;
+}
+const r4 = v => Math.round(v * 1e4) / 1e4;
+const netPQ = o => [[r3(o.position.x), r3(o.position.y), r3(o.position.z)], o.quaternion.toArray().map(r4)];
+function netRecord(n) {
+  const old = world.items.get(n.id) || {}, [p, q] = netPQ(n.obj), rec = { v: n.v, w: n.w, p, q };
+  if (old.n) { rec.n = old.n; rec.c = old.c; rec.b = old.b; }
+  world.items.set(n.id, rec); outItems.add(n.id); n.rest.copy(n.obj.position);
+}
+function netClaim(p) { // I'm touching it: I'm in charge of it now
+  p.remote = null;
+  const n = WORLD && p.obj.userData.net; if (!n || n.mine) return;
+  n.v++; n.w = netMe(); n.mine = true;
+}
+function netSettle(p) { // it came to rest
+  const n = WORLD && p.obj.userData.net; if (!n) return;
+  if (!n.mine) { if (n.rest.distanceTo(p.obj.position) < 0.02) return; netClaim(p); }
+  netRecord(n); n.mine = false;
+}
+function netPlaced(entry) {
+  const n = WORLD && entry.obj.userData.net; if (!n) return;
+  n.v = 1; n.w = netMe();
+  world.items.set(n.id, { n: entry.item.name, c: entry.paid || 0, b: netMe() }); netRecord(n);
+}
+function netGone(obj, sold) { // eaten, used up or removed
+  const n = WORLD && obj.userData.net; if (!n || nets.get(n.id) !== n) return;
+  nets.delete(n.id);
+  world.items.set(n.id, { v: n.v + 1, w: netMe(), g: 1, ...(sold ? { s: 1 } : {}) }); outItems.add(n.id);
+}
+// may this newer (or continuing) word from my friend take over the object?
+function netYield(n, v, w) {
+  if (!(newer({ v, w }, n) || (v === n.v && w === n.w && !n.mine))) return false;
+  n.v = v; n.w = w; n.mine = false;
+  const p = n.obj.userData.prop; if (p && held === p) { held = null; p.held = false; }
+  return true;
+}
+const looseProp = n => n.obj.userData.prop || (heavies.has(n.obj) ? loosen(n.obj) : null);
+function driveRemote(p, dt) {
+  const r = p.remote, o = p.obj, k = 1 - Math.exp(-dt * 14), d = o.position.distanceTo(r.p);
+  r.t += dt; p.grounded = false; p.asleep = false;
+  if (d > 4) o.position.copy(r.p); else o.position.lerp(r.p, k);
+  o.quaternion.slerp(r.q, k);
+  if (r.final && (d < 0.01 || r.t > 0.5)) {
+    o.position.copy(r.p); o.quaternion.copy(r.q); p.remote = null; p.vel.set(0, 0, 0); p.asleep = p.grounded = true;
+    if (p.heavy) settled.push(p);
+  } else if (!r.final && r.t > 4) { p.remote = null; } // we never heard where it stopped: let it fall here
+}
+function applyItem(id, r, old, live) {
+  const n = nets.get(id);
+  if (r.g) { if (n) removeNet(n, r, old, live); return; }
+  const pos = new V3(...r.p), q = new THREE.Quaternion(...r.q).normalize();
+  if (!n) {
+    const item = r.n && SHOP.flatMap(t => t.items).find(i => i.name === r.n); if (!item) return;
+    const { obj } = addShopItem(item, pos, 2 * Math.atan2(q.y, q.w), r.c, id);
+    if (item.kind !== 'solid') obj.quaternion.copy(q);
+    if (live) { obj.userData.fullScale = obj.scale.clone(); obj.scale.multiplyScalar(0.01); spawnAnims.push({ obj, t: 0 }); sfx.pop(0.1); }
+    return;
+  }
+  if (newer(n, r)) return; // I've picked it up since
+  netYield(n, r.v, r.w); n.mine = false; n.rest.copy(pos);
+  const p = looseProp(n);
+  if (!p) { n.obj.position.copy(pos); n.obj.quaternion.copy(q); return; }
+  if (room.friend?.hold?.p === p) room.friend.hold = null;
+  p.held = false;
+  if (live) { p.asleep = false; p.remote = { p: pos, q, t: 0, final: true }; return; }
+  n.obj.position.copy(pos); n.obj.quaternion.copy(q); p.asleep = true;
+  if (p.heavy) solidify(p);
+}
+function removeNet(n, r, old, live) {
+  const o = n.obj, p = o.userData.prop; nets.delete(n.id);
+  if (p) {
+    if (held === p) held = null;
+    if (mouse.grabProp === p) { mouse.grabProp = null; mouse.target = null; }
+    const i = props.indexOf(p); if (i >= 0) props.splice(i, 1);
+  }
+  const ei = placed.findIndex(e => e.obj === o); if (ei >= 0) { placed[ei].el.remove(); placed.splice(ei, 1); }
+  const si = spawnAnims.findIndex(a => a.obj === o); if (si >= 0) spawnAnims.splice(si, 1);
+  for (let j = colliders.length - 1; j >= 0; j--) if (colliders[j].owner === o) colliders.splice(j, 1);
+  heavies.delete(o);
+  if (o.userData.fuse) fuseIn(LEVELS[1].puzzles.find(z => z.id === 'fuses'));
+  if (!live) { scene.remove(o); return; }
+  removeAnims.push({ obj: o, t: 0, s0: (o.userData.fullScale || o.scale).clone() });
+  const back = r.s && old?.b === netMe() ? Math.floor((old.c || 0) / 2) : 0; // my friend sold something I bought
+  if (back) { addCoins(back); showBanner(`${room.name || 'Your friend'} sold your ${old.n}: +${back} coins`); }
+}
+function applyWorld(ch, live = true) {
+  for (const c of ch.items) applyItem(...c, live);
+  for (const id of ch.puzzles) {
+    const pz = LEVELS.flatMap(l => l.puzzles).find(z => z.id === id); if (!pz || solvedPuzzles.has(id)) continue;
+    const at = new V3(); pz.where(pz, at);
+    if (id === 'teddy' && pz.bubble) { scene.remove(pz.bubble); pz.bubble = null; }
+    if (id === 'balloons') { pz.items.forEach(b => { b.up = false; b.m.visible = false; }); pz.running = false; puzzleTimerEl.hidden = true; }
+    if (id === 'fuses') { while (pz.fitted < 3) fuseIn(pz); basement.fuseLed.material.color.set(0x5fdc6a); basementFX.flicker = 1.4; }
+    solvePuzzle(pz, at, room.name || 'Your friend');
+    if (id === 'fuses') applyLevelEnv();
+  }
+  if (ch.cellar && !cellarOpen) { cellarOpen = true; sfx.creak(); showBanner(`${room.name || 'Your friend'} opened the cellar door!`); pcard.pz = null; }
+}
+// both players are paid for every puzzle solved in their house, once each
+function payOnce(id) {
+  const u = netMe(); if (!world.paid.has(u)) world.paid.set(u, new Set());
+  const s = world.paid.get(u); if (s.has(id)) return false;
+  s.add(id); outMeta = true; return true;
+}
+function payOwed() {
+  let sum = 0, n = 0;
+  for (const pz of LEVELS.flatMap(l => l.puzzles)) if (world.puzzles.has(pz.id) && payOnce(pz.id)) { sum += pz.reward; n++; }
+  if (sum) { addCoins(sum); showBanner(`${n} puzzle${n === 1 ? '' : 's'} solved while you were away: +${sum} coins`); }
+}
+{ // give everything that can move an id that is the same in both games, then put it where it was left
+  if (WORLD) {
+    const add = (k, o) => {
+      if (o.userData.net || o.userData.placedEntry) return;
+      let id = o.userData.nid || [k, ...o.position.toArray().map(v => Math.round(v * 100))].join('_'); while (nets.has(id)) id += 'x';
+      netAdd(id, o);
+    };
+    props.forEach(p => add('p', p.obj)); heavies.forEach(g => add('h', g));
+    const tomb = [...world.items].filter(e => e[1].g); // forget very old removals
+    tomb.slice(0, Math.max(0, tomb.length - 1500)).forEach(e => { if (e[1].n === undefined && !nets.has(e[0])) world.items.delete(e[0]); });
+    const all = [...world.items], solid = ([id]) => id.startsWith('h');
+    for (const [id, r] of [...all.filter(solid), ...all.filter(e => !solid(e))]) applyItem(id, r, null, false);
+  }
+}
+function netFlush() { // pass on what changed here, and keep a copy in this browser
+  if (!WORLD || !(outItems.size || outMeta)) return;
+  const inc = { items: Object.fromEntries([...outItems].map(id => [id, world.items.get(id)])), ...worldMeta(world) };
+  outItems.clear(); outMeta = false; world.dirty = world.unsent = true; keepWorld();
+  if (room.ok && room.friend) netSend('w', inc);
+}
+function keepWorld() { try { localStorage.setItem('kiboroni-world-' + WORLD, JSON.stringify(worldJSON(world))); } catch (_) {} }
+function netSend(event, d) { if (room.ok) room.channel.send({ type: 'broadcast', event, payload: { u: cloud.user.id, d } }); }
+function sendWholeWorld() { netFlush(); world.unsent = false; netSend('w', worldJSON(world)); }
+function hearWorld({ payload }) {
+  if (!payload || payload.u !== room.uid) return;
+  const ch = mergeWorld(world, payload.d);
+  applyWorld(ch); if (ch.items.length || ch.puzzles.length || ch.cellar || ch.paid) keepWorld();
+}
+function hearEvent({ payload }) { // little things that aren't saved: balloons popping, coins picked up
+  if (!payload || payload.u !== room.uid || !payload.d) return;
+  const { k, i, t } = payload.d, pz = LEVELS[0].puzzles.find(z => z.id === 'balloons');
+  if (k === 'coin' && Object.hasOwn(coins, i) && coins[i].active && t > 0 && t < 60) { coins[i].active = false; coins[i].m.visible = false; coins[i].timer = t; }
+  if (k === 'pop' && Object.hasOwn(pz.items, i) && pz.items[i].up && !solvedPuzzles.has(pz.id)) pz.pop(pz, pz.items[i], true);
+  hearFightEvent(payload.d); hearChat(payload.d);
+  if (k === 'slow' && pz.running) { pz.running = false; pz.resetT = 2.5; puzzleTimerEl.hidden = true; }
+}
+async function loadWorldData() { // fold the online copy into this one
+  const { data, error } = await cloud.client.rpc('load_world', { wid: WORLD });
+  if (error) throw error;
+  if (!data[0]) throw new Error('no such world');
+  applyWorld(mergeWorld(world, data[0].data)); world.rev = data[0].rev; keepWorld();
+  const online = newWorld(); mergeWorld(online, data[0].data);
+  const news = mergeWorld(online, worldJSON(world)); if (news.items.length || news.puzzles.length || news.cellar || news.paid) world.dirty = true;
+}
+async function saveWorld() {
+  netFlush();
+  if (!WORLD || !cloud.user || !world.rev || !world.dirty || world.busy) return;
+  world.busy = true; world.dirty = false;
+  try {
+    const { data, error } = await cloud.client.rpc('save_world', { wid: WORLD, new_data: worldJSON(world), old_rev: world.rev });
+    if (error) throw error;
+    if (data) world.rev = data; else { world.dirty = true; await loadWorldData(); } // my friend saved first: merged, and saved next time round
+  } catch (_) { world.dirty = true; } finally { world.busy = false; }
+}
+setInterval(saveWorld, 3000);
+setInterval(() => { if (world.unsent && room.friend) sendWholeWorld(); }, 15000); // in case a message ever went missing
+async function goToWorld(w) { // the shared house is built from scratch, so this reloads the page into it
+  const key = 'kiboroni-world-' + w.world_id, { data, error } = await cloud.client.rpc('load_world', { wid: w.world_id });
+  if (error || !data[0]) throw error || new Error('no such world');
+  const all = newWorld(); mergeWorld(all, readJSON(key)); mergeWorld(all, data[0].data);
+  await saveWorld(); await syncUp();
+  localStorage.setItem(key, JSON.stringify(worldJSON(all))); sessionStorage.setItem('kiboroni-room', w.world_id);
+  location.reload();
+}
+function goHome() { try { sessionStorage.removeItem('kiboroni-room'); } catch (_) {} location.reload(); }
+async function leaveWorld() {
+  tog.Leave.disabled = true; sayBye(); room.ok = false;
+  await saveWorld(); if (world.dirty) await saveWorld();
+  await syncUp(); goHome();
+}
+
+// ---------------------------------------------------------------------------
+// Fighting together: one player's game runs the monsters (the "leader") and the other follows.
+// Each player spots their own hits, stomps and bonks, so it feels instant for both.
+// ---------------------------------------------------------------------------
+const MONSTERS = ['bunny', 'blob', 'sock', 'boss'], outShots = [];
+let monsterN = 0;
+const myPause = () => holo.open || !shopEl.hidden || !!placing || !acct.Win.hidden;
+function leadsFight() {
+  const f = room.friend; if (!f) return true; // on your own: always
+  if (document.hidden && f.level === level) return false;
+  if (f.level !== level || f.away) return true; // on different levels, each has their own fight
+  return battle.lead !== f.leads ? !!battle.lead : cloud.user.id < room.uid; // whoever is already leading carries on
+}
+// players the monsters can chase
+function fightTargets() {
+  const f = room.friend, out = [];
+  if (player.ko <= 0 && !(f && myPause())) out.push(player.pos);
+  if (f && f.level === level && !f.away && !f.busy && f.p.ko <= 0) out.push(f.p.pos);
+  return out;
+}
+function nearestTo(e, list) {
+  let best = player.pos, d = Infinity;
+  for (const p of list) { const q = Math.hypot(p.x - e.pos.x, p.z - e.pos.z); if (q < d) { d = q; best = p; } }
+  return best;
+}
+function fightState() { // sent by the leader with every update
+  if (room.friend?.level !== level || !battle.lead || !battle.on) return 0;
+  return [battle.defeated, battle.sinceBoss, battle.bossDue ? 1 : 0, enemies.filter(e => e.state !== 'dying').slice(0, 12)
+    .map(e => [e.id, MONSTERS.indexOf(e.boss ? 'boss' : e.kind), f1(e.pos.x), f1(e.pos.z), f1(e.hopY), f1(Math.atan2(Math.sin(e.yaw), Math.cos(e.yaw))), e.hp])];
+}
+function hearFight(f, m) {
+  if (!f.leads || f.level !== level || travel.busy || leadsFight()) return;
+  const list = m && battle.on ? m[3] : [];
+  if (m && battle.on) {
+    if (m[2] && !battle.bossDue) { showBanner('Uh oh… something BIG is coming!'); sfx.fanfare(false); }
+    const changed = battle.defeated !== m[0] || battle.sinceBoss !== m[1] || battle.bossDue !== !!m[2];
+    battle.defeated = m[0]; battle.sinceBoss = m[1]; battle.bossDue = !!m[2];
+    if (changed) renderBattle();
+  }
+  const seen = new Set();
+  for (const [id, kind, x, z, hop, yaw, hp] of list) {
+    seen.add(id);
+    let e = enemies.find(o => o.id === id);
+    if (!e) { e = spawnEnemy(MONSTERS[kind], new V3(x, 0, z), id); if (e.boss) showBanner('King Grumblob has arrived!'); }
+    if (e.state === 'dying') continue;
+    if (hp < e.hp) e.flash = 1;
+    const hurt = e.hp !== hp; e.hp = hp; e.goal = { x, z, hop, yaw };
+    if (e.boss) { e.minions = hp <= e.maxHp / 2; if (hurt) renderBattle(); }
+  }
+  for (const e of enemies) if (!seen.has(e.id) && e.state !== 'dying') { defeatEnemy(e, false); if (e.boss) renderBattle(); }
+}
+function followMonster(e, dt) { // glide to where the leader says it is
+  const g = e.goal; if (!g) return;
+  const far = Math.hypot(g.x - e.pos.x, g.z - e.pos.z) > 3, k = far ? 1 : Math.min(1, dt * 10);
+  e.pos.x += (g.x - e.pos.x) * k; e.pos.z += (g.z - e.pos.z) * k;
+  e.hopY += (g.hop - e.hopY) * Math.min(1, dt * 14); e.pos.y = e.hopY; e.yaw = lerpAngle(e.yaw, g.yaw, Math.min(1, dt * 10));
+}
+function hearShots(f, list) { // my friend's gumballs and boomerang: just for show here
+  for (const [kind, x, y, z, a, b, c, r, col] of list) {
+    if (kind === 0) {
+      const m = new THREE.Mesh(gumGeo, C(GUM_COLORS[Math.abs(Math.round(col)) % GUM_COLORS.length], { roughness: 0.2 }));
+      m.castShadow = true; m.scale.setScalar(clamp(r, 0.02, 0.3)); m.position.set(x, y, z); scene.add(m);
+      gums.push({ m, vel: new V3(a, b, c), r: clamp(r, 0.02, 0.3), age: 0, bounces: 0, show: true }); f.p.squashV -= 2;
+      if (gums.length > 140) { const g = gums.shift(); scene.remove(g.m); }
+    } else if (!f.boom) {
+      const m = makeBoomerang(), dir = new V3(a, 0, c); m.scale.setScalar(clamp(r, 0.2, 2)); m.position.set(x, y, z); scene.add(m);
+      f.boom = { m, f: dir, side: new V3(dir.z, 0, -dir.x), t: 0, back: false, vel: dir.clone().multiplyScalar(11), whoosh: 0 };
+    }
+  }
+}
+function hearFightEvent(d) {
+  const e = enemies.find(o => o.id === d.i);
+  if (d.k === 'hit' && e && battle.lead && d.n > 0 && d.n <= 3) hitEnemy(e, d.n, nums(d.v, 2, 100) ? { x: d.v[0], z: d.v[1] } : null);
+  if (d.k === 'tag' && e && battle.lead && nums([d.x, d.z], 2, 1.01)) {
+    const k = d.s ? 7 : 3; e.vel.x -= d.x * k; e.vel.z -= d.z * k;
+    if (!d.s) enemies.forEach(o => { if (!o.boss && Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z) < 3) o.retreat = 1.6; });
+  }
+  if (d.k === 'wave' && room.friend?.level === level && nums([d.x, d.z], 2, 100)) shockwave({ x: d.x, z: d.z }, true);
+  if (d.k === 'won' && room.friend?.level === level) { battle.bossWins++; showBanner('You beat King Grumblob together!'); sfx.fanfare(true); }
+  if (d.k === 'snack' && nums(d.p, 3, 400) && goodId(d.i) && !nets.has(d.i)) makeSnack(d.f, new V3(...d.p), d.i);
+  if (d.k === 'mode' && typeof d.on === 'boolean' && d.on !== battle.on && !(d.age && d.age < performance.now())) { // when we meet, whoever was here first decides
+    setMode(d.on, false); showBanner(d.on ? `Game mode with ${room.name}: monsters incoming!` : `${room.name} switched to Play mode`); sfx.fanfare(false);
+  }
+}
+function switchMode() { setMode(!battle.on); netSend('e', { k: 'mode', on: battle.on }); }
+
+// ---------------------------------------------------------------------------
+// Emotes and set phrases. There's no typing: only what's on these lists can ever be sent.
+// ---------------------------------------------------------------------------
+const EMOTES = ['Wave', 'Dance', 'Cheer', 'Love', 'Spin', 'Sleep'];
+const PHRASES = ['Hello!', 'Follow me!', 'Over here!', 'Wait for me!', 'Help!', 'Ready?', 'Yes!', 'No', 'Well done!', 'Thank you!', 'Again, please!', 'Bye!', ...CODE_COLOURS.map(c => c[0])];
+const chat = { mine: null, sent: 0 }, chatBtn = document.getElementById('chatBtn'), chatWin = document.getElementById('chatWin');
+function speech(text) {
+  const tex = canvasTex(512, 128, (g, w, h) => {
+    g.font = "700 50px 'Fredoka', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const bw = Math.min(w - 12, g.measureText(text).width + 64), x = (w - bw) / 2;
+    g.fillStyle = '#fff'; g.strokeStyle = '#ff86bf'; g.lineWidth = 7;
+    g.beginPath(); g.roundRect(x, 8, bw, 88, 40); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(w / 2 - 16, 92); g.lineTo(w / 2, 122); g.lineTo(w / 2 + 16, 92); g.fill(); g.stroke();
+    g.fillRect(w / 2 - 15, 82, 30, 12); g.fillStyle = '#7a2350'; g.fillText(text, w / 2, 53, w - 50);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, sizeAttenuation: false }));
+  s.scale.set(0.3, 0.075, 1); s.renderOrder = 21; scene.add(s); return { s, t: 0 };
+}
+function hush(b) { if (b) { scene.remove(b.s); b.s.material.map.dispose(); b.s.material.dispose(); } return null; }
+function sayPhrase(i) {
+  const now = nowS(); if (now - chat.sent < 0.35) return; chat.sent = now;
+  hush(chat.mine); chat.mine = speech(PHRASES[i]); sfx.squeak(1.3); netSend('e', { k: 'say', i });
+}
+function doEmote(i) {
+  const now = nowS(); if (now - chat.sent < 0.35) return; chat.sent = now;
+  player.emote = { i, t: 0 }; sfx.squeak(1.5); netSend('e', { k: 'emote', i });
+}
+function hearChat(d) {
+  const f = room.friend; if (!f) return;
+  if (d.k === 'say' && Object.hasOwn(PHRASES, d.i)) {
+    hush(f.say); f.say = speech(PHRASES[d.i]); sfx.squeak(1.1);
+    if (f.level !== level || !friendArrow.hidden) showBanner(`${room.name}: ${PHRASES[d.i]}`); // can't see them? show it on screen
+  }
+  if (d.k === 'emote' && Object.hasOwn(EMOTES, d.i)) { f.p.emote = { i: +d.i, t: 0 }; if (f.level === level) sfx.squeak(1.3); }
+  if (d.k === 'code') f.code = Array.isArray(d.c) && d.c.length === 5 && d.c.every(c => [0, 1, 2, 3].includes(c)) ? d.c : null;
+}
+function updateChat(dt) {
+  const f = room.friend;
+  if (chat.mine) { chat.mine.t += dt; chat.mine.s.position.set(player.pos.x, player.pos.y + HEAD + 0.5, player.pos.z); if (chat.mine.t > 3.2) chat.mine = hush(chat.mine); }
+  if (f?.say) { f.say.t += dt; f.say.s.visible = f.level === level; f.say.s.position.set(f.p.pos.x, f.p.pos.y + 0.95 * f.p.sizeK + 0.42, f.p.pos.z); if (f.say.t > 3.6) f.say = hush(f.say); }
+}
+// a little act, added on top of the usual pose
+function emotePose(k, p, dt) {
+  const e = p.emote, T = e.t += dt, moving = Math.hypot(p.vel.x, p.vel.z) > 0.6, b = k.body;
+  b.rotation.y = 0;
+  if (T > (e.i === 5 ? 8 : 2.6) || moving || p.ko > 0) { p.emote = null; return; }
+  if (e.i === 0) { k.finR.rotation.z = 1.1 + Math.sin(T * 14) * 0.5; b.rotation.z = 0.1; }
+  if (e.i === 1) { b.rotation.y = Math.sin(T * 6) * 0.7; b.rotation.z = Math.sin(T * 9) * 0.18; b.position.y += Math.abs(Math.sin(T * 9)) * 0.14; }
+  if (e.i === 2) { b.position.y += Math.abs(Math.sin(T * 7)) * 0.4; k.finL.rotation.z = -1.2; k.finR.rotation.z = 1.2; }
+  if (e.i === 3) { b.rotation.z = Math.sin(T * 4) * 0.12; if (k.root.visible && Math.random() < dt * 14) spark(p.pos.clone().add(new V3(rnd(-0.3, 0.3), 0.7 * p.sizeK, rnd(-0.3, 0.3))), 0xff4f8a, new V3(0, 0.9, 0), 0.9, 0.055); }
+  if (e.i === 4) b.rotation.y = T * 9.7;
+  if (e.i === 5) { b.scale.set(1.12, 0.8 + Math.sin(T * 2) * 0.03, 1.12); k.eyes.forEach(o => { o.scale.y = 0.1; }); }
+}
+function toggleChat(on = chatWin.hidden) { chatWin.hidden = !on; chatBtn.setAttribute('aria-expanded', String(on)); if (on) showPuzzleCard(null); }
+if (WORLD) {
+  chatBtn.hidden = false;
+  const add = (box, names, fn) => document.getElementById(box).append(...names.map(([n, i, col]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => { fn(i); b.blur(); if (!col) toggleChat(false); };
+    if (col) { b.style.background = hexOf(col); b.style.color = i === PHRASES.length - 1 ? '#4a3000' : '#fff'; b.style.borderColor = '#fff'; } return b;
+  }));
+  add('chatEmotes', EMOTES.map((n, i) => [n, i]), doEmote);
+  add('chatPhrases', PHRASES.slice(0, 12).map((n, i) => [n, i]), sayPhrase);
+  add('chatColours', CODE_COLOURS.map((c, i) => [c[0], 12 + i, c[1]]), sayPhrase);
+  chatBtn.addEventListener('click', () => { toggleChat(); chatBtn.blur(); });
+  document.getElementById('chatClose').addEventListener('click', () => toggleChat(false));
+  for (const el of [chatBtn, chatWin]) el.addEventListener('pointerdown', e => e.stopPropagation());
+  addEventListener('keydown', e => {
+    if (e.code === 'KeyC' && !e.repeat && !/INPUT|TEXTAREA/.test(e.target.tagName) && acct.Win.hidden && shopEl.hidden && !holo.open) toggleChat();
+    if (e.code === 'Escape' && !chatWin.hidden) toggleChat(false);
+  });
+}
+
+// --- the account button and window ---
+const acct = Object.fromEntries(['Btn', 'Name', 'Win', 'Title', 'Form', 'User', 'Code', 'Go', 'Msg', 'Info', 'State', 'Parent', 'Out', 'Resume', 'Bring', 'BringText', 'Yes', 'No', 'Close'].map(k => [k, document.getElementById('acct' + k)]));
+const CLOUD_TEXT = {
+  connecting: 'Connecting…', saved: 'All progress saved.', saving: 'Saving…',
+  offline: "Can't connect right now. Your progress is safe on this device and will be saved online later.",
+  signedout: 'You need to sign in again to save online. Your progress is safe on this device.',
+  elsewhere: "You've also been playing on another device, so saving has stopped here.",
+};
+function setCloudStatus(s) { cloud.status = s; renderAcct(); if (s === 'elsewhere') showBanner('Playing on another device! Tap your name to carry on here'); }
+function renderAcct() {
+  acct.Name.textContent = cloudMeta ? cloudMeta.name : 'Sign in';
+  acct.Btn.classList.toggle('warn', !!cloudMeta && ['offline', 'signedout', 'elsewhere'].includes(cloud.status));
+  acct.Btn.setAttribute('aria-label', cloudMeta ? `Account: ${cloudMeta.name}` : 'Sign in to save your progress');
+  const bring = !acct.Bring.hidden, form = !bring && (!cloudMeta || cloud.status === 'signedout');
+  acct.Form.hidden = !form; acct.Info.hidden = bring || !cloudMeta;
+  acct.Title.textContent = bring ? 'Welcome!' : cloudMeta ? `Hi, ${cloudMeta.name}!` : 'Sign in';
+  acct.State.textContent = CLOUD_TEXT[cloud.status] || '';
+  renderTogether();
+  acct.Parent.hidden = !cloud.parent; acct.Resume.hidden = cloud.status !== 'elsewhere';
+}
+function openAcct() { acct.Win.hidden = false; renderAcct(); if (!acct.Form.hidden) { if (cloudMeta) acct.User.value = cloudMeta.name; (acct.User.value ? acct.Code : acct.User).focus(); } else acct.Close.focus(); }
+function closeAcct() { if (acct.Bring.hidden) { acct.Win.hidden = true; acct.Btn.focus(); } } // the "bring progress?" question must be answered
+function askBring(name, yes, no) {
+  acct.Bring.hidden = false; acct.Close.hidden = true;
+  acct.BringText.textContent = `This device already has some progress on it. Is it yours, ${name}? You can move it into your account.`;
+  acct.Yes.onclick = yes; acct.No.onclick = no; renderAcct(); acct.Yes.focus();
+}
+if (cloud.on) {
+  acct.Btn.hidden = false; renderAcct();
+  for (const ev of ['pointerdown', 'keydown', 'keyup']) acct.Win.addEventListener(ev, e => {
+    e.stopPropagation();
+    if (ev === 'keydown' && e.key === 'Escape') closeAcct();
+    if (ev === 'pointerdown' && e.target === acct.Win) closeAcct();
+  });
+  acct.Btn.addEventListener('pointerdown', e => e.stopPropagation());
+  acct.Btn.addEventListener('click', openAcct);
+  acct.Close.addEventListener('click', closeAcct);
+  acct.Resume.addEventListener('click', () => location.reload());
+  acct.Out.addEventListener('click', () => { acct.Out.disabled = true; signOut(); });
+  acct.Form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = acct.User.value.trim().toLowerCase(), code = acct.Code.value.trim().toLowerCase().replace(/\s+/g, '-');
+    if (!/^[a-z0-9_-]{3,16}$/.test(name) || !code) { acct.Msg.textContent = 'Type your player name and your secret code.'; return; }
+    acct.Go.disabled = true; acct.Msg.textContent = 'Signing in…';
+    try { await signIn(name, code); acct.Msg.textContent = ''; }
+    catch (err) { acct.Msg.textContent = err.message === 'offline' || err.code ? "Can't connect right now. Check the internet and try again." : err.message; acct.Go.disabled = false; }
+  });
+  if (cloudMeta) startCloud();
+  setInterval(() => { if (cloud.user) syncUp(); else if (cloudMeta && cloud.status === 'offline') startCloud(); }, 5000);
+  document.addEventListener('visibilitychange', () => { sendState(); if (document.hidden) { syncUp(); saveWorld(); } });
+}
+
 // snap camera on start
 cam.target.set(player.pos.x, player.pos.y + 0.45, player.pos.z);
 frame();
@@ -4498,7 +5632,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-window.__kibo = { player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
+window.__kibo = { sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
 </script>
 </body>
 </html>
