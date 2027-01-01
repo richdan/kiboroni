@@ -4,6 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kirboroni</title>
+<script>
+// Browsers, and the website's own servers, can keep handing out an old copy of this page for 10 minutes after an update.
+// So ask for its date in a way that skips saved copies, and if there's a newer one, go and get it.
+(() => {
+  if (!/(^|\.)github\.io$|^localhost$/.test(location.hostname)) return;
+  const mine = Date.parse(document.lastModified), opened = performance.now(); let asked = 0;
+  const check = async () => {
+    asked = Date.now();
+    const u = new URL(location.href); u.searchParams.set('v', asked);
+    let when;
+    try { const r = await fetch(u, { method: 'HEAD', cache: 'no-store' }); when = r.ok && Date.parse(r.headers.get('last-modified')); } catch (_) { return; }
+    if (!when || !mine || when - mine < 2000) return; // up to date
+    if (new URLSearchParams(location.search).get('v') === String(when)) return; // already tried this one, so never go round in circles
+    u.searchParams.set('v', when);
+    const go = () => location.replace(u);
+    if (performance.now() - opened < 6000) return go();
+    const b = document.getElementById('updateBtn'); if (b) { b.hidden = false; b.onclick = go; } // already playing: let them choose when
+  };
+  check();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 300000) check(); }); // and when you come back to it later
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -54,6 +76,8 @@
   @media (pointer: coarse) { #chatWin { max-height: calc(100% - 340px); } }
   #friendChip { display: inline-block; vertical-align: bottom; width: max-content; white-space: nowrap; margin: 6px 6px 0 0; padding: 5px 14px; border: 3px solid #fff; border-radius: 999px; background: #fff; color: #7a2350; text-shadow: none; font: 700 16px 'Fredoka', sans-serif; box-shadow: 0 4px 14px rgba(120,40,90,.2); }
   #friendChip::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; background: var(--dot); }
+  #updateBtn { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); top: calc(50% - 24px); min-height: 48px; padding: 8px 20px; border: 3px solid #fff; border-radius: 999px; background: #ff4f8a; color: #fff; font: 700 17px 'Fredoka', sans-serif; white-space: nowrap; box-shadow: 0 6px 18px rgba(120,30,80,.35); cursor: pointer; }
+  #updateBtn[hidden] { display: none; }
   #friendArrow { position: fixed; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.92); color: #a3246a; font: 700 15px 'Fredoka', sans-serif; transform: translate(-50%, -50%); pointer-events: none; }
   #tog h3 { margin: 4px 0 8px; font-size: 18px; color: #7a2350; }
   #togColours { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -297,6 +321,7 @@
 <div id="joy"><div id="knob"></div></div>
 <button id="jump">JUMP</button>
 <button id="grab">GRAB</button>
+<button id="updateBtn" type="button" hidden>New version ready! Tap to update</button>
 <button id="fire" hidden>FIRE</button>
 <button id="mute" title="Sound on/off (M)">🔊</button>
 <button id="modeBtn" title="Play mode: no monsters. Click for Game mode" aria-label="Switch to Game mode">
