@@ -9,7 +9,8 @@
 // So ask for its date in a way that skips saved copies, and if there's a newer one, go and get it.
 (() => {
   if (!/(^|\.)github\.io$|^localhost$/.test(location.hostname)) return;
-  const mine = Date.parse(document.lastModified), opened = performance.now(); let asked = 0;
+  const mine = Date.parse(document.lastModified); let asked = 0, playing = false;
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { playing = true; }, { capture: true, once: true });
   const check = async () => {
     asked = Date.now();
     const u = new URL(location.href); u.searchParams.set('v', asked);
@@ -19,7 +20,7 @@
     if (new URLSearchParams(location.search).get('v') === String(when)) return; // already tried this one, so never go round in circles
     u.searchParams.set('v', when);
     const go = () => location.replace(u);
-    if (performance.now() - opened < 6000) return go();
+    if (!playing) return go(); // nobody has touched anything yet, however long a slow device took to get here
     const b = document.getElementById('updateBtn'); if (b) { b.hidden = false; b.onclick = go; } // already playing: let them choose when
   };
   check();
