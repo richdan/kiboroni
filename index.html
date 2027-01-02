@@ -34,6 +34,21 @@
   canvas { display: block; touch-action: none; }
   #hud { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); left: calc(16px + env(safe-area-inset-left, 0px)); right: calc(272px + env(safe-area-inset-right, 0px)); color: #fff; pointer-events: none; text-shadow: 0 2px 0 rgba(200,60,120,.45), 0 4px 12px rgba(0,0,0,.15); }
   #hud h1 .byline { font-size: 15px; font-weight: 600; letter-spacing: .3px; color: #fff; -webkit-text-stroke: 0; text-shadow: 0 1px 0 rgba(200,60,120,.6), 0 2px 8px rgba(160,40,100,.35); white-space: nowrap; }
+  #joining { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: #ffd9ea; color: #7a2350; text-align: center; transition: opacity .4s; touch-action: none; }
+  #joining[hidden] { display: none; }
+  #joining h2 { margin: 18px 0 4px; font-size: 28px; color: #d92f7c; }
+  #joining p { margin: 6px 0; font-size: 18px; font-weight: 600; min-height: 1.4em; }
+  #joinDots { display: flex; gap: 12px; justify-content: center; }
+  #joinDots i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 14%, #ff8fc0 34%, #ff4f9a); animation: joinHop .9s ease-in-out infinite alternate; }
+  #joinDots i:nth-child(2) { animation-delay: -.6s; } #joinDots i:nth-child(3) { animation-delay: -.3s; }
+  @keyframes joinHop { from { transform: translateY(7px); } to { transform: translateY(-13px); } }
+  #joinBar { width: min(340px, 78vw); height: 18px; margin: 14px auto; border-radius: 9px; background: #fff; overflow: hidden; }
+  #joinBar i { display: block; height: 100%; border-radius: 9px; background: #ff4f9a; transform-origin: 0 50%; animation: joinFill 16s cubic-bezier(.15,.55,.35,1) both; }
+  #joining.done #joinBar i { animation: none; transform: none; }
+  @keyframes joinFill { from { transform: translateX(-97%); } to { transform: translateX(-7%); } }
+  #joinTime { font-variant-numeric: tabular-nums; }
+  #joinSkip { margin-top: 8px; padding: 12px 20px; border: 0; border-radius: 999px; background: #d92f7c; color: #fff; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { #joinDots i { animation-duration: 2.4s; } }
   #loading .byline { font-size: 16px; font-weight: 600; color: #c2407e; text-align: center; margin-top: 6px; }
   #hud h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: .5px; color: #ff6fae; -webkit-text-stroke: 2px #fff; paint-order: stroke fill; }
   #help { position: relative; padding-right: 34px !important; width: fit-content; max-width: 100%; box-sizing: border-box; margin-top: 6px; background: rgba(255,255,255,.82); color: #7a3d5c; text-shadow: none; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.5; box-shadow: 0 4px 14px rgba(120,40,90,.15); }
@@ -307,6 +322,54 @@
 </head>
 <body>
 <div id="loading"><div>Loading Kirboroni…<div class="byline">by Kibi Otfin Studios</div></div></div>
+<div id="joining" hidden><div>
+  <div id="joinDots" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h2 id="joinTitle"></h2>
+  <div id="joinBar" aria-hidden="true"><i></i></div>
+  <p id="joinStep" role="status"></p>
+  <p id="joinTime" aria-hidden="true"></p>
+  <button id="joinSkip" type="button" hidden>Play while it connects</button>
+</div></div>
+<script>
+// Joining a shared game takes a few seconds and reloads the page on the way, so this screen shows what's happening throughout.
+// It's kept apart from the game itself so that it's already up while the game is still loading.
+window.joinWait = (() => {
+  const el = document.getElementById('joining'), part = k => document.getElementById('join' + k), KEY = 'kiboroni-joining';
+  let from = 0, tick = 0, later = [], leaving = false;
+  const clock = () => {
+    const s = Math.floor((Date.now() - from) / 1000);
+    part('Time').textContent = s < 12 ? `${s} second${s === 1 ? '' : 's'}` : `${s} seconds. Still working on it!`;
+    if (s >= 25) part('Skip').hidden = false;
+  };
+  const open = (title, t) => {
+    from = t; leaving = false; clearInterval(tick); tick = setInterval(clock, 250);
+    part('Title').textContent = title; part('Skip').hidden = true; clock();
+    el.hidden = false; el.style.opacity = 1; el.classList.remove('done');
+    const bar = part('Bar').firstElementChild; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; bar.style.animationDelay = (t - Date.now()) + 'ms'; // carries on where it was before the reload
+  };
+  const close = () => { clearInterval(tick); tick = 0; el.style.opacity = 0; setTimeout(() => { if (!tick) el.hidden = true; }, 400); later.splice(0).forEach(f => f()); };
+  const api = {
+    get on() { return !!tick; },
+    start(title, step) { open(title, Date.now()); api.step(step); },
+    step(text) { part('Step').textContent = text; },
+    title(text) { part('Title').textContent = text; },
+    keep() { leaving = true; try { sessionStorage.setItem(KEY, JSON.stringify({ t: from, title: part('Title').textContent })); } catch (_) {} }, // about to reload
+    done(text) { if (!tick) return; el.classList.add('done'); if (text) api.step(text); clearInterval(tick); setTimeout(close, text ? 650 : 0); },
+    cancel() { if (tick && !leaving) close(); },
+    after(f) { if (tick) later.push(f); else f(); },
+  };
+  part('Skip').onclick = close;
+  for (const ev of ['pointerdown', 'pointerup', 'click', 'keydown']) el.addEventListener(ev, e => e.stopPropagation());
+  try {
+    const was = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY);
+    if (sessionStorage.getItem('kiboroni-room') && localStorage.getItem('kiboroni-cloud')) {
+      const fresh = was && Date.now() - was.t < 60000;
+      open(fresh ? was.title : 'Going back to your shared game', fresh ? was.t : Date.now()); api.step('Building the house…');
+    }
+  } catch (_) {}
+  return api;
+})();
+</script>
 <div id="hud">
   <h1>Kirboroni <span class="byline">by Kibi Otfin Studios</span></h1>
   <div id="hudRow">
@@ -325,7 +388,7 @@
   <button id="helpShow" hidden aria-label="Show tips">?</button>
   <div id="help">
     <button id="helpHide" aria-label="Hide tips" title="Hide tips">✕</button>
-    <span class="desk"><b>Click / hold left mouse</b> to walk there (hops onto furniture) · <b>Right-click</b> jump<br><b>Right-drag</b> orbit camera · <b>Scroll</b> zoom · <b>Hold left</b> while falling to float<br><b>Click an object</b> to pick it up · <b>Click your character</b> to put it down (toss it while running)<br><b>WASD / Space</b> also work · <b>F</b> grab / drop · <b>X</b> fire weapon · <b>M</b> mute · <b>Shop</b> button to add things · <b>G</b> gem powers · <b>P</b> Play / Game mode · <b>T</b> torch (in the basement)</span>
+    <span class="desk"><b>Click / hold left mouse</b> to walk there (hops onto furniture) · <b>Right-click</b> jump<br><b>Right-drag</b> orbit camera · <b>Scroll</b> zoom · <b>Hold left</b> while falling to float<br><b>F</b> to pick up something nearby, and <b>F</b> again to put it down (toss it while running)<br><b>WASD / Space</b> also work · <b>X</b> fire weapon · <b>M</b> mute · <b>Shop</b> button to add things · <b>G</b> gem powers · <b>P</b> Play / Game mode · <b>T</b> torch (in the basement)</span>
     <span class="touch"><b>Tap</b> the floor to walk · <b>Tap</b> an object to pick it up · <b>Tap your character</b> to put it down<br><b>Drag</b> to turn camera · <b>Pinch</b> to zoom · or use the <b>stick</b>, <b>Jump</b> &amp; <b>Grab</b> buttons · <b>Shop</b> to add things · <b>Gem</b> for powers · <b>Play/Game</b> button for monsters</span>
     <button id="gfxBtn" type="button"></button>
   </div>
@@ -1180,8 +1243,8 @@ rug(-5.6, 3.6, 1.6, 1.3, rugTex(['#b79cff', '#e4d9ff', '#ffb3c9', '#fff1fb']));
 place(bed(), -3.0, 5.65, Math.PI);
 place(nightstand(), -4.3, 6.5, Math.PI);
 place(nightstand(), -1.7, 6.5, Math.PI);
-place(tableLamp(0xffb3d1), -4.3, 6.5, 0, 0.55);
-place(tableLamp(0x8fd3ff), -1.7, 6.5, 0, 0.55);
+place(tableLamp(0xffb3d1), -4.3, 6.5, 0, 0.55).userData.pick = true;
+place(tableLamp(0x8fd3ff), -1.7, 6.5, 0, 0.55).userData.pick = true;
 const houseWardrobe = place(wardrobe(), -9.5, 5.7, Math.PI / 2);
 place(desk(), -9.45, 3.5, Math.PI / 2);
 { const s = CYL(0.25, 0.22, 0.45, C(0xffd34d), 0, 0.225, 0); place(new THREE.Group().add(s), -8.6, 3.5).userData.pick = true; }
@@ -2109,13 +2172,13 @@ const mouse = { held: false, id: null, ndc: new THREE.Vector2(), target: null, s
 const cv = renderer.domElement;
 const setNdc = e => mouse.ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
 cv.addEventListener('contextmenu', e => e.preventDefault());
-// Click (mouse) or tap (touch) at a screen point: Kirboroni = put down, object = go get it, floor = walk there.
+// Click (mouse) = walk there. Tap (touch): Kirboroni = put down, object = go get it, floor = walk there.
 // Returns true if it set a floor target (used for mouse hold-to-walk).
 function selectAt(e) {
   const mk = markerAt(e);
   if (mk) { toggleCardFor(mk); return false; }
   setNdc(e); mouse.stuckT = 0; mouse.lastDist = 1e9; mouse.grabProp = null;
-  const hit = pickAtMouse();
+  const hit = e.pointerType === 'mouse' ? null : pickAtMouse(); // a mouse click only ever walks: picking up and putting down is the F key
   if (hit === 'self') { mouse.target = null; if (held) dropHeld(); return false; }
   if (hit) { mouse.grabProp = hit; mouse.target = (hit.heavy || hit.obj).position.clone(); return false; }
   const p = mouseGroundPoint(); if (p) mouse.target = (mouse.target || new V3()).copy(p);
@@ -2467,11 +2530,35 @@ function grabOrDrop(specific) {
 // Super Strength: furniture becomes a carryable object until it is put down and settles
 function liftHeavy(g) {
   const p = loosen(g);
-  props.forEach(q => { if (!q.held && !q.remote) q.asleep = false; }); // anything resting on it drops
+  dropLoads(); // anything resting on it drops
   pickUp(p);
   sfx.heave();
 }
+// Nothing floats: when furniture is lifted, sold or moved by a friend, whatever stood on it falls down.
+// Furniture that hangs in the air by design (it had nothing under it when the house was built) is left alone until it's moved.
+const loadBox = new THREE.Box3();
+function floating() {
+  const low = new Map(), out = [];
+  for (const c of colliders) if (heavies.has(c.owner)) low.set(c.owner, Math.min(low.get(c.owner) ?? Infinity, c.minY));
+  for (const [g, y] of low) {
+    if (y < 0.1 || g.userData.prop) continue;
+    loadBox.setFromObject(g); const b = loadBox, feet = b.min.y; if (feet < 0.1) continue;
+    const r = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 * 0.6, x = g.position.x, z = g.position.z; // the same test falling things use to land
+    const under = colliders.some(c => c.owner !== g && Math.abs(c.top - feet) < 0.08 && Math.hypot(x - clamp(x, c.minX, c.maxX), z - clamp(z, c.minZ, c.maxZ)) < r);
+    if (!under) out.push(g);
+  }
+  return out;
+}
+const hung = new Set(floating());
+function dropLoads(wake = true) {
+  if (wake) props.forEach(q => { if (!q.held && !q.remote) q.asleep = false; });
+  for (let n = 0; n < 12; n++) { // a whole stack comes down, one layer at a time
+    const fall = floating().filter(g => !hung.has(g) && !spawnAnims.some(a => a.obj === g)); if (!fall.length) return;
+    for (const g of fall) { const p = loosen(g); p.asleep = p.grounded = false; netClaim(p); }
+  }
+}
 function loosen(g) {
+  hung.delete(g);
   for (let i = colliders.length - 1; i >= 0; i--) if (colliders[i].owner === g) colliders.splice(i, 1);
   g.traverse(o => { if (o.isMesh && o.userData.solid) o.userData.wasSolid = true; });
   const p = registerProp(g, { bounce: 0.08 });
@@ -2526,7 +2613,9 @@ function updateHeld(dt) {
 }
 const qTmp = new THREE.Quaternion(), axTmp = new V3();
 const settled = [], toEat = [];
+let loadT = 0;
 function updateProps(dt) {
+  if ((loadT -= dt) < 0) { loadT = 1; if (!room.friend || cloud.user.id < room.uid) dropLoads(false); } // with two players, one of them keeps an eye on it
   if (settled.length) { settled.forEach(solidify); settled.length = 0; }
   if (toEat.length) { toEat.forEach(eatFood); toEat.length = 0; }
   for (const p of props) {
@@ -4404,7 +4493,7 @@ function removePlaced(entry) {
   const i = placed.indexOf(entry); if (i < 0) return;
   placed.splice(i, 1); entry.el.remove(); savePlaced(); netGone(entry.obj, true);
   for (let j = colliders.length - 1; j >= 0; j--) if (colliders[j].owner === entry.obj) colliders.splice(j, 1);
-  heavies.delete(entry.obj);
+  heavies.delete(entry.obj); dropLoads();
   const pr = entry.obj.userData.prop; // a carryable item, or furniture currently lifted with Super Strength
   if (pr) {
     if (held === pr) held = null;
@@ -5024,14 +5113,17 @@ const LEVELS = [{ name: 'The Cosy House', puzzles: [
     clue: 'Something shiny is sitting on top of the tall bedroom wardrobe. Find a way up there. Furniture to climb, Mega Jump, Flying or a bouncy Bean Bag could all help.',
     setup(pz) {
       const top = new THREE.Box3().setFromObject(houseWardrobe).max.y;
-      pz.chest = treasureChest(); pz.chest.position.set(houseWardrobe.position.x + 0.05, top, houseWardrobe.position.z); pz.chest.rotation.y = Math.PI / 2; scene.add(pz.chest);
-      pz.top = top; pz.open = solvedPuzzles.has(pz.id) ? 1 : 0;
+      pz.chest = treasureChest(); scene.add(pz.chest); pz.top = top - houseWardrobe.position.y; this.ride(pz); pz.open = solvedPuzzles.has(pz.id) ? 1 : 0;
+    },
+    ride(pz) { // the chest goes wherever the wardrobe goes
+      const w = houseWardrobe; pz.chest.quaternion.copy(w.quaternion);
+      pz.chest.position.set(0, pz.top, 0.05).applyQuaternion(w.quaternion).add(w.position);
     },
     update(pz, dt, t) {
-      const c = pz.chest;
+      const c = pz.chest; this.ride(pz);
       if (!solvedPuzzles.has(pz.id)) {
         c.userData.glow.intensity = 1.2 + Math.sin(t * 3) * 0.5; // shiny, to be noticed from below
-        if (nearXZ(player.pos, c.position.x, c.position.z, 0.75) && player.pos.y > pz.top - 0.3) solvePuzzle(pz, c.position.clone().add(new V3(0, 0.4, 0)));
+        if (nearXZ(player.pos, c.position.x, c.position.z, 0.75) && player.pos.y > c.position.y - 0.3) solvePuzzle(pz, c.position.clone().add(new V3(0, 0.4, 0)));
       } else c.userData.glow.intensity = 0;
       const goal = solvedPuzzles.has(pz.id) ? 1 : 0;
       pz.open += (goal - pz.open) * Math.min(1, dt * 5);
@@ -5628,7 +5720,7 @@ let cloudMeta = readJSON('kiboroni-cloud'); // { uid, name, rev, base }: whose p
 const hasProgress = s => (+s.coins || 0) > 0 || ['owned', 'puzzles', 'placed'].some(k => s[k] && s[k] !== '[]');
 
 // Swap in a different save: it's written at the very start of the next page load, before the game reads anything.
-function switchSave(data, meta) { cloud.stopped = true; writeJSON('kiboroni-apply', { data, meta }); location.reload(); }
+function switchSave(data, meta) { cloud.stopped = true; writeJSON('kiboroni-apply', { data, meta }); if (joinWait.on) joinWait.keep(); location.reload(); }
 
 // This device and another both changed since the last sync: keep what each of them did.
 function mergeSaves(base, mine, theirs) {
@@ -5684,7 +5776,7 @@ async function syncUp() {
   } catch (_) { setCloudStatus('offline'); } finally { cloud.busy = false; }
 }
 async function startCloud() { // returning player: pick up where they left off
-  setCloudStatus('connecting');
+  setCloudStatus('connecting'); joinWait.step('Connecting to the game…');
   try {
     const c = await cloudClient();
     const { data: { session } } = await c.auth.getSession();
@@ -5695,7 +5787,8 @@ async function startCloud() { // returning player: pick up where they left off
     cloud.parent = !!data?.is_parent; cloud.host = !!data?.is_host; setMyColour(data?.colour);
     await syncUp();
     await startTogether();
-  } catch (_) { cloud.user = null; setCloudStatus('offline'); }
+  } catch (_) { cloud.user = null; setCloudStatus('offline'); if (joinWait.on) joinWait.after(() => showBanner("Can't reach the shared game. Still trying…")); }
+  finally { if (joinWait.on && !room.id) setTimeout(() => { if (!room.id) joinWait.done(); }, 800); } // didn't get in: show the game, which keeps trying
 }
 async function signIn(name, code) {
   const c = await cloudClient();
@@ -5963,6 +6056,7 @@ function enterRoom(w) {
         if (room.friend) sendWholeWorld();
         loadWorldData().catch(() => {});
       }
+      if (room.ok && !room.joined) joinWait.done("You're in!");
       room.joined ||= room.ok;
       renderFriendChip();
     });
@@ -5989,7 +6083,7 @@ function renderTogether() {
   tog.Code.hidden = !(w && w.join_code); if (w?.join_code) tog.CodeText.textContent = w.join_code;
   tog.List.replaceChildren(...room.worlds.filter(x => x.friend).map(x => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'acct-main'; b.textContent = `Play with ${x.friend}`;
-    b.onclick = () => togetherTry(b, () => goToWorld(x)); return b;
+    b.onclick = () => togetherTry(b, () => { joinWait.start(`Joining your game with ${x.friend}`, 'Finding the game…'); return goToWorld(x); }); return b;
   }));
   for (const b of tog.Colours.children) b.setAttribute('aria-pressed', String(b.dataset.c === SKINS.kiboroni.colour));
 }
@@ -6006,19 +6100,21 @@ for (const [c, v] of Object.entries(COLOURS)) {
 }
 async function togetherTry(btn, fn) {
   btn.disabled = true; tog.Msg.textContent = '';
-  try { await fn(); } catch (_) { tog.Msg.textContent = "Can't connect right now. Check the internet and try again."; } finally { btn.disabled = false; }
+  try { await fn(); } catch (_) { tog.Msg.textContent = "Can't connect right now. Check the internet and try again."; } finally { btn.disabled = false; joinWait.cancel(); }
 }
 tog.Start.onclick = () => togetherTry(tog.Start, async () => {
+  joinWait.start('Starting your new game', 'Setting it up…');
   const { data: id, error } = await cloud.client.rpc('create_world'); if (error) throw error;
   await goToWorld((await loadWorlds()).find(w => w.world_id === id));
 });
 tog.Join.onsubmit = e => { e.preventDefault(); togetherTry(tog.JoinGo, async () => {
   const code = tog.JoinCode.value.replace(/[^a-z0-9]/gi, '').toUpperCase();
   if (code.length !== 6) { tog.Msg.textContent = 'The game code has 6 letters and numbers.'; return; }
+  joinWait.start('Joining the game', 'Checking the game code…');
   const had = new Set(room.worlds.filter(w => w.friend).map(w => w.world_id));
   const { data: id, error } = await cloud.client.rpc('join_world', { code }); if (error) throw error;
   if (!id) { tog.Msg.textContent = "That code doesn't work. Check it with your friend."; return; }
-  const w = (await loadWorlds()).find(x => x.world_id === id); tog.JoinCode.value = '';
+  const w = (await loadWorlds()).find(x => x.world_id === id); tog.JoinCode.value = ''; if (w.friend) joinWait.title(`Joining ${w.friend}'s game`);
   if (had.has(id)) { tog.Msg.textContent = `You and ${w.friend} already have a game. Both press the "Play with" button instead.`; renderTogether(); return; }
   await goToWorld(w);
 }); };
@@ -6028,7 +6124,8 @@ async function startTogether() { // signed in: load games, and rejoin the one we
   if (!WORLD || room.id) return;
   const w = room.worlds.find(x => x.world_id === WORLD); if (!w) { goHome(); return; }
   room.name = w.friend || '';
-  await loadWorldData(); payOwed(); enterRoom(w);
+  joinWait.step('Putting everything in its place…');
+  await loadWorldData(); enterRoom(w); joinWait.after(payOwed);
 }
 
 // ---------------------------------------------------------------------------
@@ -6207,15 +6304,18 @@ async function saveWorld() {
 setInterval(saveWorld, 3000);
 setInterval(() => { if (world.unsent && room.friend) sendWholeWorld(); }, 15000); // in case a message ever went missing
 async function goToWorld(w) { // the shared house is built from scratch, so this reloads the page into it
+  joinWait.step('Fetching the house…');
   const key = 'kiboroni-world-' + w.world_id, { data, error } = await cloud.client.rpc('load_world', { wid: w.world_id });
   if (error || !data[0]) throw error || new Error('no such world');
   const all = newWorld(); mergeWorld(all, readJSON(key)); mergeWorld(all, data[0].data);
+  joinWait.step('Packing your coins and powers…');
   await saveWorld(); await syncUp();
   localStorage.setItem(key, JSON.stringify(worldJSON(all))); sessionStorage.setItem('kiboroni-room', w.world_id);
-  location.reload();
+  joinWait.keep(); location.reload();
 }
 function goHome() { try { sessionStorage.removeItem('kiboroni-room'); } catch (_) {} location.reload(); }
 async function leaveWorld() {
+  joinWait.start('Going back to your own house', 'Saving your shared game…');
   tog.Leave.disabled = true; sayBye(); room.ok = false;
   await saveWorld(); if (world.dirty) await saveWorld();
   await syncUp(); goHome();
@@ -6227,7 +6327,7 @@ async function leaveWorld() {
 // ---------------------------------------------------------------------------
 const MONSTERS = ['bunny', 'blob', 'sock', 'boss'], outShots = [];
 let monsterN = 0;
-const myPause = () => holo.open || !shopEl.hidden || !!placing || !acct.Win.hidden;
+const myPause = () => joinWait.on || holo.open || !shopEl.hidden || !!placing || !acct.Win.hidden;
 function leadsFight() {
   const f = room.friend; if (!f) return true; // on your own: always
   if (document.hidden && f.level === level) return false;
@@ -6448,14 +6548,14 @@ cam.target.set(player.pos.x, player.pos.y + 0.45, player.pos.z);
 frame();
 const loading = document.getElementById('loading');
 loading.style.opacity = 0; setTimeout(() => loading.remove(), 600);
-showLevelName();
+joinWait.after(showLevelName);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
 renderPowerChips(); // the weapon button is there from the start
-window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, makeHat, fireHat, fireworks, starbursts, fireSonic, freezeEnemy, sonics, fade, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, CELLAR, hasKeycard, isCellarOpen: () => cellarOpen, hemi, enemies };
+window.__kibo = { hung, floating, loosen, dropLoads, selectAt, heldProp: () => held, renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, makeHat, fireHat, fireworks, starbursts, fireSonic, freezeEnemy, sonics, fade, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, CELLAR, hasKeycard, isCellarOpen: () => cellarOpen, hemi, enemies };
 </script>
 </body>
 </html>

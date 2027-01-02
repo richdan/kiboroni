@@ -21,8 +21,8 @@ Then visit http://localhost:8123.
 | Walk | Click / hold on the floor | WASD / arrows | Tap the floor, or the stick |
 | Jump | Right-click | Space | JUMP button |
 | Float | Hold left button while falling | Hold Space | Hold JUMP |
-| Pick up | Click an object | F | Tap an object, or GRAB |
-| Put down / toss | Click your character | F | Tap your character, or GRAB |
+| Pick up | F | F | Tap an object, or GRAB |
+| Put down / toss | F | F | Tap your character, or GRAB |
 | Camera | Right-drag, scroll to zoom | Q / E | Drag, pinch to zoom |
 | Choose a character | Character button | | Character button |
 | Gem screen (power-ups, transform) | Blue gem button | G | Blue gem button |
