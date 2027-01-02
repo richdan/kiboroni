@@ -2516,7 +2516,7 @@ function updateHeld(dt) {
   if (!held) return;
   const p = held, o = p.obj;
   const k = kibo.root.scale.y;
-  holdTarget.set(player.pos.x, player.pos.y + HEAD * (1 + player.inflate * (kibo.swell ?? 0.28)) + kibo.body.position.y * k + p.base + 0.02, player.pos.z);
+  holdTarget.set(player.pos.x, player.pos.y + HEAD * (1 + player.inflate * (kibo.swell ?? 0.28)) + kibo.body.position.y * k + p.base + 0.02 + (weapon === 'hat' ? 0.17 * player.sizeK : 0), player.pos.z);
   p.liftT = Math.min(1, p.liftT + dt / 0.18);
   const e = 1 - Math.pow(1 - p.liftT, 3);
   o.position.lerpVectors(p.from, holdTarget, e);
@@ -2671,6 +2671,8 @@ const sfx = {
     });
     blip(500, 900, 0.12, 0.12, 'sine', 0.32); blip(700, 1200, 0.12, 0.1, 'sine', 0.42);
   },
+  rocket() { blip(500, 2100, 0.38, 0.07, 'sine'); },
+  firework() { blip(190, 45, 0.3, 0.3, 'triangle'); blip(900, 120, 0.12, 0.1, 'square'); for (let i = 0; i < 6; i++) blip(rnd(1800, 3600), rnd(900, 1600), 0.04, 0.05, 'square', 0.12 + i * 0.05 + rnd(0, 0.03)); },
   gum() { blip(260, 900, 0.06, 0.22, 'sine'); },
   tick(r) { const c = audio.ctx; if (!c || c.currentTime - (sfx._t || 0) < 0.03) return; sfx._t = c.currentTime; blip(1400 - r * 3000, 700, 0.04, 0.08, 'triangle'); },
   whoosh(v = 0.12) { const c = audio.ctx; if (!c || audio.muted) return; const t = c.currentTime, n = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
@@ -2873,7 +2875,7 @@ function addCoins(n) { coinCount += n; saveCoins(); renderCoins(true); }
 // Price of each gem-screen item. 0 = free from the very start.
 const GEM_PRICES = {
   power: { invisible: 0, rainbow: 0, strength: 0, tiny: 50, giant: 80, speed: 250, jump: 350, shield: 900, fly: 2500 },
-  weapon: { karate: 0, sonic: 0, boomerang: 0, gumball: 1000 },
+  weapon: { karate: 0, sonic: 0, boomerang: 0, gumball: 1000, hat: 2027 },
   skin: { kiboroni: 0, plant: 0, chair: 60, spiky: 150, teddy: 180, fridge: 220, duck: 280, jelly: 350, beanbag: 400, bunny: 500, froggo: 1200, robo: 1800 },
 };
 // Price of each shop item, per item placed. Teddy Bear and Rubber Duck are free.
@@ -3184,6 +3186,7 @@ const WEAPONS = [
   { id: 'sonic', name: 'Sound Waves', about: 'Freezes monsters for 2 seconds! Only Beach Ball Ghost can do it', hero: 'beachball' },
   { id: 'gumball', name: 'Gumballs', about: 'Shoot rainbow gumballs from your mouth' },
   { id: 'boomerang', name: 'Boomerang', about: 'Spit it out and it flies back to you' },
+  { id: 'hat', name: 'New Year Bucket Hat', about: 'Flashing lights, and three fireworks at a time that chase the bad guys!' },
 ];
 let weapon = HERO_WEAPON[hero] || null;
 const holoEl = document.getElementById('holo'), holoPanel = holoEl.querySelector('.holo-panel');
@@ -3252,8 +3255,9 @@ function renderHolo() {
     holoGridEl.replaceChildren(...POWERS.filter(p => !p.hero || p.hero === hero).map(p => card('power', p.id, powers.has(p.id), svg(p.id),
       p.name, p.about, powers.has(p.id) ? 'ON' : 'OFF', () => togglePower(p.id))));
   } else if (holo.tab === 1) {
-    holoGridEl.replaceChildren(...WEAPONS.filter(w => !w.hero || w.hero === hero).map(w => card('weapon', w.id, weapon === w.id, svg(w.id),
+    holoGridEl.replaceChildren(...WEAPONS.filter(w => !w.hero || w.hero === hero).map(w => card('weapon', w.id, weapon === w.id, w.id === 'hat' ? `<img id="hatPic" alt="" src="${charThumbs.hat || NO_PIC}">` : svg(w.id),
       w.name, w.about, weapon === w.id ? 'EQUIPPED' : 'EQUIP', () => equipWeapon(w.id))));
+    if (!charThumbs.hat) lazyThumb(document.getElementById('hatPic'), () => charThumbs.hat = thumbnail({ make: makeHat }));
   } else if (holo.tab === 3) {
     // this level's puzzles: what to do, how hard, what it pays, and whether it's done
     const PIECE = '<path d="M5 8h3a2 2 0 1 1 4 0h3v3a2 2 0 1 1 0 4v3h-3a2 2 0 1 0-4 0H5v-3a2 2 0 1 0 0-4z"/>';
@@ -3297,7 +3301,7 @@ function renderHolo() {
 
 function renderPowerChips() {
   const chips = POWERS.filter(p => powers.has(p.id)).map(p => p.name);
-  if (weapon) chips.push(`${WEAPONS.find(w => w.id === weapon).name} · X to ${weapon === 'karate' ? 'chop' : weapon === 'sonic' ? 'sing' : 'fire'}`);
+  if (weapon) chips.push(`${WEAPONS.find(w => w.id === weapon).name} · X to ${weapon === 'karate' ? 'chop' : weapon === 'sonic' ? 'sing' : weapon === 'hat' ? 'launch' : 'fire'}`);
   if (snacksEaten) chips.push(`Snacks eaten: ${snacksEaten}`);
   document.getElementById('powerChips').replaceChildren(...chips.map(t => {
     const s = document.createElement('span'); s.textContent = t; return s;
@@ -4198,6 +4202,136 @@ function updateSonics(dt) {
     if (w.d > SONIC_FAR + 0.9) { scene.remove(w.m); w.m.children.forEach(o => o.material.dispose()); sonics.splice(i, 1); }
   }
 }
+// The New Year bucket hat: flashing lights all over it, and it launches three fireworks at a time
+const HAT_SPOTS = { // where it sits: [height, forward, size] on top of each look
+  kiboroni: [0.38, -0.05, 1], bandana: [0.5, -0.01, 1], beachball: [0.37, -0.05, 1],
+  froggo: [0.6, -0.1, 0.9], 'beachball-froggo': [0.52, -0.12, 0.95], jelly: [0.4, -0.05, 1], plant: [0.52, -0.02, 0.9], fridge: [0.62, -0.08, 1],
+  'beachball-jelly': [0.58, 0, 0.85], 'bandana-fridge': [0.5, -0.01, 1.05], 'bandana-froggo': [0.5, -0.08, 1],
+};
+const HAT_TEXT = [0xffd23a, 0xff6fb0, 0x5fe0ff, 0x8dff7a].map(c => new THREE.Color(c)), HAT_LED = [0xff4f7a, 0xffd23a, 0x4fd2ff, 0x7dff6a, 0xc79bff, 0xffffff];
+function makeHat() {
+  const g = new THREE.Group(), add = (geo, m, y = 0) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; g.add(o); return o; };
+  const words = heroArt.hatWords ||= canvasTex(2048, 304, (c, w, h) => {
+    c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const x of [0, w / 2, w]) for (const [txt, size, y] of [['HAPPY NEW YEAR', 84, 58], ['2027', 200, 200]]) { // once on the front, once on the back
+      c.font = `700 ${size}px Fredoka, 'Arial Rounded MT Bold', sans-serif`; c.fillText(txt, x, y, 590);
+    }
+    c.fillStyle = 'rgba(0,0,0,.45)'; for (let i = 0; i < w; i += 8) c.fillRect(i, 0, 2, h); for (let i = 0; i < h; i += 8) c.fillRect(0, i, w, 2); // little square lights
+  });
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x3a2f9a, roughness: 0.85, side: THREE.DoubleSide }), gold = new THREE.MeshStandardMaterial({ color: 0xffc93a, roughness: 0.4, metalness: 0.3 });
+  const sign = new THREE.MeshStandardMaterial({ color: 0x1d1748, roughness: 0.7, emissive: 0xffd23a, emissiveMap: words, emissiveIntensity: 1.5 });
+  add(heroArt.hatCrown ||= new THREE.CylinderGeometry(0.3, 0.37, 0.32, 48, 1, true), sign, 0.16);
+  add(heroArt.hatTop ||= new THREE.SphereGeometry(0.3, 32, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.16, 1), cloth, 0.32);
+  add(heroArt.hatBrim ||= new THREE.LatheGeometry([[0.36, 0.012], [0.44, -0.02], [0.52, -0.075], [0.525, -0.09], [0.51, -0.092], [0.43, -0.045], [0.36, -0.015]].map(a => new THREE.Vector2(...a)), 48), cloth);
+  for (const [rad, y] of [[0.368, 0.012], [0.302, 0.318]]) { const o = add(new THREE.TorusGeometry(rad, 0.012, 8, 48), gold, y); o.rotation.x = Math.PI / 2; }
+  // the bulbs are in three sets that take turns
+  const spots = [], m4 = new THREE.Matrix4(), c3 = new THREE.Color();
+  for (const [n, rad, y] of [[24, 0.522, -0.072], [15, 0.3, 0.335]]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; spots.push([Math.sin(a) * rad, y, Math.cos(a) * rad]); }
+  const sets = [0, 1, 2].map(k => {
+    const mine = spots.filter((_, i) => i % 3 === k), o = new THREE.InstancedMesh(heroArt.bulb ||= new THREE.SphereGeometry(0.024, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), mine.length);
+    mine.forEach((q, i) => { o.setMatrixAt(i, m4.makeTranslation(...q)); o.setColorAt(i, c3.set(HAT_LED[(i * 2 + k) % HAT_LED.length])); });
+    o.frustumCulled = false; g.add(o); return o;
+  });
+  g.userData.sign = sign; g.userData.sets = sets;
+  return g;
+}
+function wearHat(k, on, who, p, t) { // puts the hat on or takes it off, and runs its lights
+  if (k.hat && (!on || k.hat.parent !== k.puff)) { k.hat.parent?.remove(k.hat); k.hat.traverse(o => { if (o.isMesh) o.material.dispose(); if (o.isInstancedMesh) o.dispose(); }); k.hat = null; }
+  if (!on) return;
+  if (!k.hat) {
+    k.hat = makeHat(); k.puff.add(k.hat); const id = k.skin.id, [y, z, size] = HAT_SPOTS[who + '-' + id] || (who === 'bandana' ? HAT_SPOTS.bandana : HAT_SPOTS[id] || HAT_SPOTS[who]);
+    k.hat.userData.y = y; k.hat.position.set(0, y, z); k.hat.rotation.x = -0.14; k.hat.scale.setScalar(size);
+    if (k === kibo) { k.hat.traverse(o => { o.userData.isKibo = true; }); fade.root = null; } // a new hat has to fade too
+  }
+  const h = k.hat.userData, turn = Math.floor(t * 3);
+  h.sets.forEach((o, i) => o.material.color.setScalar((turn + i) % 3 === 0 ? 1.5 : 0.3));
+  h.sign.emissive.copy(HAT_TEXT[Math.floor(t * 1.5) % HAT_TEXT.length]); h.sign.emissiveIntensity = 1.35 + Math.sin(t * 9) * 0.3;
+  p.hatHop = Math.max(0, (p.hatHop || 0) - 0.06); k.hat.position.y = h.y + Math.sin(Math.min(1, p.hatHop) * Math.PI) * 0.09; // it hops as each firework leaves
+}
+const FW_FAR = 7, FW_TIME = 0.5, FW_R = 1.25, fireworks = [], FW_COLS = [[0xff4f7a, 0xffc2d4], [0xffd23a, 0xfff6c0], [0x4fb2ff, 0xc8f0ff], [0x7dff6a, 0xe4ffd6], [0xc77bff, 0xf0d8ff]];
+const fwBursts = []; // where fireworks have just gone off, so balloons can pop too
+function launchFireworks(from, tos, show = false, prey = []) {
+  tos.forEach((to, i) => {
+    const col = Math.floor(rnd(0, FW_COLS.length)), m = new THREE.Mesh(gumGeo, new THREE.MeshBasicMaterial({ color: FW_COLS[col][0], toneMapped: false }));
+    m.scale.setScalar(0.05); m.visible = false; scene.add(m);
+    fireworks.push({ m, from: from.clone(), to: to.clone(), prey: prey[i], t: -i * 0.1, col, show, wob: rnd(0, 6), lit: false });
+  });
+}
+function fireHat() {
+  const from = kibo.hat ? kibo.hat.getWorldPosition(new V3()) : new V3(player.pos.x, player.pos.y + HEAD, player.pos.z); from.y += 0.2 * player.sizeK;
+  const near = enemies.map(e => [e, Math.hypot(e.pos.x - player.pos.x, e.pos.z - player.pos.z)]).filter(([e, d]) => e.state !== 'dying' && e.state !== 'spawn' && d < FW_FAR).sort((a, b) => a[1] - b[1]).slice(0, 3).map(a => a[0]);
+  if (near.length) player.yaw = Math.atan2(near[0].pos.x - player.pos.x, near[0].pos.z - player.pos.z);
+  const WB = boundsAt(player.pos), prey = [], tos = [0, 1, 2].map(i => {
+    const e = near.length ? near[i % near.length] : null; prey.push(e);
+    if (e) return new V3(e.pos.x, e.pos.y + e.h / 2, e.pos.z);
+    const a = player.yaw + (i - 1) * 0.5; // nobody about: a pretty fan of them up ahead
+    return new V3(clamp(player.pos.x + Math.sin(a) * 3.2, WB.x1 + 0.4, WB.x2 - 0.4), player.pos.y + 1.3 + (i === 1 ? 0.4 : 0), clamp(player.pos.z + Math.cos(a) * 3.2, WB.z1 + 0.4, WB.z2 - 0.4));
+  });
+  launchFireworks(from, tos, false, prey); player.hatHop = 1; player.squashV -= 5;
+  if (room.friend) netSend('e', { k: 'fw', p: [from, ...tos].flatMap(v => v.toArray().map(f1)) });
+}
+// one bang: a round flash, and two rings of coloured streaks that fly out, droop and fade
+const starbursts = [], streakGeo = new THREE.CapsuleGeometry(0.018, 0.15, 3, 8), sbM = new THREE.Matrix4(), sbQ = new THREE.Quaternion(), sbP = new V3(), sbS = new V3(), sbD = new V3(), sbUp = new V3(0, 1, 0);
+function starburst(at, col) {
+  const n = [54, 42, 30][gfx.tier] || 30, g = new THREE.Group(); g.position.copy(at);
+  const flash = new THREE.Mesh(gumGeo, new THREE.MeshBasicMaterial({ color: FW_COLS[col][1], transparent: true, depthWrite: false, toneMapped: false }));
+  const rays = new THREE.InstancedMesh(streakGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }), n), dirs = [], two = (col + 1 + Math.floor(rnd(0, FW_COLS.length - 1))) % FW_COLS.length, c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + 0.5) / n * 2, q = Math.sqrt(1 - y * y), th = i * 2.39996;
+    dirs.push(new V3(Math.cos(th) * q, y, Math.sin(th) * q).multiplyScalar(i % 3 ? rnd(1.05, 1.25) : rnd(0.55, 0.7)));
+    rays.setColorAt(i, c.set(FW_COLS[i % 3 ? col : two][0]));
+  }
+  rays.frustumCulled = false; g.add(flash, rays); scene.add(g); starbursts.push({ g, flash, rays, dirs, t: 0 }); drawStarburst(starbursts.at(-1));
+}
+function drawStarburst(b) {
+  const k = b.t / 0.95, out = 1 - (1 - k) ** 3, f = b.t / 0.2;
+  b.flash.visible = f < 1; b.flash.scale.setScalar(0.12 + f * 0.4); b.flash.material.opacity = Math.max(0, 0.85 * (1 - f));
+  b.rays.material.opacity = 1 - k ** 3;
+  b.dirs.forEach((d, i) => {
+    sbP.copy(d).multiplyScalar(0.1 + out); sbP.y -= 0.55 * k * k;
+    sbD.copy(d).multiplyScalar(3 * (1 - k) ** 2 + 0.15); sbD.y -= 1.1 * k; // streaks point the way they're travelling
+    sbQ.setFromUnitVectors(sbUp, sbD.normalize()); const w = 1 - 0.75 * k;
+    b.rays.setMatrixAt(i, sbM.compose(sbP, sbQ, sbS.set(w, w * (1.5 - 0.9 * k), w)));
+  });
+  b.rays.instanceMatrix.needsUpdate = true;
+}
+function updateStarbursts(dt) {
+  for (let i = starbursts.length - 1; i >= 0; i--) {
+    const b = starbursts[i]; b.t += dt;
+    if (b.t < 0.95) { drawStarburst(b); continue; }
+    scene.remove(b.g); b.flash.material.dispose(); b.rays.material.dispose(); b.rays.dispose(); starbursts.splice(i, 1);
+  }
+}
+function burstFirework(w) {
+  const at = w.m.position; starburst(at, w.col);
+  sfx.firework();
+  if (w.show) return;
+  fwBursts.push(at.clone());
+  for (const e of [...enemies]) {
+    if (e.state === 'dying' || e.state === 'spawn') continue;
+    const dx = e.pos.x - at.x, dz = e.pos.z - at.z;
+    if (Math.hypot(dx, dz) < FW_R + e.r && Math.abs(e.pos.y + e.h / 2 - at.y) < FW_R + e.h / 2) hitEnemy(e, 2, { x: dx + 0.001, z: dz });
+  }
+  for (const p of props) {
+    if (p.held) continue;
+    const o = p.obj.position, dx = o.x - at.x, dz = o.z - at.z, d = Math.hypot(dx, dz) || 1;
+    if (d < 0.9 && Math.abs(o.y - at.y) < 0.9) knock(p, new V3(dx / d * 5, 0, dz / d * 5), 0.5);
+  }
+}
+function updateFireworks(dt) {
+  fwBursts.length = 0; updateStarbursts(dt);
+  for (let i = fireworks.length - 1; i >= 0; i--) {
+    const w = fireworks[i]; w.t += dt; if (w.t < 0) continue;
+    if (!w.lit) { w.lit = w.m.visible = true; sfx.rocket(); }
+    if (w.prey && w.prey.state !== 'dying') w.to.set(w.prey.pos.x, w.prey.pos.y + w.prey.h / 2, w.prey.pos.z); // follows its monster
+    const k = Math.min(1, w.t / FW_TIME), far = Math.hypot(w.to.x - w.from.x, w.to.z - w.from.z);
+    w.m.position.lerpVectors(w.from, w.to, k); w.m.position.y += Math.sin(k * Math.PI) * (0.5 + far * 0.1);
+    w.m.position.x += Math.sin(k * 14 + w.wob) * 0.07 * (1 - k); w.m.position.z += Math.cos(k * 14 + w.wob) * 0.07 * (1 - k);
+    spark(w.m.position, [0xffe7a0, FW_COLS[w.col][0]][i % 2], new V3(rnd(-0.3, 0.3), rnd(-0.9, -0.2), rnd(-0.3, 0.3)), 0.35, 0.045, true);
+    if (k >= 1) { burstFirework(w); dropFirework(i); }
+  }
+}
+function dropFirework(i) { const w = fireworks[i]; scene.remove(w.m); w.m.material.dispose(); fireworks.splice(i, 1); }
 // Karate: chop, chop, spinning kick. Turns to face a monster that's close, and hits whatever is in reach.
 const karate = { next: 0, t: 1, m: 0, hit: null, at: new V3(), r: 0 };
 function karateMove() {
@@ -4236,6 +4370,8 @@ function updateWeapons(dt) {
   updateKarate(dt);
   if (weapon === 'sonic' && (firePressed || fireDown) && fireCool <= 0 && !holo.open && player.ko <= 0) { fireSonic(); fireCool = 0.9; }
   updateSonics(dt);
+  if (weapon === 'hat' && (firePressed || fireDown) && fireCool <= 0 && !holo.open && player.ko <= 0) { fireHat(); fireCool = 0.85; }
+  updateFireworks(dt); wearHat(kibo, weapon === 'hat', hero, player, performance.now() / 1000);
   firePressed = false;
   updateGums(dt);
   updateBoomerang(dt);
@@ -4929,6 +5065,7 @@ const LEVELS = [{ name: 'The Cosy House', puzzles: [
         if (!hit) for (const g of gums) if (!g.show && g.m.position.distanceTo(p) < 0.26 + (g.r || 0.06)) { hit = true; break; }
         if (!hit && boom && boom.m.position.distanceTo(p) < 0.4) hit = true;
         if (!hit && karate.r && karate.at.distanceTo(p) < 0.24 + karate.r) hit = true;
+        if (!hit && fwBursts.some(q => q.distanceTo(p) < 1)) hit = true;
         if (hit) pz.pop(pz, b);
       }
       if (pz.running) {
@@ -5262,7 +5399,7 @@ function goToLevel(n, pos, yaw) {
   setTimeout(() => {
     level = n;
     enemies.forEach(e => scene.remove(e.root)); enemies.length = 0; // monsters stay behind
-    waves.forEach(w => scene.remove(w.m)); waves.length = 0;
+    waves.forEach(w => scene.remove(w.m)); waves.length = 0; while (fireworks.length) dropFirework(0);
     document.getElementById('bossBar').hidden = true;
     battle.spawnT = 3.5; if (room.friend?.level === n) battle.lead = false; // join the fight already going on there
     player.pos.copy(pos); player.vel.set(0, 0, 0); player.vy = 0; player.yaw = yaw;
@@ -5637,7 +5774,7 @@ function myState() {
   const floating = !player.grounded && player.inflate > 0.3;
   return [f1(player.pos.x), f1(player.pos.y), f1(player.pos.z), f1(Math.atan2(Math.sin(player.yaw), Math.cos(player.yaw))), level,
     (player.grounded ? 1 : 0) | (floating ? 2 : 0) | (player.ko > 0 ? 4 : 0) | (powers.has('rainbow') ? 8 : 0) | (held ? 16 : 0) | (level === 1 && ghostPz.lit ? 32 : 0)
-      | (battle.lead ? 64 : 0) | (myPause() ? 128 : 0) | (document.hidden ? 256 : 0) | (level === 1 && crystalPz?.lit ? 512 : 0) | (level === 1 && torch.on ? 1024 : 0) | HEROES.indexOf(hero) << 11 | (powers.has('invisible') ? 16384 : 0), f1(player.sizeK), skin,
+      | (battle.lead ? 64 : 0) | (myPause() ? 128 : 0) | (document.hidden ? 256 : 0) | (level === 1 && crystalPz?.lit ? 512 : 0) | (level === 1 && torch.on ? 1024 : 0) | HEROES.indexOf(hero) << 11 | (powers.has('invisible') ? 16384 : 0) | (weapon === 'hat' ? 32768 : 0), f1(player.sizeK), skin,
     ...sharedState(), fightState(), outShots.slice()];
 }
 const crystalPz = LEVELS[1].puzzles.find(z => z.id === 'crystal');
@@ -5752,6 +5889,7 @@ function updateFriend(dt, t) {
   if (f.rainbow && !(flags & 8)) f.k.bodyMat.color.set(f.k.skin.body);
   f.rainbow = !!(flags & 8);
   poseKirboroni(f.k, p, dt, t, floating, !!(flags & 16), f.rainbow);
+  wearHat(f.k, !!(flags & 32768), f.hero, p, t);
   if (f.boom) { f.k.mouth.getWorldPosition(muzzle); if (flyBoomerang(f.boom, dt, muzzle)) f.boom = null; }
   if (f.hold) {
     const h = f.hold.p, o = h.obj; h.liftT = Math.min(1, h.liftT + dt / 0.18);
@@ -6161,6 +6299,7 @@ function hearFightEvent(d) {
   }
   if (d.k === 'freeze' && e && e.state !== 'dying' && room.friend?.level === level) freezeEnemy(e);
   if (d.k === 'sonic' && room.friend?.level === level && nums(d.p, 5, 400)) { sonicWave(new V3(d.p[0], d.p[1], d.p[2]), d.p[3], clamp(d.p[4], 0.2, 3), true); room.friend.p.chomp = 1; }
+  if (d.k === 'fw' && room.friend?.level === level && nums(d.p, 12, 400)) { const v = [0, 3, 6, 9].map(i => new V3(...d.p.slice(i, i + 3))); launchFireworks(v[0], v.slice(1), true); room.friend.p.hatHop = 1; }
   if (d.k === 'wave' && room.friend?.level === level && nums([d.x, d.z], 2, 100)) shockwave({ x: d.x, z: d.z }, true);
   if (d.k === 'won' && room.friend?.level === level) { battle.bossWins++; showBanner('You beat King Grumblob together!'); sfx.fanfare(true); }
   if (d.k === 'snack' && nums(d.p, 3, 400) && goodId(d.i) && !nets.has(d.i)) makeSnack(d.f, new V3(...d.p), d.i);
@@ -6315,7 +6454,7 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 renderPowerChips(); // the weapon button is there from the start
-window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, fireSonic, freezeEnemy, sonics, fade, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, CELLAR, hasKeycard, isCellarOpen: () => cellarOpen, hemi, enemies };
+window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, makeHat, fireHat, fireworks, starbursts, fireSonic, freezeEnemy, sonics, fade, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, CELLAR, hasKeycard, isCellarOpen: () => cellarOpen, hemi, enemies };
 </script>
 </body>
 </html>
