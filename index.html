@@ -155,6 +155,8 @@
   .keypad .dial span { font: 700 28px 'Fredoka', sans-serif; width: 46px; text-align: center; padding: 2px 0; border-radius: 10px; background: #2c3a32; color: #c8ffd2; font-variant-numeric: tabular-nums; }
   .keypad .dial button { width: 46px; height: 32px; border: none; border-radius: 10px; background: #fff; color: #5a4a7a; font-size: 14px; cursor: pointer; }
   .keypad button:focus-visible { outline: 3px solid #4cb7ff; outline-offset: 2px; }
+  .go-btn { display: block; width: 100%; margin-top: 10px; min-height: 46px; padding: 8px 16px; border: 0; border-radius: 999px; background: #d92c78; color: #fff; font: 700 17px 'Fredoka', sans-serif; cursor: pointer; }
+  .go-btn:focus-visible { outline: 3px solid #4cb7ff; outline-offset: 2px; }
   .keypad .try { border: none; border-radius: 999px; padding: 9px 18px; min-height: 40px; background: #5fcf7a; color: #fff; font: 700 16px 'Fredoka', sans-serif; cursor: pointer; }
   .keypad .kmsg { margin: 0; min-height: 1.2em; font-weight: 600; color: #6a4a8a; text-align: center; }
   #pcExtra:empty { display: none; }
@@ -192,6 +194,14 @@
   #bossName { font-weight: 700; color: #8a5cf0; font-size: 15px; }
   #bossBar .bar { margin-top: 4px; height: 12px; border-radius: 999px; background: #f1e8ff; overflow: hidden; }
   #bossFill { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #b79cff, #ff86bf); transition: width .2s; }
+  #levelChip { display: block; width: max-content; max-width: 100%; box-sizing: border-box; margin-top: 6px; padding: 4px 14px; border: 3px solid #fff; border-radius: 999px; background: #a3246a; color: #fff; text-shadow: none; font: 700 16px 'Fredoka', sans-serif; box-shadow: 0 4px 14px rgba(120,40,90,.25); }
+  #levelChip.low { background: #4a3a86; }
+  #levelCard { position: fixed; left: 50%; top: 62%; z-index: 41; width: min(92vw, 820px); text-align: center; text-wrap: balance; pointer-events: none; animation: levelIn 3s ease-out forwards; }
+  #levelCard span, #levelCard b { display: block; -webkit-text-stroke: 4px #fff; paint-order: stroke fill; text-shadow: 0 6px 18px rgba(60,20,60,.35); }
+  #levelCard span { font: 700 clamp(22px, 4vw, 34px) 'Fredoka', sans-serif; letter-spacing: 3px; text-transform: uppercase; color: #6a4fc0; }
+  #levelCard b { font: 700 clamp(36px, 8vw, 68px)/1.1 'Fredoka', sans-serif; color: #ff4f9a; }
+  @keyframes levelIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 12%, 82% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -65%) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { #levelCard { animation-timing-function: steps(1); } }
   #banner { position: fixed; left: 50%; top: 32%; z-index: 16; transform: translate(-50%, -50%); font: 700 clamp(26px, 5vw, 44px) 'Fredoka', sans-serif; color: #ff4f9a; -webkit-text-stroke: 3px #fff; paint-order: stroke fill; text-align: center; text-wrap: balance; pointer-events: none; width: min(90vw, 760px); animation: bannerIn 2.6s ease-out forwards; text-shadow: 0 6px 18px rgba(120,40,90,.25); }
   @keyframes bannerIn { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(-6deg); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(2deg); } 20% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1); } }
   @media (prefers-reduced-motion: reduce) { #banner { animation-duration: 2.6s; animation-timing-function: steps(1); } }
@@ -304,6 +314,7 @@
     <div id="keyChip" hidden role="status" title="You have the key card"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h4"/></svg><span>Key card</span></div>
     <button id="torchBtn" hidden aria-pressed="false" title="Torch (T)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1 6H9zM9 9h6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M12 13v2"/></svg><span>Torch off</span></button>
   </div>
+  <div id="levelChip" role="status"></div>
   <button id="acctBtn" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg><span id="acctName">Sign in</span></button>
   <button id="charBtn" type="button">Character</button>
   <button id="togetherBtn" type="button" hidden>Play together</button>
@@ -434,6 +445,7 @@
   <div id="pcExtra"></div>
 </section>
 <div id="fade" aria-hidden="true"></div>
+<div id="levelCard" aria-hidden="true" hidden><span></span><b></b></div>
 <div id="banner" hidden></div>
 <div id="placeBar" hidden>
   <div class="pb-row">
@@ -4842,7 +4854,7 @@ const DUO_BASEMENT = [
       if (!done && pz.k >= 1) solvePuzzle(pz, new V3(CRYSTAL.x, 1, CRYSTAL.z));
     } },
 ];
-const LEVELS = [{ name: 'The House', puzzles: [
+const LEVELS = [{ name: 'The Cosy House', puzzles: [
   { id: 'duck', name: 'Lost Duckling', stars: 1, reward: 30,
     clue: 'The rubber duck has wandered off! Last seen splashing by the kitchen sink. Carry a rubber duck to the pink bath mat in the playroom.',
     update(pz) {
@@ -4940,10 +4952,10 @@ const LEVELS = [{ name: 'The House', puzzles: [
       if (!solvedPuzzles.has(pz.id)) {
         const shelf = houseBookshelf.position;
         const moved = propOf(houseBookshelf)?.held || !nearXZ(shelf, h.x, h.z, 0.75);
-        if (moved && player.grounded && player.pos.y < 0.2 && nearXZ(player.pos, h.x, h.z, 0.45)) { sfx.heave(); cellar.warnT = 7; solvePuzzle(pz, h.clone().add(new V3(0, 0.3, 0))); setTimeout(() => { if (!hasKeycard()) showBanner('A secret door! It needs a key card…'); }, 2700); }
+        if (moved && player.pos.y < 0.6 && nearXZ(player.pos, h.x, h.z, CELLAR_NEAR)) { sfx.heave(); cellar.warnT = 7; solvePuzzle(pz, h.clone().add(new V3(0, 0.3, 0))); setTimeout(() => { if (!hasKeycard()) showBanner('A secret door! It needs a key card…'); }, 2700); }
       }
     } },
-] }, { name: 'The Basement', puzzles: BASEMENT_PUZZLES }];
+] }, { name: 'The Spooky Basement', puzzles: BASEMENT_PUZZLES }];
 if (WORLD) { LEVELS[0].puzzles.push(...DUO_HOUSE); LEVELS[1].puzzles.push(...DUO_BASEMENT); }
 const mainPuzzles = l => LEVELS[l].puzzles.filter(p => !p.duo); // the ones that count towards the key card
 // What each puzzle is about, shown on the info card (click a puzzle's marker) and in the gem screen's Puzzles tab.
@@ -5100,6 +5112,7 @@ function showPuzzleCard(pz) {
   document.getElementById('pcName').textContent = pz.name;
   document.getElementById('pcGoal').textContent = info.goal;
   document.getElementById('pcSteps').replaceChildren(...info.steps.map(s => { const li = document.createElement('li'); li.textContent = s; return li; }));
+  if (place && pz.panel) { const el = pz.panel(info); if (el) document.getElementById('pcExtra').append(el); }
   if (place) { const tip = document.getElementById('pcTip'); tip.hidden = true; sfx.blipUI(); return; }
   if (pz.panel) document.getElementById('pcExtra').append(pz.panel(pz));
   const st = document.getElementById('pcStars'); st.textContent = '★'.repeat(pz.stars) + '☆'.repeat(3 - pz.stars);
@@ -5123,7 +5136,10 @@ let level = 0;
 // Key card, cellar door, the basement's darkness, the torch and travelling between levels
 // ---------------------------------------------------------------------------
 const hasKeycard = () => mainPuzzles(0).every(p => solvedPuzzles.has(p.id));
+const CELLAR_NEAR = 0.85; // how close to the middle of the cellar door counts as being on it
 const cellar = { open: cellarOpen ? 1 : 0, armed: true, warnT: 0, keyT: 0 };
+const cellarDist = () => Math.hypot(player.pos.x - CELLAR.x, player.pos.z - CELLAR.z);
+const shelfOnCellar = () => !propOf(houseBookshelf)?.held && nearXZ(houseBookshelf.position, CELLAR.x, CELLAR.z, 0.75);
 function onKeycardEarned() {
   cellar.keyT = 3.4;
   setTimeout(() => { showBanner('You earned the Key Card! It opens the cellar door'); sfx.keycard(); renderLevelHud(); pcard.pz = null; }, 2700);
@@ -5255,10 +5271,11 @@ function goToLevel(n, pos, yaw) {
     if (n === 0) cellar.armed = false;
     applyLevelEnv();
     if (n === 1 && torch.owned) setTorch(true);
-    renderPuzzleBtn(); renderLevelHud();
+    renderPuzzleBtn(); renderLevelHud(); showLevelName();
     pcard.pz = null; showPuzzleCard(null);
     if (holo.open) renderHolo();
-    showBanner(n === 1 ? (torch.owned ? 'The Basement' : "It's so dark down here… there's a torch on the crate") : 'Back in the house');
+    document.getElementById('banner').hidden = true; // the level's name has the screen to itself first
+    if (n === 1 && !torch.owned) setTimeout(() => { if (level === 1 && !torch.owned) showBanner("It's so dark down here… there's a torch on the crate"); }, 2900);
     setTimeout(() => { fadeEl.classList.remove('on'); travel.busy = false; }, 150);
   }, 420);
 }
@@ -5270,31 +5287,40 @@ function updateCellar(dt) {
   hatch.led.material.color.set(cellarOpen || hasKeycard() ? 0x5fdc6a : 0xff3a3a);
   cellar.keyT -= dt; cellar.warnT -= dt;
   if (level !== 0 || travel.busy) return;
-  const d = Math.hypot(player.pos.x - CELLAR.x, player.pos.z - CELLAR.z);
-  if (d > 0.9) { cellar.armed = true; cellar.warnT = Math.min(cellar.warnT, 0); }
-  const shelfAway = propOf(houseBookshelf)?.held || !nearXZ(houseBookshelf.position, CELLAR.x, CELLAR.z, 0.75);
-  if (!shelfAway || player.pos.y > 0.3 || !solvedPuzzles.has('bookshelf')) return;
-  if (!cellarOpen && d < 0.55) {
-    if (hasKeycard()) {
-      if (cellar.keyT <= 0) {
-        cellarOpen = true; cellar.armed = false;
-        if (WORLD) { world.cellar = true; outMeta = true; } else try { localStorage.setItem('kiboroni-cellar', '1'); } catch (_) {}
-        sfx.keycard(); setTimeout(() => sfx.creak(), 350);
-        showBanner('Key card accepted! The cellar door creaks open…');
-        pcard.pz = null;
-      }
-    } else if (cellar.warnT <= 0) {
+  const d = cellarDist();
+  if (d > 1.1) { cellar.armed = true; cellar.warnT = Math.min(cellar.warnT, 0); }
+  if (!solvedPuzzles.has('bookshelf')) return;
+  if (shelfOnCellar()) {
+    if (d < 1.5 && hasKeycard() && cellar.warnT <= 0) { cellar.warnT = 6; showBanner('The bookshelf is on the cellar door! Lift it out of the way'); }
+    return;
+  }
+  if (d > CELLAR_NEAR || player.pos.y > 0.9) return;
+  if (!cellarOpen) {
+    if (hasKeycard()) { if (cellar.keyT <= 0) openCellar(); }
+    else if (cellar.warnT <= 0) {
       cellar.warnT = 5; sfx.drop();
       const left = mainPuzzles(0).filter(p => !solvedPuzzles.has(p.id)).length;
       showBanner(`Locked! Solve ${left} more house puzzle${left === 1 ? '' : 's'} to earn the key card`);
     }
-  }
-  if (cellarOpen && cellar.open > 0.85 && cellar.armed && d < 0.4 && player.grounded) goToLevel(1, basement.arrive, Math.PI / 2);
+  } else if (cellar.open > 0.8 && cellar.armed) goDown(); // straight in, no need to step off and back on
 }
+function openCellar() {
+  cellarOpen = true; cellar.armed = true;
+  if (WORLD) { world.cellar = true; outMeta = true; } else try { localStorage.setItem('kiboroni-cellar', '1'); } catch (_) {}
+  sfx.keycard(); setTimeout(() => sfx.creak(), 350);
+  showBanner('Key card accepted! Down we go…');
+  pcard.pz = null;
+}
+const goDown = () => goToLevel(1, basement.arrive, Math.PI / 2), goUp = () => goToLevel(0, new V3(-8.3, 0, -5.3), Math.PI / 2);
 function updateStairsUp() {
   if (level !== 1 || travel.busy) return;
   const s = basement.stairsTop;
-  if (player.pos.y > 2.05 && Math.abs(player.pos.x - s.x) < 0.8 && player.pos.z < s.z + 0.35) goToLevel(0, new V3(-8.3, 0, -5.3), Math.PI / 2);
+  if (player.pos.y > 1.7 && Math.abs(player.pos.x - s.x) < 0.9 && player.pos.z < s.z + 1.6) goUp();
+}
+// the button on a door's card, once you're close enough to use it
+function goButton(text, go) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'go-btn'; b.textContent = text;
+  b.addEventListener('click', go); return b;
 }
 
 // cards for places that aren't puzzles: the cellar door, the torch and the stairs back up
@@ -5302,9 +5328,11 @@ const PLACE_CARDS = [
   { id: 'cellarDoor', kind: 'place', kicker: 'Cellar door', name: 'The Cellar Door', level: 0, range: 1.9,
     show: () => solvedPuzzles.has('bookshelf'),
     where(pz, v) { v.set(CELLAR.x, 0.9, CELLAR.z); },
+    panel: info => info.near ? goButton('Go down to the basement', () => { if (!cellarOpen) openCellar(); goDown(); }) : null,
     info() {
-      if (cellarOpen) return { goal: 'Steps lead down into the dark basement.', steps: ['Stand on the open door to climb down.', 'It\'s dark down there: look for a torch.'] };
-      if (hasKeycard()) return { goal: 'Your key card opens this door!', steps: ['Make sure the bookshelf is out of the way (Super Strength lifts it).', 'Stand on the cellar door to use your key card.', 'Step onto it again to go down.'] };
+      const near = cellarDist() < 2.6 && !shelfOnCellar();
+      if (cellarOpen) return { near, goal: 'Steps lead down into the dark basement.', steps: ['Walk onto the open door to climb down.', 'It\'s dark down there: look for a torch.'] };
+      if (hasKeycard()) return { near, goal: 'Your key card opens this door!', steps: ['Make sure the bookshelf is out of the way (Super Strength lifts it).', 'Walk onto the cellar door. It opens and takes you down.'] };
       const done = mainPuzzles(0).filter(p => solvedPuzzles.has(p.id)).length, n = mainPuzzles(0).length;
       return { goal: 'A locked door in the floor. It needs a key card.', steps: [WORLD ? 'Solve every puzzle in the house (not counting the two-player ones).' : 'Solve every puzzle in the house.', 'Then you\'ll earn the key card that opens this door.'], status: `House puzzles solved: ${done}/${n}` };
     } },
@@ -5315,7 +5343,8 @@ const PLACE_CARDS = [
   { id: 'stairsUp', kind: 'place', kicker: 'Way out', name: 'Stairs to the House', level: 1, range: 1.1,
     show: () => true,
     where(pz, v) { v.set(-6.9, 0.8, BZ - 1.6); },
-    info: () => ({ goal: 'Climb the stairs to go back up to the house.', steps: ['Hop up the steps one at a time.', 'Reach the top to go back upstairs.'] }) },
+    panel: info => info.near ? goButton('Go up to the house', goUp) : null,
+    info: () => ({ near: Math.hypot(player.pos.x + 6.9, player.pos.z - BZ + 1.6) < 2.6, goal: 'Climb the stairs to go back up to the house.', steps: ['Walk up the steps, or hop up them.', 'Near the top you\'ll go back upstairs.'] }) },
 ];
 
 // the safe's code entry, shown inside the puzzle card
@@ -5351,7 +5380,17 @@ function safeKeypad(pz) {
   return wrap;
 }
 
+// the name of the level you're in: always in the corner, and in big letters when you arrive
+function showLevelName() {
+  const c = document.getElementById('levelCard');
+  c.querySelector('span').textContent = `Level ${level + 1}`; c.querySelector('b').textContent = LEVELS[level].name;
+  c.hidden = false; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+  clearTimeout(showLevelName.t); showLevelName.t = setTimeout(() => { c.hidden = true; }, 3000);
+}
 function renderLevelHud() {
+  const chip = document.getElementById('levelChip'), text = `Level ${level + 1}: ${LEVELS[level].name}`;
+  if (chip.textContent !== text) chip.textContent = text;
+  chip.classList.toggle('low', level === 1);
   document.getElementById('keyChip').hidden = !hasKeycard();
   document.getElementById('torchBtn').hidden = !(level === 1 && torch.owned);
 }
@@ -6269,13 +6308,14 @@ cam.target.set(player.pos.x, player.pos.y + 0.45, player.pos.z);
 frame();
 const loading = document.getElementById('loading');
 loading.style.opacity = 0; setTimeout(() => loading.remove(), 600);
+showLevelName();
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
 renderPowerChips(); // the weapon button is there from the start
-window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, fireSonic, freezeEnemy, sonics, fade, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, hasKeycard, hemi, enemies };
+window.__kibo = { renderer, scene, gfx, setTier, watchSpeed, sayPhrase, doEmote, chat, setMode, switchMode, hurtPlayer, updateBattle, fireGumball, throwBoomerang, dropSnack, room, WORLD, world, nets, worldJSON, mergeWorld, newWorld, saveWorld, solvePuzzle, removePlaced, addShopItem, enterRoom, myState, hearState, setMyColour, cloud, syncUp, savePlaced, mergeSaves, snapshot, player, cam, walls, colliders, camera, mouse, V3, audio, bubbles, props, grabOrDrop, getHeld: () => held, SHOP, startPlacing, commitPlacing, getPlacing: () => placing, holo, powers, toggleHolo, togglePower, setCharacter, placed, removePlaced, kibo, lookFor, karateMove, karate, fireSonic, freezeEnemy, sonics, fade, getWeapon: () => weapon, groundAt, resolveCircle, setHero, getHero: () => hero, heavies, equipWeapon, gums, getBoom: () => boom, colliders, getSnacks: () => snacksEaten, battle, enemies, spawnEnemy, hitEnemy, coins, getCoins: () => coinCount, coinChing, addCoins, owned, GEM_PRICES, SHOP_PRICES, renderShop, renderHolo, LEVELS, solvedPuzzles, houseDuck, houseTeddy, houseBookshelf, houseWardrobe, liftHeavy, dropHeld, basement, BASE, goToLevel, getLevel: () => level, torch, setTorch, cellar, CELLAR, hasKeycard, isCellarOpen: () => cellarOpen, hemi, enemies };
 </script>
 </body>
 </html>
